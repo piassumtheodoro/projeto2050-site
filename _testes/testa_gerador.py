@@ -16,7 +16,7 @@ from pathlib import Path
 
 from PIL import Image
 
-sys.dont_write_bytecode = True   # sem __pycache__ dentro do repositório
+sys.dont_write_bytecode = True   # o gerador não deixa __pycache__ em _ferramentas/ (o do próprio teste nasce antes desta linha, e o .gitignore o cobre)
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / '_ferramentas'))
 import gerar_blog  # noqa: E402
@@ -752,33 +752,219 @@ class Quinze(Base):
 
 
 # ------------------------------------------------------------------------------------------------------------
+# as correções da revisão: cada uma com o caso que falhava
+# ------------------------------------------------------------------------------------------------------------
+class Correcoes(Base):
+    E8 = 'o link %s não leva a uma página do site.'
+    E6 = 'o bloco %s está fora da regra da seção 7.2.'
+    E1 = 'falta o campo %s, ou a data %s não está em AAAA-MM-DD.'
+
+    def gerado(self, texto=None, **kw):
+        r = self.repo(artigos=False, **kw)
+        r.artigo(SLUG, texto or exemplo())
+        res = r.gerar()
+        self.assertEqual(res.recusas, [], res.recusas)
+        return r, r.le('blog/%s/index.html' % SLUG)
+
+    def recusa_do_index(self, mutar, trecho):
+        r = self.repo(index=mutar)
+        res = r.gerar()
+        self.assertEqual([a for a, _ in res.recusas], ['index.html'], res.recusas)
+        self.assertIn(trecho, res.recusas[0][1])
+        self.assertFalse(r.existe('blog'))
+
+    # --- publicam dado errado ou quebram a página
+    def test_json_ld_escapa_todo_menor(self):
+        t = estraga(exemplo(), 'pergunta: Quanto do patrimônio ter em dólar?', 'pergunta: "Quanto do patrimônio ter em dólar? <!--<script>"')
+        _, h = self.gerado(t)
+        bloco = re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S).group(1)
+        self.assertNotIn('<', bloco)
+        self.assertIn('Quanto do patrimônio ter em dólar? <!--<script>', json.dumps(json.loads(bloco), ensure_ascii=False))
+        self.assertIn('<h1>', h)
+
+    def test_tabela_e_numero_chegam_como_texto(self):
+        t = estraga(exemplo(), '  - [10 anos, US$ 7.645]', '  - [10.000, 1.500]\n  - [No, yes]\n  - [1.10, 0.50]')
+        t = estraga(t, 'numero: US$ 2.349 por mês', 'numero: 1.500')
+        _, h = self.gerado(t)
+        for esperado in ('<td>10.000</td><td>1.500</td>', '<td>No</td><td>yes</td>', '<td>1.10</td><td>0.50</td>', '<span class="numero">1.500</span>'):
+            self.assertIn(esperado, h)
+
+    def test_config_que_nao_e_numero_simples_recusa(self):
+        for nome, antigo, novo in (('notação científica', 'RETIRADA_MES: 0.004,', 'RETIRADA_MES: 4e-3,'),
+                                   ('expressão', 'RETIRADA_MES: 0.004,', 'RETIRADA_MES: 0.4 / 100,'),
+                                   ('câmbio com conta', 'CAMBIO: 5.40,', 'CAMBIO: 5.40 * 1.02,'),
+                                   ('retorno com conta', 'RETORNO_REAL_ANO: 0.04,', 'RETORNO_REAL_ANO: 4 / 100,')):
+            with self.subTest(nome):
+                self.recusa_do_index(lambda x: estraga(x, antigo, novo), 'CONFIG.' + antigo.split(':')[0])
+
+    def test_config_de_texto_aceita_aspas_simples_e_recusa_o_que_nao_le(self):
+        _, h = self.gerado(index=lambda x: x.replace('CONTA_GLOBAL_URL: "https://rivool.finance/app/link-advisor/tiago-piassum"',
+                                                      "CONTA_GLOBAL_URL: 'https://rivool.finance/app/link-advisor/tiago-piassum'").replace('LIVRO_URL: ""', "LIVRO_URL: 'https://livro.exemplo/x'"))
+        self.assertIn('href="https://rivool.finance/app/link-advisor/tiago-piassum" target="_blank" rel="sponsored noopener">Conhecer a Rivool', h)
+        self.assertIn('<a href="https://livro.exemplo/x" target="_blank" rel="noopener">Declare Independência</a>', h)
+        self.recusa_do_index(lambda x: x.replace('LIVRO_URL: ""', 'LIVRO_URL: URL_DO_LIVRO'), 'CONFIG.LIVRO_URL')
+
+    def test_pais_que_o_regex_nao_le_recusa(self):
+        self.recusa_do_index(lambda x: estraga(x, 'ZAF:["África do Sul","na",0.4055,"africa"]', 'ZAF:["África do Sul","na",0.4055,"africa-sul"]'), 'PAISES')
+
+    def test_cambio_com_tres_casas_aparece_inteiro(self):
+        _, h = self.gerado(index=lambda x: estraga(x, 'CAMBIO: 5.40,', 'CAMBIO: 5.405,'))
+        self.assertIn('Pelo câmbio de referência do simulador, R$ 5,405, seriam', h)
+        self.assertIn('câmbio de referência de R$ 5,405 (premissa fixa', h)
+        _, h = self.gerado(index=lambda x: estraga(x, 'RETIRADA_MES: 0.004,', 'RETIRADA_MES: 0.00375,'))
+        self.assertIn('retirada de 0,375% ao mês', h)
+
+    def test_patrimonio_perto_do_milhao(self):
+        for x in (999500, 999524, 999999.9, 1e6, 1004999):
+            with self.subTest(x):
+                self.assertEqual(gerar_blog.patrimonio_texto(x), 'cerca de US$ 1,00 milhão')
+        self.assertEqual(gerar_blog.patrimonio_texto(999499), 'cerca de US$ 999 mil')
+        t = estraga(estraga(exemplo(), 'custo: 20000', 'custo: 17825'), 'anos: 24\n', '')
+        _, h = self.gerado(t)
+        self.assertIn('US$ 3.998 ÷ 0,4% ao mês = cerca de US$ 1,00 milhão', h)
+
+    def test_ano_do_rodape_e_o_corrente(self):
+        _, h = self.gerado()
+        self.assertIn('© <span id="ano">2026</span> Tiago Piassum', h)
+        self.assertIn('document.getElementById("ano").textContent=new Date().getFullYear()', h)
+
+    def test_link_da_newsletter_mantem_o_aria_hidden_da_seta(self):
+        _, h = self.gerado(index=lambda x: estraga(x, 'NEWSLETTER_URL: "",', 'NEWSLETTER_URL: "https://news.exemplo/x",'))
+        self.assertNotIn('aria-=', h)
+        a = re.search(r'<a href="https://news\.exemplo/x"[^>]*>.*?</a>', h, re.S).group(0)
+        self.assertIn('aria-hidden="true"', a)
+        self.assertNotRegex(a, r'\shidden[\s>]')
+
+    # --- aceitam o que devia recusar
+    def test_fonte_so_com_https(self):
+        for url in ('javascript:alert(1)', 'http://exemplo.com/x'):
+            with self.subTest(url):
+                self.assertRecusa(estraga(exemplo(), 'url: https://data.worldbank.org/indicator/PA.NUS.PPPC.RF', 'url: ' + url), self.E8 % url)
+                self.assertRecusa(estraga(exemplo(), 'fonte_url: https://www.projeto2050.com/#simulador', 'fonte_url: ' + url), self.E6 % 'tabela')
+
+    def test_E8_ve_o_que_o_markdown_ve(self):
+        for nome, md, end in (('espaço e javascript', '[aqui]( javascript:alert(1) )', 'javascript:alert(1)'),
+                              ('espaço e página que não existe', '[aqui]( /blog/nao-existe/ )', '/blog/nao-existe/'),
+                              ('colchete aninhado', '[aqui [x]](/blog/nao-existe/)', '/blog/nao-existe/'),
+                              ('pasta com sublinhado', '[aqui](/_artigos/%s.md)' % SLUG, '/_artigos/%s.md' % SLUG),
+                              ('arquivo do gerador', '[aqui](/_modelos/artigo.html)', '/_modelos/artigo.html')):
+            with self.subTest(nome):
+                self.assertRecusaComeca(com_frase('Veja %s agora.' % md), self.E8 % end)
+
+    def test_E8_imagem_externa_ou_fora_de_img_blog_recusa_sem_traceback(self):
+        for md, end in (('![x](https://example.com/a.jpg)', 'https://example.com/a.jpg'), ('![x]( /img/nao-existe.jpg )', '/img/nao-existe.jpg'),
+                        ('![x](/img/../index.html)', '/img/../index.html'), ('![x](/img/blog/nao-existe.jpg)', '/img/blog/nao-existe.jpg')):
+            with self.subTest(md):
+                self.assertRecusaComeca(com_frase('\n\n' + md + '\n\nDepois.'), self.E8 % end)
+
+    def test_link_absoluto_para_o_simulador_ganha_a_origem(self):
+        _, h = self.gerado(com_frase('Veja [o simulador](https://www.projeto2050.com/#sim).'))
+        self.assertNotIn('href="https://www.projeto2050.com/#sim"', h)
+        self.assertEqual(h.count('href="%s"' % UTM_ART.replace('&', '&amp;')), 5)
+
+    def test_T1_a_T7_olham_o_texto_com_espaco_normalizado(self):
+        casos = (('sem\nrisco', 'promessa não entra. Achei "sem risco".'), ('sem risco', 'promessa não entra. Achei "sem risco".'),
+                 ('sem  risco', 'promessa não entra. Achei "sem risco".'), ('rende\n12%', 'promessa não entra. Achei "rende 12%".'),
+                 ('para  sempre', 'a regra de retirada se descreve como a página inicial descreve. Achei "para sempre".'),
+                 ('66\ndestinos', 'o número de destinos sai da contagem do simulador. Achei "66 destinos".'))
+        for frase, msg in casos:
+            with self.subTest(frase):
+                self.assertRecusa(com_frase('Isso é %s agora.' % frase), msg)
+        with self.subTest('no cabeçalho'):
+            self.assertRecusaComeca(estraga(exemplo(), 'numero: US$ 2.349 por mês', 'numero: "garantido  sempre"'), 'promessa não entra. Achei "')
+
+    def test_E7_sem_diferenca_de_maiuscula(self):
+        self.assertRecusa(com_frase('Veja [Rivool](https://Rivool.Finance/app) agora.'),
+                          'o link para a Rivool só entra pelo bloco rivool, que leva a frase de transparência.')
+
+    def test_tipo_revisao_e_datas_so_nos_valores_do_prd(self):
+        for campo, antigo, novo in (('tipo', 'tipo: pergunta', 'tipo: banana'), ('revisao', 'revisao: trimestral', 'revisao: Trimestral'),
+                                    ('revisao', 'revisao: trimestral', 'revisao: mensal'), ('tipo', 'tipo: pergunta', 'tipo: Guia')):
+            with self.subTest(novo):
+                self.assertRecusa(estraga(exemplo(), antigo, novo), self.E1 % (campo, campo))
+        with self.subTest('atualizado antes de publicado'):
+            self.assertRecusa(estraga(exemplo(), 'atualizado: 2026-11-29', 'atualizado: 2026-11-01'), self.E1 % ('atualizado', 'atualizado'))
+        with self.subTest('os valores do PRD passam'):
+            self.assertSemRecusa(estraga(exemplo(), 'tipo: pergunta', 'tipo: guia'))
+            self.assertSemRecusa(estraga(exemplo(), 'revisao: trimestral', 'revisao: anual'))
+
+    # --- cabeçalho que não lê, BOM e tracebacks
+    def test_arquivo_com_bom_e_lido(self):
+        r = self.repo(artigos=False)
+        r.artigo(SLUG, exemplo())
+        (r.raiz / '_artigos' / (SLUG + '.md')).write_bytes(b'\xef\xbb\xbf' + exemplo().encode('utf-8'))
+        self.assertEqual(r.gerar().recusas, [])
+
+    def test_yaml_que_nao_le_gera_uma_recusa_so(self):
+        for nome, t in (('colchete aberto', estraga(exemplo(), 'titulo: Quanto', 'titulo: [Quanto')), ('sem a linha ---', exemplo().replace('---\n', '', 1))):
+            with self.subTest(nome):
+                ms, _ = self.recusas(t)
+                self.assertEqual(len(ms), 1, ms)
+                self.assertTrue(ms[0].startswith('o cabeçalho YAML não abre'), ms)
+
+    def test_menu_e_rodape_estragados_viram_recusa_do_index(self):
+        for nome, mutar, trecho in (('item do menu sem href', lambda x: estraga(x, '<a href="#sobre"><span>Sobre', '<a name="sobre"><span>Sobre'), 'menu'),
+                                    ('item do menu sem span', lambda x: estraga(x, '<span>Sobre</span>', 'Sobre'), 'menu'),
+                                    ('rede sem href', lambda x: estraga(x, '<a href="https://www.instagram.com/tiagopiassum/"', '<a name="x"'), 'rodapé')):
+            with self.subTest(nome):
+                self.recusa_do_index(mutar, trecho)
+
+    def test_destino_em_lista_e_recusa_do_bloco(self):
+        self.assertRecusa(estraga(exemplo(), 'destino: PRT', 'destino: [PRT]'), self.E6 % 'conta')
+
+    # --- estrutura e acabamento
+    def test_aviso_quando_o_date_modified_vem_do_mapa(self):
+        r = self.repo()
+        self.assertTrue([a for a in r.gerar().avisos if 'dateModified' in a])
+        r.index(lambda x: x.replace('</head>', '<script type="application/ld+json">{"@graph":[{"dateModified":"2026-11-30"}]}</script>\n</head>', 1))
+        self.assertEqual([a for a in r.gerar().avisos if 'dateModified' in a], [])
+
+    def test_um_ano_no_singular(self):
+        _, h = self.gerado(estraga(exemplo(), 'anos: 24', 'anos: 1'))
+        self.assertIn('com 1 ano de prazo', h)
+        self.assertIn('em 1 ano = US$', h)
+        self.assertNotIn('1 anos', h)
+
+    def test_h2_com_o_nome_de_um_id_do_modelo_nao_duplica_id(self):
+        t = estraga(exemplo(), '## Por onde começar?\n\n', '## Perguntas frequentes\n\ntexto\n\n## Conteúdo\n\ntexto\n\n## Por onde começar?\n\n')
+        _, h = self.gerado(t)
+        ids = re.findall(r'\bid="([^"]+)"', h)
+        self.assertEqual(sorted(i for i in ids if ids.count(i) > 1), [])
+        self.assertIn('href="#perguntas-frequentes-2"', h)
+
+
+# ------------------------------------------------------------------------------------------------------------
 # 8.3, os avisos que não barram
 # ------------------------------------------------------------------------------------------------------------
 class Avisos(Base):
+    @staticmethod
+    def de_artigo(res):
+        return [a for a in res.avisos if 'dateModified' not in a]
+
     def test_revisao_vencida(self):
         r = self.repo()
         res = r.gerar(hoje=date(2026, 11, 29))
-        self.assertEqual(res.avisos, [])
+        self.assertEqual(self.de_artigo(res), [])
         res = r.gerar(hoje=date(2027, 2, 28))   # 91 dias
-        self.assertEqual(res.avisos, [])
+        self.assertEqual(self.de_artigo(res), [])
         res = r.gerar(hoje=date(2027, 3, 1))    # 92 dias: ainda não passou de 92
-        self.assertEqual(res.avisos, [])
+        self.assertEqual(self.de_artigo(res), [])
         res = r.gerar(hoje=date(2027, 3, 2))    # 93 dias
-        self.assertEqual(len(res.avisos), 1)
-        self.assertIn(SLUG, res.avisos[0]); self.assertIn('trimestral', res.avisos[0])
+        self.assertEqual(len(self.de_artigo(res)), 1)
+        self.assertIn(SLUG, self.de_artigo(res)[0]); self.assertIn('trimestral', self.de_artigo(res)[0])
         self.assertEqual(res.recusas, [])
         self.assertTrue(r.existe('blog/%s/index.html' % SLUG), 'o aviso não barra a geração')
 
     def test_revisao_anual(self):
         r = self.repo(artigos=False)
         r.artigo(SLUG, estraga(exemplo(), 'revisao: trimestral', 'revisao: anual'))
-        self.assertEqual(r.gerar(hoje=date(2027, 11, 29)).avisos, [])
-        self.assertEqual(len(r.gerar(hoje=date(2027, 12, 1)).avisos), 1)
+        self.assertEqual(self.de_artigo(r.gerar(hoje=date(2027, 11, 29))), [])
+        self.assertEqual(len(self.de_artigo(r.gerar(hoje=date(2027, 12, 1)))), 1)
 
     def test_premissa_mudou(self):
         r = self.repo()
         res = r.gerar()
-        self.assertEqual(res.avisos, [])
+        self.assertEqual(self.de_artigo(res), [])
         r.index(lambda t: t.replace('CAMBIO: 5.40,', 'CAMBIO: 5.50,'))
         res = r.gerar()
         self.assertEqual(res.recusas, [])

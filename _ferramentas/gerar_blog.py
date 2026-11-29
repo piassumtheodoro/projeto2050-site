@@ -31,6 +31,7 @@ POR_PAGINA = 9
 MIN_PARA_CATEGORIAS = 9
 MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 MESES_EXTENSO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+E8 = 'o link %s não leva a uma página do site.'
 URL_BANCO_MUNDIAL = 'https://data.worldbank.org/indicator/PA.NUS.PPPC.RF'
 
 # As cinco categorias, com a primeira e a segunda frase de cada página de categoria (PRD 8, 5.3).
@@ -74,6 +75,7 @@ SETA = ('<svg class="seta" viewBox="0 0 24 24" width="%d" height="%d" fill="none
         'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>')
 
 OBRIGATORIOS = ['titulo', 'slug', 'categoria', 'tipo', 'resumo', 'resposta', 'publicado', 'atualizado', 'revisao', 'capa_alt']
+ESCOLHAS = {'tipo': ('pergunta', 'guia'), 'revisao': ('trimestral', 'anual')}
 BLOCOS = ('conta', 'acao', 'tabela', 'rivool')
 
 
@@ -140,11 +142,12 @@ def para_a_data(v):
 
 
 class Carregador(yaml.SafeLoader):
-    """O YAML do cabeçalho com a data como texto, para o gerador conferir o formato AAAA-MM-DD."""
+    """O YAML sem converter nada: data, número, sim e não chegam como o texto escrito (10.000 não vira 10.0, No não vira False)."""
 
 
+_CONVERTIDOS = {'tag:yaml.org,2002:%s' % n for n in ('timestamp', 'int', 'float', 'bool', 'null')}
 Carregador.yaml_implicit_resolvers = {
-    k: [(tag, rx) for tag, rx in v if tag != 'tag:yaml.org,2002:timestamp'] for k, v in yaml.SafeLoader.yaml_implicit_resolvers.items()}
+    k: [(tag, rx) for tag, rx in v if tag not in _CONVERTIDOS] for k, v in yaml.SafeLoader.yaml_implicit_resolvers.items()}
 
 
 class ErroSite(Exception):
@@ -172,6 +175,7 @@ class Site:
     ano: str
     aviso_legal: str
     date_modified: str
+    sem_date_modified: bool   # a data veio do sitemap.xml, porque o index.html ainda não tem o dateModified
     og_alt: str
     raiz: Path = None
 
@@ -189,12 +193,19 @@ def ler_config(idx):
     m = re.search(r'const CONFIG = \{(.*?)\n\};', idx, re.S)
     if not m:
         raise ErroSite('index.html: não achei o bloco CONFIG.')
-    cfg = {}
-    for l in re.finditer(r'^\s*([A-Z_0-9]+):\s*(?:"([^"]*)"|([-\d.]+|true|false))', m.group(1), re.M):
-        cfg[l.group(1)] = l.group(2) if l.group(2) is not None else l.group(3)
+    cfg, textos = {}, set()
+    for l in re.finditer(r"""^[ \t]*([A-Z_0-9]+):[ \t]*(?:"([^"]*)"|'([^']*)'|([^,\n]*?))[ \t]*(?:,|//|$)""", m.group(1), re.M):
+        cfg[l.group(1)] = next(g for g in l.groups()[1:] if g is not None).strip()
+        if l.group(4) is None:
+            textos.add(l.group(1))
     for k in ('CAMBIO', 'PPC', 'RETORNO_REAL_ANO', 'RETIRADA_MES'):
         if k not in cfg:
             raise ErroSite('index.html: falta CONFIG.%s.' % k)
+        if not re.fullmatch(r'\d+(\.\d+)?', cfg[k]):
+            raise ErroSite('index.html: CONFIG.%s precisa ser um número escrito por inteiro (achei "%s"), e não uma conta nem notação científica.' % (k, cfg[k]))
+    for k in ('CONTA_GLOBAL_URL', 'LIVRO_URL', 'POLITICA_URL', 'NEWSLETTER_URL'):
+        if k in cfg and k not in textos:
+            raise ErroSite('index.html: CONFIG.%s precisa ser um texto entre aspas (achei "%s").' % (k, cfg[k]))
     return cfg
 
 
@@ -205,6 +216,8 @@ def ler_paises(idx):
     p = {c: (n, prep, float(niv)) for c, n, prep, niv in re.findall(r'([A-Z]{3}):\["([^"]+)","([^"]+)",([\d.]+),"[a-z]+"\]', m.group(1))}
     if not p:
         raise ErroSite('index.html: PAISES sem nenhum país.')
+    if len(p) != len(re.findall(r'\b[A-Z]{3}:\[', m.group(1))):
+        raise ErroSite('index.html: há país em PAISES que o gerador não lê (a forma é CODIGO:["Nome","prep",nivel,"regiao"]).')
     return p
 
 
@@ -214,10 +227,12 @@ def ler_menu(idx):
         raise ErroSite('index.html: não achei o menu (nav.menu).')
     itens = []
     for a in re.finditer(r'<a\b([^>]*)>(.*?)</a>', m.group(1), re.S):
-        href = re.search(r'href="([^"]*)"', a.group(1)).group(1)
-        rot = re.search(r'<span>(.*?)</span>', a.group(2), re.S).group(1)
+        href = re.search(r'href="([^"]*)"', a.group(1))
+        rot = re.search(r'<span>(.*?)</span>', a.group(2), re.S)
+        if not (href and rot):
+            raise ErroSite('index.html: um item do menu (nav.menu) não tem href ou span: %s' % re.sub(r'\s+', ' ', a.group(0))[:80])
         num = re.search(r'<sup>(.*?)</sup>', a.group(2), re.S)
-        itens.append((('/' + href) if href.startswith('#') else href, rot, num.group(1) if num else ''))
+        itens.append((('/' + href.group(1)) if href.group(1).startswith('#') else href.group(1), rot.group(1), num.group(1) if num else ''))
     return itens
 
 
@@ -237,9 +252,12 @@ def ler_rodape(idx, cfg):
         if 'id="news-link"' in tag:
             if not cfg.get('NEWSLETTER_URL'):
                 continue
-            tag = re.sub(r'\s*id="news-link"|\s*hidden', '', tag).replace('href="#"', 'href="%s"' % attr(cfg['NEWSLETTER_URL']), 1)
+            tag = re.sub(r'\s+id="news-link"|\s+hidden(?=[\s>])', '', tag).replace('href="#"', 'href="%s"' % attr(cfg['NEWSLETTER_URL']), 1)
         redes.append(tag)
-        href = re.search(r'href="([^"]*)"', tag).group(1)
+        href = re.search(r'href="([^"]*)"', tag)
+        if not href:
+            raise ErroSite('index.html: um link das redes do rodapé não tem href: %s' % re.sub(r'\s+', ' ', tag)[:80])
+        href = href.group(1)
         for dom, nome in (('instagram.com', 'Instagram'), ('linkedin.com', 'LinkedIn'), ('youtube.com', 'YouTube')):
             if dom in href:
                 perfis.append((nome, href))
@@ -253,14 +271,14 @@ def ler_site(raiz, sitemap_atual):
     dm = re.search(r'"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})', idx)
     if dm:
         date_modified = dm.group(1)
-    else:   # shortcut: a página inicial ainda não tem o dateModified (vem do PRD 7); fica o lastmod que o mapa já tem
+    else:   # a página inicial ainda não tem o dateModified (vem do PRD 7): fica o lastmod que o mapa já tem, e a geração avisa
         m = re.search(r'<loc>%s/</loc>\s*<lastmod>([^<]+)</lastmod>' % re.escape(SITE), sitemap_atual or '')
         if not m:
             raise ErroSite('index.html: não achei o dateModified do bloco de dados estruturados, e o sitemap.xml não tem a página inicial.')
         date_modified = m.group(1)
     alt = re.search(r'<meta property="og:image:alt" content="([^"]*)"', idx)
     return Site(cfg, ler_paises(idx), set(re.findall(r'\bid="([^"]+)"', idx)), ler_menu(idx), redes, perfis, ano, legal, date_modified,
-                alt.group(1) if alt else '', raiz)
+                not dm, alt.group(1) if alt else '', raiz)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -303,7 +321,7 @@ def comparar_tokens(index_html, site_css):
 # a conta do simulador (PRD 8, 4.10), com as constantes lidas do index.html
 # ---------------------------------------------------------------------------------------------------------------
 def patrimonio_texto(x):
-    if x >= 1e6:
+    if meio_cima(x / 1e3) >= 1000:
         m = meio_cima(x / 1e4) / 100
         return 'cerca de US$ %s %s' % (('%.2f' % m).replace('.', ','), 'milhão' if m < 2 else 'milhões')
     return 'cerca de US$ %s mil' % n0(x / 1e3)
@@ -314,9 +332,8 @@ def calcular_conta(site, destino, custo, anos):
     usd = custo / site.ppc * nivel
     ref = custo / site.cambio
     pat = usd / site.retirada
-    r_ret, r_ano = num_pt(site.retirada * 100, 2) + '%', num_pt(site.retorno * 100, 2) + '%'
-    cambio = '%.2f' % site.cambio
-    cambio_txt = cambio.replace('.', ',')
+    r_ret, r_ano = num_pt(site.retirada * 100, 3) + '%', num_pt(site.retorno * 100, 3) + '%'
+    cambio_txt = ('%.2f' % site.cambio if round(site.cambio, 2) == site.cambio else repr(site.cambio)).replace('.', ',')
     passos = [
         ('01', 'Poder de compra, não câmbio',
          'R$ %s por mês no Brasil compram %s %s o mesmo que US$ %s por mês. Pelo câmbio de referência do simulador, R$ %s, seriam US$ %s.'
@@ -326,12 +343,13 @@ def calcular_conta(site, destino, custo, anos):
          'US$ %s ÷ %s ao mês = %s' % (n0(usd), r_ret, patrimonio_texto(pat))),
     ]
     if anos:
+        prazo = '%d %s' % (anos, 'ano' if anos == 1 else 'anos')
         i = (1 + site.retorno) ** (1 / 12) - 1
         ap = pat / (((1 + i) ** (12 * anos) - 1) / i)
         brl = meio_cima(ap * site.cambio / 10) * 10
         passos.append(('03', 'Quanto guardar por mês',
-                       'Partindo do zero, com %d anos de prazo e a hipótese de %s ao ano acima da inflação, em dólar.' % (anos, r_ano),
-                       '%s em %d anos = US$ %s por mês' % (patrimonio_texto(pat), anos, n0(ap))))
+                       'Partindo do zero, com %s de prazo e a hipótese de %s ao ano acima da inflação, em dólar.' % (prazo, r_ano),
+                       '%s em %s = US$ %s por mês' % (patrimonio_texto(pat), prazo, n0(ap))))
         resultado = ('Quanto guardar por mês', 'US$ %s por mês' % n0(ap), 'R$ %s no câmbio de referência' % n0(brl))
     else:
         resultado = ('Patrimônio que paga essa vida', 'US$ %s' % n0(pat), None)
@@ -491,10 +509,11 @@ class Artigo:
     capa_alt: str = ''
     perguntas: list = field(default_factory=list)
     fontes: list = field(default_factory=list)
-    nodes: list = field(default_factory=list)   # ('h2', texto, id) ('h3', texto) ('prosa', md) ('bloco', nome, dados)
+    nodes: list = field(default_factory=list)   # ('h2', texto, id) ('h3', texto) ('prosa', md) ('bloco', nome, dados, posição)
     h2s: list = field(default_factory=list)     # [(texto, id)]
     textos: list = field(default_factory=list)  # [(texto, isento_de_T7)]
-    links: list = field(default_factory=list)   # (href, é_imagem)
+    links: list = field(default_factory=list)   # o href de cada link do corpo, como o Markdown o gerou
+    imagens: list = field(default_factory=list)  # o src de cada imagem do corpo
     capa: tuple = (1200, 675)
     minutos: int = 1
 
@@ -521,6 +540,7 @@ def regras_de_texto(a):
         for texto, isento7 in a.textos:
             if cod == 'T7' and isento7:
                 continue
+            texto = re.sub(r'\s+', ' ', texto)   # quebra de linha, espaço duplo e espaço não separável contam como um espaço
             for m in rx.finditer(texto):
                 if contexto:
                     trecho = re.sub(r'\s+', ' ', texto[max(0, m.start() - contexto):m.end() + contexto]).strip()
@@ -536,19 +556,18 @@ def cabecalho_e_corpo(texto):
 
 def ler_artigo(caminho, raiz):
     a = Artigo(stem=caminho.stem)
-    texto = caminho.read_text(encoding='utf-8').replace('\r\n', '\n')
+    texto = caminho.read_text(encoding='utf-8-sig').replace('\r\n', '\n')
     cab, corpo = cabecalho_e_corpo(texto)
-    h = {}
     if cab is None:
         a.recusa('o cabeçalho YAML não abre: o arquivo precisa começar com uma linha --- e fechar o cabeçalho com outra.')
-    else:
-        try:
-            h = yaml.load(cab, Loader=Carregador)
-            if not isinstance(h, dict):
-                raise yaml.YAMLError('o cabeçalho não é uma lista de campos')
-        except yaml.YAMLError as e:
-            h = {}
-            a.recusa('o cabeçalho YAML não abre: %s' % str(e).splitlines()[0])
+        return a
+    try:
+        h = yaml.load(cab, Loader=Carregador)
+        if not isinstance(h, dict):
+            raise yaml.YAMLError('o cabeçalho não é uma lista de campos')
+    except yaml.YAMLError as e:
+        a.recusa('o cabeçalho YAML não abre: %s' % str(e).splitlines()[0])
+        return a   # sem cabeçalho não há campo para conferir: uma recusa, e não uma por campo
 
     def campo(nome):
         a.recusa('falta o campo %s, ou a data %s não está em AAAA-MM-DD.' % (nome, nome))
@@ -560,7 +579,7 @@ def ler_artigo(caminho, raiz):
             if d is None:
                 campo(nome)
             setattr(a, nome, d)
-        elif v is None or not str(v).strip() or isinstance(v, (list, dict)):
+        elif v is None or not str(v).strip() or isinstance(v, (list, dict)) or (nome in ESCOLHAS and str(v).strip() not in ESCOLHAS[nome]):
             campo(nome)
         else:
             setattr(a, nome, str(v).strip())
@@ -568,6 +587,8 @@ def ler_artigo(caminho, raiz):
     a.mudanca = str(h.get('mudanca') or '').strip()
     if a.publicado and a.atualizado and a.atualizado > a.publicado and not a.mudanca:
         campo('mudanca')
+    if a.publicado and a.atualizado and a.atualizado < a.publicado:
+        campo('atualizado')
 
     fontes = h.get('fontes')
     if not isinstance(fontes, list) or not fontes:
@@ -581,10 +602,12 @@ def ler_artigo(caminho, raiz):
                         campo('fontes[%d].lido_em' % i)
                 elif not str(f.get(k) or '').strip():
                     campo('fontes[%d].%s' % (i, k))
-            if all(str(f.get(k) or '').strip() for k in ('nome', 'url')) and para_a_data(f.get('lido_em')):
+            if str(f.get('url') or '').strip() and not str(f['url']).strip().startswith('https://'):
+                a.recusa(E8 % str(f['url']).strip())
+            elif all(str(f.get(k) or '').strip() for k in ('nome', 'url')) and para_a_data(f.get('lido_em')):
                 a.fontes.append({'nome': str(f['nome']).strip(), 'url': str(f['url']).strip(), 'lido_em_d': para_a_data(f['lido_em'])})
     perguntas = h.get('perguntas')
-    if perguntas is not None:
+    if perguntas not in (None, ''):
         if not isinstance(perguntas, list):
             campo('perguntas')
         else:
@@ -610,32 +633,35 @@ def ler_artigo(caminho, raiz):
     for f in a.fontes:
         a.textos.append((f['nome'], False))
 
-    ler_corpo(a, corpo, texto)
+    ler_corpo(a, corpo)
     capa = [raiz / 'img' / 'blog' / (a.stem + s) for s in ('.jpg', '-640.jpg')]
     if not all(c.is_file() for c in capa):
         a.recusa('falta a capa img/blog/%s.jpg ou a de 640 px.' % a.stem)
     else:
         a.capa = tamanho(capa[0])
-    if 'rivool.finance' in texto:
+    if 'rivool.finance' in texto.lower():
         a.recusa('o link para a Rivool só entra pelo bloco rivool, que leva a frase de transparência.')
     regras_de_texto(a)
     return a
 
 
-def ler_corpo(a, corpo, texto_inteiro):
+def ler_corpo(a, corpo):
     E5 = 'o corpo fora do formato do PRD 8, seção 7.2.'
     linhas = corpo.split('\n')
-    prosa, i, ids = [], 0, set()
+    prosa, i = [], 0
+    ids = {'conteudo'} | ({'perguntas-frequentes'} if a.perguntas else set())   # os ids que o modelo e o bloco de perguntas já usam
 
     def fecha_prosa():
         if any(l.strip() for l in prosa):
             md = '\n'.join(prosa).strip('\n')
             a.nodes.append(('prosa', md))
-            for l in md.split('\n'):
-                q = l.lstrip().startswith('>')
-                a.textos.append((tira_markdown(l.lstrip().lstrip('>').strip() if q else l), q))
-            for m in re.finditer(r'(!?)\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)', md):
-                a.links.append((m.group(2), bool(m.group(1))))
+            for par in re.split(r'\n\s*\n', md):
+                q = par.lstrip().startswith('>')
+                a.textos.append((tira_markdown(re.sub(r'(?m)^[ \t]*(?:>[ \t]?)+', '', par) if q else par), q))
+            h = MD.convert(md)
+            MD.reset()
+            a.links += [html.unescape(x) for x in re.findall(r'<a\b[^>]*?\bhref="([^"]*)"', h)]
+            a.imagens += [html.unescape(x) for x in re.findall(r'<img\b[^>]*?\bsrc="([^"]*)"', h)]
         prosa.clear()
 
     while i < len(linhas):
@@ -727,17 +753,20 @@ def validar_blocos(a):
             else:
                 a.textos.append((str(d['texto']), False))
         elif nome == 'conta':
-            custo, anos = d.get('custo'), d.get('anos')
+            custo, anos = str(d.get('custo')), d.get('anos') or None   # o YAML entrega texto: o número se confere aqui
             ok = set(d) <= {'destino', 'custo', 'anos'} and isinstance(d.get('destino'), str)
-            ok = ok and isinstance(custo, (int, float)) and not isinstance(custo, bool) and 1000 <= custo <= 1000000
-            ok = ok and (anos is None or (isinstance(anos, int) and not isinstance(anos, bool) and 1 <= anos <= 60))
+            ok = ok and re.fullmatch(r'\d+(\.\d+)?', custo) and 1000 <= float(custo) <= 1000000
+            ok = ok and (anos is None or (re.fullmatch(r'\d+', str(anos)) and 1 <= int(anos) <= 60))
             if not ok:
                 fora('conta')
+            else:
+                d['custo'], d['anos'] = (float(custo) if '.' in custo else int(custo)), (int(anos) if anos else None)
         elif nome == 'tabela':
             cols, linhas = d.get('colunas'), d.get('linhas')
             ok = isinstance(cols, list) and 1 <= len(cols) <= 3 and isinstance(linhas, list) and linhas
             ok = ok and all(isinstance(l, list) and len(l) == len(cols) for l in linhas)
             ok = ok and all(str(d.get(k) or '').strip() for k in ('legenda', 'fonte', 'fonte_url')) and set(d) <= {'legenda', 'colunas', 'linhas', 'fonte', 'fonte_url'}
+            ok = ok and str(d.get('fonte_url')).strip().startswith('https://')
             if not ok:
                 fora('tabela')
             else:
@@ -746,7 +775,7 @@ def validar_blocos(a):
 
 def confere_destinos(a, site):
     for n in a.nodes:
-        if n[0] == 'bloco' and n[1] == 'conta' and isinstance(n[2], dict) and n[2].get('destino') not in site.paises:
+        if n[0] == 'bloco' and n[1] == 'conta' and isinstance(n[2], dict) and (not isinstance(n[2].get('destino'), str) or n[2]['destino'] not in site.paises):
             a.recusa('o bloco conta está fora da regra da seção 7.2.')
 
 
@@ -791,9 +820,19 @@ class Mapa:
         if m:
             return m.group(1) in self.categorias
         rel = caminho.lstrip('/') + ('index.html' if caminho.endswith('/') else '')
-        if caminho.startswith('/blog/') or not (self.raiz / rel).is_file():
-            return False
+        if caminho.startswith('/blog/') or any(p.startswith(('_', '.')) for p in caminho.split('/')) or not (self.raiz / rel).is_file():
+            return False   # pasta com _ ou . não é publicada
         return not ancora or not rel.endswith('.html') or ancora in self.ids_do_arquivo(rel)
+
+
+    def imagem(self, src):
+        if not src.startswith('/img/blog/') or '..' in src:
+            return False
+        try:
+            tamanho(self.raiz / src.lstrip('/'))
+        except OSError:
+            return False
+        return True
 
 
 def categorias_com_pagina(artigos):
@@ -803,9 +842,12 @@ def categorias_com_pagina(artigos):
 
 
 def confere_links(a, mapa):
-    for href, _ in a.links:
+    for href in a.links:
         if not mapa.existe(href, a.slug):
-            a.recusa('o link %s não leva a uma página do site.' % href)
+            a.recusa(E8 % href)
+    for src in a.imagens:
+        if not mapa.imagem(src):
+            a.recusa(E8 % src)
 
 
 class Modelos:
@@ -829,7 +871,7 @@ def cabecalho_html(m, site, botao):
 
 
 def rodape_html(m, site):
-    fim = ['<span>© %s Tiago Piassum · Projeto 2050</span>' % site.ano, '<a href="/blog/">Blog</a>']
+    fim = ['<span>© <span id="ano">%s</span> Tiago Piassum · Projeto 2050</span>' % site.ano, '<a href="/blog/">Blog</a>']
     pol = site.config.get('POLITICA_URL')
     if pol:
         fim.append('<a href="%s">Política de privacidade</a>' % attr(pol))
@@ -872,7 +914,7 @@ def dados_estruturados(a, site, tem_cat):
     if a.perguntas:
         grafo.append({'@type': 'FAQPage', 'mainEntity': [
             {'@type': 'Question', 'name': p['pergunta'], 'acceptedAnswer': {'@type': 'Answer', 'text': p['resposta']}} for p in a.perguntas]})
-    return json.dumps({'@context': 'https://schema.org', '@graph': grafo}, ensure_ascii=False, indent=2).replace('</', '<\\/')
+    return json.dumps({'@context': 'https://schema.org', '@graph': grafo}, ensure_ascii=False, indent=2).replace('<', '\\u003c')
 
 
 def corpo_inline(site, a, md):
@@ -885,7 +927,7 @@ def corpo_inline(site, a, md):
         w, hh = tamanho(arq)
         return '<figure class="corpo-img"><img src="%s" alt="%s" width="%d" height="%d" loading="lazy"></figure>' % (at['src'], at.get('alt', ''), w, hh)
     h = re.sub(r'<p><img ([^>]*?)/?></p>', figura, h)
-    h = h.replace('href="/#sim"', 'href="%s"' % attr(utm_artigo(a.slug)))
+    h = re.sub(r'href="(?:%s)?/#sim"' % re.escape(SITE), lambda _: 'href="%s"' % attr(utm_artigo(a.slug)), h)
     def citacao(m):
         ps = re.findall(r'<p>.*?</p>', m.group(1), re.S)
         if len(ps) > 1 and re.fullmatch(r'<p><a [^>]*>[^<]*</a></p>', ps[-1]):
@@ -1006,6 +1048,8 @@ def gerar(raiz, hoje=None):
     sitemap_atual = sitemap_arq.read_text(encoding='utf-8') if sitemap_arq.is_file() else ''
     try:
         site = ler_site(raiz, sitemap_atual)
+        if site.sem_date_modified:
+            res.avisos.append('index.html: sem dateModified no bloco de dados estruturados. O lastmod da página inicial no mapa do site é o que o sitemap.xml já tinha.')
         modelos = Modelos(raiz)
         arquivos = sorted((raiz / '_artigos').glob('*.md')) if (raiz / '_artigos').is_dir() else []
         artigos = [ler_artigo(f, raiz) for f in arquivos]
@@ -1023,7 +1067,7 @@ def gerar(raiz, hoje=None):
             return res
 
         saida = montar_blog(raiz, site, modelos, artigos)
-        res.avisos = avisos_de(raiz, site, artigos, hoje)
+        res.avisos += avisos_de(raiz, site, artigos, hoje)
         escrever(raiz, saida, montar_sitemap(raiz, site, artigos, categorias_com_pagina(artigos)), sitemap_arq)
         res.escrito = True
     except ErroSite as e:
