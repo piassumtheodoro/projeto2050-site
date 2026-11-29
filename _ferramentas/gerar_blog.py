@@ -175,7 +175,6 @@ class Site:
     ano: str
     aviso_legal: str
     date_modified: str
-    sem_date_modified: bool   # a data veio do sitemap.xml, porque o index.html ainda não tem o dateModified
     og_alt: str
     raiz: Path = None
 
@@ -264,21 +263,16 @@ def ler_rodape(idx, cfg):
     return redes, perfis, ano.group(1), legal.group(1)
 
 
-def ler_site(raiz, sitemap_atual):
+def ler_site(raiz):
     idx = (raiz / 'index.html').read_text(encoding='utf-8')
     cfg = ler_config(idx)
     redes, perfis, ano, legal = ler_rodape(idx, cfg)
     dm = re.search(r'"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})', idx)
-    if dm:
-        date_modified = dm.group(1)
-    else:   # a página inicial ainda não tem o dateModified (vem do PRD 7): fica o lastmod que o mapa já tem, e a geração avisa
-        m = re.search(r'<loc>%s/</loc>\s*<lastmod>([^<]+)</lastmod>' % re.escape(SITE), sitemap_atual or '')
-        if not m:
-            raise ErroSite('index.html: não achei o dateModified do bloco de dados estruturados, e o sitemap.xml não tem a página inicial.')
-        date_modified = m.group(1)
+    if not dm:
+        raise ErroSite('index.html: não achei o dateModified do bloco de dados estruturados.')
     alt = re.search(r'<meta property="og:image:alt" content="([^"]*)"', idx)
-    return Site(cfg, ler_paises(idx), set(re.findall(r'\bid="([^"]+)"', idx)), ler_menu(idx), redes, perfis, ano, legal, date_modified,
-                not dm, alt.group(1) if alt else '', raiz)
+    return Site(cfg, ler_paises(idx), set(re.findall(r'\bid="([^"]+)"', idx)), ler_menu(idx), redes, perfis, ano, legal, dm.group(1),
+                alt.group(1) if alt else '', raiz)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1047,9 +1041,7 @@ def gerar(raiz, hoje=None):
     sitemap_arq = raiz / 'sitemap.xml'
     sitemap_atual = sitemap_arq.read_text(encoding='utf-8') if sitemap_arq.is_file() else ''
     try:
-        site = ler_site(raiz, sitemap_atual)
-        if site.sem_date_modified:
-            res.avisos.append('index.html: sem dateModified no bloco de dados estruturados. O lastmod da página inicial no mapa do site é o que o sitemap.xml já tinha.')
+        site = ler_site(raiz)
         modelos = Modelos(raiz)
         arquivos = sorted((raiz / '_artigos').glob('*.md')) if (raiz / '_artigos').is_dir() else []
         artigos = [ler_artigo(f, raiz) for f in arquivos]

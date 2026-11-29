@@ -51,38 +51,32 @@ Os avisos não barram e saem no fim da geração: **revisão vencida** (`atualiz
 - `blog/categoria/<slug>/index.html`, a partir do nono artigo (os filtros do índice nascem junto);
 - `sitemap.xml`, com a página inicial (`lastmod` igual ao `dateModified` do `index.html`), a política (quando `CONFIG.POLITICA_URL` tem valor), o índice, as categorias e cada artigo (`lastmod` igual a `atualizado`).
 
-O gerador é dono de `blog/` e do `sitemap.xml`. Nunca escreve o `index.html`, o `robots.txt`, o `404.html`, `css/`, `img/` nem `_artigos/`. Com zero artigos não há `blog/`.
+O gerador é dono de `blog/` e do `sitemap.xml`. Ele recusa o `index.html` sem o `dateModified` no bloco de dados estruturados. A página inicial tem o item "Blog" no menu (o sétimo) e no rodapé, e o blog usa o menu dela. Nunca escreve o `index.html`, o `robots.txt`, o `404.html`, `css/`, `img/` nem `_artigos/`. Com zero artigos não há `blog/`.
 
 `css/site.css` é o estilo comum, extraído do `<style>` do `index.html` em 29/11/2026. `css/blog.css` tem só o que o blog tem de novo, com os dois tokens novos (`--t-h1` e `--t-h2`). O teste `test_15_1_03` compara os tokens do `:root` (e o de `@media (min-width:760px)`) do `index.html` com os do `css/site.css` e diz qual mudou e de que lado.
 
-## O que falta na página inicial
+## Onde o blog segue a página inicial
 
-O `index.html` **não foi alterado** nesta branch (outra branch mexe nele, o PRD 7). Estas são as mudanças desta página para a junção das duas branches, à mão, no PR do blog:
+O `index.html` manda. O `css/site.css` é extraído do `<style>` dele (menu, rodapé, títulos e o resto do que o blog usa) e o `_modelos/rodape.html` usa as mesmas classes (`rodape-t` no título do rodapé). Quando o estilo da página inicial mudar, a extração acompanha. O teste `test_15_1_03` compara os tokens e o `test_15_1_03d` confere que o corte do `@media` do menu (hoje 1.220 px, medido com sete itens) é o mesmo nos dois.
 
-1. **Menu.** Depois dos itens do PRD 7, `<a href="/blog/"><span>Blog</span><sup>07</sup></a>` (o número é o do item, 05 enquanto o menu tem quatro itens). O gerador acrescenta o item "Blog" no blog enquanto a página inicial não o tem, e usa o dela quando ela passar a ter. Medir de novo a largura em que o menu aparece com o item a mais (regra do PRD 7: a menor em que tudo cabe numa linha) e igualar o `@media (min-width:980px)` do `.menu` no `css/site.css`. Medido em 29/11/2026 no blog com os seis itens do PRD 7 mais o "Blog", o menu cabe numa linha a partir de cerca de 1.300 px; entre 980 e 1.299 px, com o `css/site.css` como está, ele quebraria linha. O teste 16 da página inicial passa a aceitar o item "Blog" com `href` `/blog/`.
-2. **Rodapé.** Em `.rodape-fim`, antes de "Política de privacidade", `<a href="/blog/">Blog</a>`.
-3. **`dateModified`.** A data do bloco de dados estruturados do `index.html` passa à data do PR. Enquanto a página inicial não tiver esse bloco, o gerador mantém o `lastmod` da página inicial que o `sitemap.xml` já tem e imprime um aviso a cada geração (não barra).
-
-Dois pontos de encaixe com o PRD 7 a conferir na junção:
-
-- O título do rodapé ("Conecte-se comigo! Diga oi nas redes.") é um `<p class="rodape-h">` no blog, e o `css/site.css` estiliza `.rodape h2` e `.rodape .rodape-h` do mesmo jeito. Se o PRD 7 der outra classe ao `<p>` do rodapé, o seletor do `css/site.css` e o `_modelos/rodape.html` acompanham.
-- O gerador lê do `index.html` o menu (`nav.menu`), os links das redes e o aviso legal do rodapé (`footer.rodape`), o ano, o `CONFIG`, o `PAISES` e o `dateModified`. Se a marcação dessas partes mudar de forma, o gerador diz qual parte não achou (recusa em `index.html`).
+O gerador lê do `index.html` o menu (`nav.menu`), os links das redes e o aviso legal do rodapé (`footer.rodape`), o ano, o `CONFIG`, o `PAISES` e o `dateModified`. Se a marcação dessas partes mudar de forma, o gerador diz qual parte não achou (recusa em `index.html`).
 
 ## Antes do merge
 
-**O artigo `quanto-comprar-de-dolar-por-mes` é exemplo e não está aprovado para ir ao ar.** Ele existe para provar o gerador e servir de modelo. A regra é um PR por artigo, aprovado pelo print de 390 px; o primeiro PR leva a estrutura com o primeiro artigo aprovado, para o link "Blog" nunca abrir página vazia.
+**O artigo `quanto-comprar-de-dolar-por-mes` é exemplo e não está aprovado para ir ao ar.** Ele está em `_artigos/` e em `img/blog/` para o `blog/` gerado ter uma página, mas os testes do gerador não dependem dele: usam a cópia em `_testes/exemplo/`. A regra é um PR por artigo, aprovado pelo print de 390 px; o primeiro PR leva a estrutura com o primeiro artigo aprovado, para o link "Blog" (menu e rodapé do `index.html`) nunca abrir página vazia.
 
-Para tirar o artigo de exemplo antes do merge:
+Para trocar o exemplo pelo primeiro artigo aprovado:
 
 ```
 git rm _artigos/quanto-comprar-de-dolar-por-mes.md img/blog/quanto-comprar-de-dolar-por-mes.jpg img/blog/quanto-comprar-de-dolar-por-mes-640.jpg
-git checkout origin/leonardo/seo-base -- sitemap.xml   # a versão sem o artigo (a trava E4 recusa se o mapa ainda listar um artigo que sumiu)
-python -X utf8 _ferramentas/gerar_blog.py      # com zero artigos apaga o blog/ e deixa só a página inicial no sitemap.xml
+# pôr o artigo em _artigos/<slug>.md e as capas em img/blog/<slug>.jpg e <slug>-640.jpg
+# tirar do sitemap.xml as entradas /blog/ do exemplo: a trava E4 recusa se o mapa ainda listar um endereço que sumiu
+python -X utf8 _ferramentas/gerar_blog.py
 python -X utf8 -m unittest discover _testes
+node _testes/testa-pagina.js
+node _testes/testa-base-seo.js
 ```
 
-Com zero artigos, não pode haver o link "Blog" no `index.html` (teste `test_15_1_12`). Se as três linhas da seção acima já tiverem entrado, o primeiro artigo aprovado tem de entrar junto.
+O gerador reescreve o mapa inteiro, e o resultado final tem de ser o que ele produz (rodar de novo não muda byte). Sem nenhum artigo, o `test_15_1_12b` falha de propósito enquanto o `index.html` tiver o link "Blog": o link e o primeiro artigo entram juntos.
 
-**Depois da junção com a página inicial**, o caminho alternativo do `dateModified` (o `lastmod` do `sitemap.xml`, com o aviso acima) sai do gerador: sem o `dateModified` no `index.html`, o gerador volta a recusar com `index.html: não achei o dateModified...`.
-
-Antes de qualquer PR: rodar o gerador, os testes (`_testes/testa_gerador.py` e `_testes/testa-base-seo.js`) e conferir no navegador, em 1.280 e 390 px, que a página inicial abre sem erro e que o botão "Fazer meu planejamento global" do artigo chega a `/?utm_source=blog&utm_medium=artigo&utm_campaign=<slug>#sim`. Se alguém fizer o merge sem rodar o gerador, o site publica o HTML velho.
+Antes de qualquer PR: rodar o gerador, os testes e conferir no navegador, em 1.280 e 390 px, que a página inicial abre sem erro, que o menu de sete itens cabe inteiro em 1.280 px e que o botão "Fazer meu planejamento global" do artigo chega a `/?utm_source=blog&utm_medium=artigo&utm_campaign=<slug>#sim`. Se alguém fizer o merge sem rodar o gerador, o site publica o HTML velho.

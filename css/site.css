@@ -184,7 +184,7 @@ section{position:relative}
 .topo[data-fundo]{transition:background-color .15s var(--camera),border-color .15s var(--camera),color .15s var(--camera)}
 .topo .marca{transition:background-color .15s var(--camera),box-shadow .15s var(--camera),color .15s var(--camera)}
 .menu{display:none;gap:28px}
-.menu a{display:inline-flex;align-items:flex-start;min-height:44px;padding-top:11px;font-size:15px;font-weight:500;text-decoration:none;color:var(--texto);text-underline-offset:6px;text-decoration-thickness:2px}
+.menu a{display:inline-flex;align-items:flex-start;white-space:nowrap;min-height:44px;padding-top:11px;font-size:15px;font-weight:500;text-decoration:none;color:var(--texto);text-underline-offset:6px;text-decoration-thickness:2px}
 .menu a:hover span,.menu a:focus-visible span{text-decoration-line:underline;text-decoration-thickness:2px}   /* o sublinhado vai só na palavra: posto no link, ele passava também por baixo do número */
 .menu sup{margin-left:3px;font-family:var(--serifa);font-size:12px;line-height:1;color:var(--apoio)}
 /* a seção em que a pessoa está: palavra sublinhada na cor do fio e número na cor de acento. O JS põe aria-current no item (data-menu da seção que cruza a linha de leitura). */
@@ -193,7 +193,7 @@ section{position:relative}
 /* celular: o cabeçalho leva só a pílula. A ação fica com o botão do topo, a barra fixa e o botão do fecho, um de cada vez; o botão do cabeçalho (250px) não cabe ao lado da pílula. */
 @media (max-width:759px){ .topo .btn.peq{display:none} }
 @media (min-width:760px){ .marca{font-size:15px} }
-@media (min-width:980px){ .menu{display:flex;align-items:center} }
+@media (min-width:1220px){ .menu{display:flex;align-items:center} }   /* sete itens, a marca e o botão numa linha: o mesmo corte do index.html */
 
 /* ---------- o passo da conta ---------- */
 .passo{display:grid;gap:12px;align-content:start;padding-top:var(--e4);border-top:1px solid var(--filete)}
@@ -227,9 +227,9 @@ section{position:relative}
 .rodape{position:relative;padding:var(--secao) var(--lat) calc(var(--e6) + 92px + env(safe-area-inset-bottom));container-type:inline-size;overflow-x:clip}
 .rodape-topo{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr)}
 .rodape-av{width:96px;height:96px;border-radius:50%;background:var(--azul);object-fit:cover;box-shadow:0 0 0 3px #14171B,0 0 0 5px var(--azul-fio-tinta)}
-.rodape h2,.rodape .rodape-h{font-weight:500}
-.rodape h2 span,.rodape .rodape-h span{display:block;font-family:var(--sans);letter-spacing:-.01em;font-size:var(--t-fina);font-weight:300;line-height:1.3;color:var(--apoio);margin-bottom:8px}
-.rodape h2,.rodape .rodape-h{font-family:var(--serifa);font-size:clamp(32px,9vw,56px);line-height:1.05;letter-spacing:-.02em}
+.rodape-t{font-weight:500}
+.rodape-t span{display:block;font-family:var(--sans);letter-spacing:-.01em;font-size:var(--t-fina);font-weight:300;line-height:1.3;color:var(--apoio);margin-bottom:8px}
+.rodape-t{font-family:var(--serifa);font-size:clamp(32px,9vw,56px);line-height:1.05;letter-spacing:-.02em}
 .redes{display:grid;border-top:1px solid var(--filete)}
 .redes a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:1px solid var(--filete);font-weight:700;font-size:18px;text-decoration:none;color:var(--texto)}
 .redes a > span:first-child{display:inline-flex;align-items:baseline;gap:10px}
@@ -243,6 +243,6 @@ section{position:relative}
   .rodape-av{width:120px;height:120px}
   .rodape-topo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--e5) var(--e8);align-items:start}
   .rodape-topo .rodape-av{grid-column:1}
-  .rodape-topo h2,.rodape-topo .rodape-h{grid-column:1}
+  .rodape-topo .rodape-t{grid-column:1}
   .rodape-topo .redes{grid-column:2;grid-row:1 / span 2}
 }

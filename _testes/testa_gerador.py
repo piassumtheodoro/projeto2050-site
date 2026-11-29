@@ -50,8 +50,11 @@ def div(h, classe):
     raise AssertionError('div sem fim: ' + classe)
 
 
+EXEMPLO = RAIZ / '_testes' / 'exemplo'   # o artigo de exemplo e as capas dele: os testes não leem _artigos/ nem img/blog/
+
+
 def exemplo():
-    return (RAIZ / '_artigos' / (SLUG + '.md')).read_text(encoding='utf-8')
+    return (EXEMPLO / (SLUG + '.md')).read_text(encoding='utf-8')
 
 
 def sha(p):
@@ -65,7 +68,7 @@ class Repo:
     def __init__(self, caso, artigos=True, index=None):
         self.raiz = Path(tempfile.mkdtemp(prefix='blog-teste-'))
         caso.addCleanup(shutil.rmtree, str(self.raiz), True)
-        for nome in ('_modelos', 'css', 'fontes'):
+        for nome in ('_modelos', 'css', 'fontes', 'privacidade'):
             shutil.copytree(RAIZ / nome, self.raiz / nome)
         shutil.copy(RAIZ / 'index.html', self.raiz / 'index.html')
         (self.raiz / 'sitemap.xml').write_text(SITEMAP_BASE, encoding='utf-8', newline='\n')
@@ -86,7 +89,7 @@ class Repo:
         (self.raiz / '_artigos' / (slug + '.md')).write_text(texto, encoding='utf-8', newline='\n')
         if capa:
             for suf in ('.jpg', '-640.jpg'):
-                shutil.copy(RAIZ / 'img' / 'blog' / (SLUG + suf), self.raiz / 'img' / 'blog' / (slug + suf))
+                shutil.copy(EXEMPLO / (SLUG + suf), self.raiz / 'img' / 'blog' / (slug + suf))
 
     def gerar(self, hoje=date(2026, 11, 29)):
         return gerar_blog.gerar(self.raiz, hoje=hoje)
@@ -397,6 +400,14 @@ class Quinze(Base):
         dif = gerar_blog.comparar_tokens((RAIZ / 'index.html').read_text(encoding='utf-8'), site.read_text(encoding='utf-8'))
         self.assertEqual(dif, [], 'tokens que divergem entre o index.html e o css/site.css:\n' + '\n'.join(dif))
 
+    def test_15_1_03d_o_corte_do_menu_e_o_mesmo_nos_dois(self):
+        """O menu aparece na mesma largura na página inicial e no blog (a medida de 7 itens vem da página inicial)."""
+        corte = r'@media \(min-width:(\d+)px\)\{ \.menu\{display:flex'
+        idx = re.search(corte, (RAIZ / 'index.html').read_text(encoding='utf-8'))
+        css = re.search(corte, (RAIZ / 'css' / 'site.css').read_text(encoding='utf-8'))
+        self.assertTrue(idx and css, 'não achei o @media do .menu')
+        self.assertEqual(css.group(1), idx.group(1), 'o corte do menu difere entre o css/site.css e o index.html')
+
     def test_15_1_03b_o_teste_dos_tokens_enxerga_a_diferenca(self):
         idx = (RAIZ / 'index.html').read_text(encoding='utf-8')
         css = (RAIZ / 'css' / 'site.css').read_text(encoding='utf-8')
@@ -579,7 +590,7 @@ class Quinze(Base):
             s, t = fake(n)
             r.artigo(s, t)
         mod = '2026-11-30'
-        r.index(lambda x: x.replace('</head>', '<script type="application/ld+json">{"@graph":[{"@type":"WebPage","dateModified":"%s"}]}</script>\n</head>' % mod, 1))
+        r.index(lambda x: estraga(x, '"dateModified": "2026-11-29"', '"dateModified": "%s"' % mod))
         self.assertEqual(r.gerar().recusas, [])
         sm = r.le('sitemap.xml')
         locs = re.findall(r'<url>\s*<loc>([^<]*)</loc>\s*<lastmod>([^<]*)</lastmod>\s*</url>', sm)
@@ -591,8 +602,9 @@ class Quinze(Base):
         self.assertEqual(d[SITE + '/blog/artigo-numero-01/'], '2026-11-02')
         self.assertEqual(d[SITE + '/blog/'], '2026-11-29', 'o atualizado mais recente')
         self.assertFalse([l for l in d if '/pagina/' in l or '/categoria/' in l], 'sem paginação, sem categoria com menos de nove')
-        self.assertEqual(len(d), 5)
-        self.assertEqual(sm.count('<lastmod>'), 5)
+        self.assertEqual(d[SITE + '/privacidade/'], '2026-11-29', 'a política, que a página inicial já tem')
+        self.assertEqual(len(d), 6)
+        self.assertEqual(sm.count('<lastmod>'), 6)
         self.assertTrue(sm.startswith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'))
 
     def test_15_1_09b_sitemap_com_categorias_e_politica(self):
@@ -600,9 +612,7 @@ class Quinze(Base):
         for n in range(9):
             s, t = fake(n)
             r.artigo(s, t)
-        (r.raiz / 'privacidade').mkdir()
         (r.raiz / 'privacidade' / 'index.html').write_text('<p>Atualizada em 3 de novembro de 2026.</p>', encoding='utf-8')
-        r.index(lambda x: re.sub(r'POLITICA_URL: ""', 'POLITICA_URL: "/privacidade/"', x))
         self.assertEqual(r.gerar().recusas, [])
         d = dict(re.findall(r'<loc>([^<]*)</loc>\s*<lastmod>([^<]*)</lastmod>', r.le('sitemap.xml')))
         self.assertEqual(d[SITE + '/privacidade/'], '2026-11-03')
@@ -671,12 +681,13 @@ class Quinze(Base):
         self.assertIn('aria-label="Seções do site"', r.le('blog/index.html'))
 
     def test_15_1_11b_menu_com_blog_ja_na_pagina_inicial(self):
-        """Quando a página inicial passar a ter o item "Blog", o blog usa o dela e não acrescenta outro."""
-        r = self.repo(index=lambda t: t.replace('<a href="#sobre"><span>Sobre</span><sup>04</sup></a>', '<a href="#sobre"><span>Sobre</span><sup>04</sup></a>\n    <a href="/blog/"><span>Blog</span><sup>05</sup></a>'))
-        self.assertEqual(r.gerar().recusas, [])
-        nav = re.search(r'<nav class="menu" aria-label="Seções do site">(.*?)</nav>', r.le('blog/%s/index.html' % SLUG), re.S).group(1)
-        self.assertEqual(nav.count('Blog'), 1)
-        self.assertIn('<a href="/blog/" aria-current="page"><span>Blog</span><sup>05</sup></a>', nav)
+        """A página inicial tem o item "Blog" (o sétimo): o blog usa o dela e não acrescenta outro. Sem ele, o gerador acrescenta."""
+        for mutar in (lambda t: t, lambda t: re.sub(r'\s*<a href="/blog/"><span>Blog</span><sup>07</sup></a>', '', t, count=1)):
+            r = self.repo(index=mutar)
+            self.assertEqual(r.gerar().recusas, [])
+            nav = re.search(r'<nav class="menu" aria-label="Seções do site">(.*?)</nav>', r.le('blog/%s/index.html' % SLUG), re.S).group(1)
+            self.assertEqual(nav.count('Blog'), 1)
+            self.assertIn('<a href="/blog/" aria-current="page"><span>Blog</span><sup>07</sup></a>', nav)
 
     def test_corpo_subtitulo_lista_citacao_e_imagem(self):
         r = self.repo(artigos=False)
@@ -705,15 +716,15 @@ class Quinze(Base):
         self.assertNotIn('Atualizado em', exemplo_html(self))
 
     def test_livro_e_politica_do_config(self):
-        r = self.repo(index=lambda t: t.replace('LIVRO_URL: ""', 'LIVRO_URL: "https://livro.exemplo/x"').replace('POLITICA_URL: ""', 'POLITICA_URL: "/privacidade/"'))
-        (r.raiz / 'privacidade').mkdir()
-        (r.raiz / 'privacidade' / 'index.html').write_text('<p>Atualizada em 29 de novembro de 2026.</p>', encoding='utf-8')
+        r = self.repo(index=lambda t: re.sub(r'LIVRO_URL: "[^"]*"', 'LIVRO_URL: "https://livro.exemplo/x"', t))
         self.assertEqual(r.gerar().recusas, [])
         h = r.le('blog/%s/index.html' % SLUG)
         self.assertIn('<a href="https://livro.exemplo/x" target="_blank" rel="noopener">Declare Independência</a>', h)
         self.assertIn('<a href="/blog/">Blog</a>\n    <a href="/privacidade/">Política de privacidade</a>', h)
         self.assertNotIn('target="_blank">Política', h, 'a política abre na mesma aba')
-        h0 = exemplo_html(self)
+        r = self.repo(index=lambda t: re.sub(r'LIVRO_URL: "[^"]*"', 'LIVRO_URL: ""', t).replace('POLITICA_URL: "/privacidade/"', 'POLITICA_URL: ""'))
+        self.assertEqual(r.gerar().recusas, [])
+        h0 = r.le('blog/%s/index.html' % SLUG)
         self.assertNotIn('livro.exemplo', h0)
         self.assertIn('coautor do livro Declare Independência.', h0)
         self.assertNotIn('Política de privacidade', h0)
@@ -725,7 +736,7 @@ class Quinze(Base):
         res = r.gerar()
         self.assertEqual(res.recusas, [])
         self.assertFalse(r.existe('blog'))
-        self.assertEqual(re.findall(r'<loc>([^<]*)</loc>', r.le('sitemap.xml')), [SITE + '/'])
+        self.assertEqual(re.findall(r'<loc>([^<]*)</loc>', r.le('sitemap.xml')), [SITE + '/', SITE + '/privacidade/'])
 
     def test_15_1_12b_o_link_blog_exige_o_blog(self):
         """No repositório de verdade: se o index.html tiver o link "Blog", o blog/index.html tem de existir."""
@@ -737,8 +748,9 @@ class Quinze(Base):
         """O que está commitado é o que o gerador produz agora (o merge sem rodar o gerador publicaria HTML velho)."""
         r = Repo(self, artigos=False)
         for pasta in ('_artigos', 'img/blog'):
-            shutil.rmtree(r.raiz / pasta)
-            shutil.copytree(RAIZ / pasta, r.raiz / pasta)
+            if (RAIZ / pasta).is_dir():   # com zero artigos a pasta pode nem existir
+                shutil.rmtree(r.raiz / pasta)
+                shutil.copytree(RAIZ / pasta, r.raiz / pasta)
         shutil.copy(RAIZ / 'sitemap.xml', r.raiz / 'sitemap.xml')
         if (RAIZ / 'blog').exists():
             shutil.copytree(RAIZ / 'blog', r.raiz / 'blog')
@@ -798,11 +810,11 @@ class Correcoes(Base):
                 self.recusa_do_index(lambda x: estraga(x, antigo, novo), 'CONFIG.' + antigo.split(':')[0])
 
     def test_config_de_texto_aceita_aspas_simples_e_recusa_o_que_nao_le(self):
-        _, h = self.gerado(index=lambda x: x.replace('CONTA_GLOBAL_URL: "https://rivool.finance/app/link-advisor/tiago-piassum"',
-                                                      "CONTA_GLOBAL_URL: 'https://rivool.finance/app/link-advisor/tiago-piassum'").replace('LIVRO_URL: ""', "LIVRO_URL: 'https://livro.exemplo/x'"))
+        _, h = self.gerado(index=lambda x: re.sub(r'LIVRO_URL: "[^"]*"', "LIVRO_URL: 'https://livro.exemplo/x'", x.replace('CONTA_GLOBAL_URL: "https://rivool.finance/app/link-advisor/tiago-piassum"',
+                                                      "CONTA_GLOBAL_URL: 'https://rivool.finance/app/link-advisor/tiago-piassum'")))
         self.assertIn('href="https://rivool.finance/app/link-advisor/tiago-piassum" target="_blank" rel="sponsored noopener">Conhecer a Rivool', h)
         self.assertIn('<a href="https://livro.exemplo/x" target="_blank" rel="noopener">Declare Independência</a>', h)
-        self.recusa_do_index(lambda x: x.replace('LIVRO_URL: ""', 'LIVRO_URL: URL_DO_LIVRO'), 'CONFIG.LIVRO_URL')
+        self.recusa_do_index(lambda x: re.sub(r'LIVRO_URL: "[^"]*"', 'LIVRO_URL: URL_DO_LIVRO', x), 'CONFIG.LIVRO_URL')
 
     def test_pais_que_o_regex_nao_le_recusa(self):
         self.recusa_do_index(lambda x: estraga(x, 'ZAF:["África do Sul","na",0.4055,"africa"]', 'ZAF:["África do Sul","na",0.4055,"africa-sul"]'), 'PAISES')
@@ -905,7 +917,7 @@ class Correcoes(Base):
     def test_menu_e_rodape_estragados_viram_recusa_do_index(self):
         for nome, mutar, trecho in (('item do menu sem href', lambda x: estraga(x, '<a href="#sobre"><span>Sobre', '<a name="sobre"><span>Sobre'), 'menu'),
                                     ('item do menu sem span', lambda x: estraga(x, '<span>Sobre</span>', 'Sobre'), 'menu'),
-                                    ('rede sem href', lambda x: estraga(x, '<a href="https://www.instagram.com/tiagopiassum/"', '<a name="x"'), 'rodapé')):
+                                    ('rede sem href', lambda x: estraga(x, '<a href="https://www.instagram.com/tiagopiassum/" target="_blank" rel="noopener"><span><small>', '<a name="x" target="_blank" rel="noopener"><span><small>'), 'rodapé')):
             with self.subTest(nome):
                 self.recusa_do_index(mutar, trecho)
 
@@ -924,11 +936,8 @@ class Correcoes(Base):
             self.assertRegex(h, r'<div class="cartao-c"><span class="tag">.*?</span><h2><a href="/blog/')
             self.assertNotIn('<h3><a href="/blog/', h)
 
-    def test_aviso_quando_o_date_modified_vem_do_mapa(self):
-        r = self.repo()
-        self.assertTrue([a for a in r.gerar().avisos if 'dateModified' in a])
-        r.index(lambda x: x.replace('</head>', '<script type="application/ld+json">{"@graph":[{"dateModified":"2026-11-30"}]}</script>\n</head>', 1))
-        self.assertEqual([a for a in r.gerar().avisos if 'dateModified' in a], [])
+    def test_sem_date_modified_o_index_e_recusado(self):
+        self.recusa_do_index(lambda x: x.replace('"dateModified"', '"dateModificado"'), 'não achei o dateModified')
 
     def test_um_ano_no_singular(self):
         _, h = self.gerado(estraga(exemplo(), 'anos: 24', 'anos: 1'))
@@ -950,7 +959,7 @@ class Correcoes(Base):
 class Avisos(Base):
     @staticmethod
     def de_artigo(res):
-        return [a for a in res.avisos if 'dateModified' not in a]
+        return res.avisos
 
     def test_revisao_vencida(self):
         r = self.repo()
