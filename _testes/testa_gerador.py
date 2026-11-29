@@ -14,6 +14,8 @@ import unittest
 from datetime import date
 from pathlib import Path
 
+from PIL import Image
+
 sys.dont_write_bytecode = True   # sem __pycache__ dentro do repositório
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / '_ferramentas'))
@@ -94,6 +96,13 @@ class Repo:
 
     def existe(self, rel):
         return (self.raiz / rel).exists()
+
+
+def exemplo_html(caso):
+    """O artigo de exemplo gerado com a página inicial como está, para comparar com os casos de configuração."""
+    r = Repo(caso)
+    assert r.gerar().recusas == []
+    return r.le('blog/%s/index.html' % SLUG)
 
 
 def fake(n, categoria=None):
@@ -668,6 +677,46 @@ class Quinze(Base):
         nav = re.search(r'<nav class="menu" aria-label="Seções do site">(.*?)</nav>', r.le('blog/%s/index.html' % SLUG), re.S).group(1)
         self.assertEqual(nav.count('Blog'), 1)
         self.assertIn('<a href="/blog/" aria-current="page"><span>Blog</span><sup>05</sup></a>', nav)
+
+    def test_corpo_subtitulo_lista_citacao_e_imagem(self):
+        r = self.repo(artigos=False)
+        extra = ('### Um subtítulo\n\n- primeiro item\n- segundo item com [link](/#faq)\n\nUm parágrafo entre as listas.\n\n1. um\n2. dois\n\n> Uma citação curta.\n>\n'
+                 '> [Fonte da citação](https://exemplo.com/f)\n\n![Texto alternativo da imagem](/img/blog/%s/figura.jpg)\n\n' % SLUG)
+        r.artigo(SLUG, estraga(exemplo(), '## Por onde começar?\n\n', '## Por onde começar?\n\n' + extra))
+        (r.raiz / 'img' / 'blog' / SLUG).mkdir()
+        Image.new('RGB', (1360, 700), 'white').save(r.raiz / 'img' / 'blog' / SLUG / 'figura.jpg')
+        self.assertEqual(r.gerar().recusas, [])
+        h = r.le('blog/%s/index.html' % SLUG)
+        for trecho in ('<h3>Um subtítulo</h3>', '<ul>\n<li>primeiro item</li>', '<ol>\n<li>um</li>',
+                       '<blockquote><p>Uma citação curta.</p><p class="legal"><a href="https://exemplo.com/f">Fonte da citação</a></p></blockquote>',
+                       '<figure class="corpo-img"><img src="/img/blog/%s/figura.jpg" alt="Texto alternativo da imagem" width="1360" height="700" loading="lazy"></figure>' % SLUG,
+                       '<a href="/#faq">link</a>'):
+            self.assertIn(trecho, h, trecho)
+
+    def test_artigo_atualizado(self):
+        t = estraga(exemplo(), 'atualizado: 2026-11-29\n', 'atualizado: 2026-12-15\nmudanca: Os números passaram a usar o câmbio de referência novo do simulador.\n')
+        r = self.assertSemRecusa(t)
+        h = r.le('blog/%s/index.html' % SLUG)
+        self.assertIn('<span>Atualizado em <time datetime="2026-12-15">15 dez 2026</time></span>', h)
+        self.assertIn('Atualizado em 15 dez 2026. Os números passaram a usar o câmbio de referência novo do simulador.', h)
+        self.assertIn('"dateModified": "2026-12-15"', h)
+        self.assertIn('<meta property="article:modified_time" content="2026-12-15">', h)
+        self.assertIn('<loc>%s/blog/%s/</loc>\n    <lastmod>2026-12-15</lastmod>' % (SITE, SLUG), r.le('sitemap.xml'))
+        self.assertNotIn('Atualizado em', exemplo_html(self))
+
+    def test_livro_e_politica_do_config(self):
+        r = self.repo(index=lambda t: t.replace('LIVRO_URL: ""', 'LIVRO_URL: "https://livro.exemplo/x"').replace('POLITICA_URL: ""', 'POLITICA_URL: "/privacidade/"'))
+        (r.raiz / 'privacidade').mkdir()
+        (r.raiz / 'privacidade' / 'index.html').write_text('<p>Atualizada em 29 de novembro de 2026.</p>', encoding='utf-8')
+        self.assertEqual(r.gerar().recusas, [])
+        h = r.le('blog/%s/index.html' % SLUG)
+        self.assertIn('<a href="https://livro.exemplo/x" target="_blank" rel="noopener">Declare Independência</a>', h)
+        self.assertIn('<a href="/blog/">Blog</a>\n    <a href="/privacidade/">Política de privacidade</a>', h)
+        self.assertNotIn('target="_blank">Política', h, 'a política abre na mesma aba')
+        h0 = exemplo_html(self)
+        self.assertNotIn('livro.exemplo', h0)
+        self.assertIn('coautor do livro Declare Independência.', h0)
+        self.assertNotIn('Política de privacidade', h0)
 
     def test_15_1_12_zero_artigos_nao_ha_blog(self):
         r = self.repo(artigos=False)

@@ -43,12 +43,12 @@
 .corpo > p{max-width:680px;margin-top:20px;font-size:var(--t-corpo);font-weight:500;line-height:1.6;color:var(--texto)}
 .artigo h2{max-width:680px;margin-top:56px;margin-bottom:16px;font-weight:800;font-size:var(--t-h2);line-height:1.15;letter-spacing:-.02em;text-wrap:balance;color:var(--texto)}
 .corpo h2 + p{margin-top:0}
-.corpo h3{max-width:680px;margin-top:var(--e6);font-weight:800;font-size:20px;line-height:1.2}
+.corpo > h3{max-width:680px;margin-top:var(--e6);font-weight:800;font-size:20px;line-height:1.2}
 .corpo > p a,.corpo li a{color:var(--azul);text-decoration:underline;text-underline-offset:3px}
-.corpo ul,.corpo ol{max-width:680px;margin-top:20px;padding-left:24px;font-size:var(--t-corpo);font-weight:500;line-height:1.6}
-.corpo ul{list-style:disc}
-.corpo ol{list-style:decimal}
-.corpo li + li{margin-top:16px}
+.corpo > ul,.corpo > ol{max-width:680px;margin-top:20px;padding-left:24px;font-size:var(--t-corpo);font-weight:500;line-height:1.6}
+.corpo > ul{list-style:disc}
+.corpo > ol{list-style:decimal}
+.corpo > ul li + li,.corpo > ol li + li{margin-top:16px}
 .corpo blockquote{max-width:680px;margin-top:var(--e6);padding-top:var(--e4);border-top:1px solid var(--filete)}
 .corpo blockquote p{font-family:var(--serifa);font-weight:400;font-size:var(--t-destaque);line-height:1.12;letter-spacing:-.02em}
 .corpo blockquote p + p{margin-top:var(--e3)}
