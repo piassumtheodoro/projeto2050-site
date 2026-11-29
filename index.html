@@ -2029,7 +2029,11 @@ let s = Object.assign({}, PADRAO, ler("p2050_sim", "sessao") || {});
 s.alav = Object.assign({}, PADRAO.alav, s.alav || {});
 if (s.pais && !PAISES[s.pais]) s.pais = "";
 const leadSalvo = ler("p2050_lead") || {};
-let contato = leadSalvo.contato || {};
+// Aceites: a lista dos textos que a pessoa marcou, na ordem, sem repetição. O formato anterior guardava um só (aceiteTexto); contato de antes do texto (aceite: true) fica sem aceite e marca de novo.
+const aceitesDe = c => Array.isArray(c.aceites) ? c.aceites : c.aceiteTexto ? [c.aceiteTexto] : [];
+const comAceite = (lista, texto) => lista.includes(texto) ? lista : [...lista, texto];
+let contato = Object.assign({}, leadSalvo.contato);
+contato.aceites = aceitesDe(contato);
 let leadId = leadSalvo.id || null;
 // Chave secreta deste navegador: o receptor só deixa escrever na linha de quem a manda. O id vai no link de compartilhar; a chave nunca vai.
 // Começa com letra, para a planilha não ler como número. Sem crypto no navegador, vale o sorteio comum: a página não pode parar por isso.
@@ -2073,8 +2077,8 @@ async function enviar(p){
   const fila = ler("p2050_pendentes"); if (!fila || !fila.length || !CONFIG.ENDPOINT) return;
   gravar("p2050_pendentes", []); for (const p of fila) await enviar(p);
 })();
-// Aceite de quem já deixou contato: vale só o texto atual do simulador. Outro formulário, texto antigo ou nenhum texto guardado: a tela de contato volta.
-const aceiteAtual = () => !!contato.email && contato.aceiteTexto === TEXTO_ACEITE;
+// Aceite de quem já deixou contato: vale só se o texto atual do simulador está na lista. Só outro formulário, texto antigo ou nenhum texto: a tela de contato volta.
+const aceiteAtual = () => !!contato.email && contato.aceites.includes(TEXTO_ACEITE);
 function assinaturaSim(){ return JSON.stringify([s.uf, s.custo, s.chute, s.pais, s.st, s.age, s.ret, s.investido, s.dolar, s.aporte]); }
 function simulacaoCompleta(){ return !!(s.uf && s.custo && s.chute !== null && s.pais && s.investido !== null && (s.investido === 0 || s.dolar !== null) && s.aporte !== null); }
 function payload(modo){
@@ -2087,8 +2091,8 @@ function payload(modo){
     instagram_app: /Instagram/i.test(navigator.userAgent) ? "sim" : "não"
   };
   if (modo) p.modo = modo;
-  // o texto que a pessoa marcou no formulário em que aceitou; sem ele (contato guardado antes de o texto ser guardado) o envio não afirma aceite nenhum
-  if (contato.aceiteTexto){ p.consentimento = "sim"; p.consentimento_texto = contato.aceiteTexto; }
+  // os textos que a pessoa marcou (o receptor corta em 500 caracteres); sem nenhum (contato guardado antes de o texto ser guardado) o envio não afirma aceite nenhum
+  if (contato.aceites.length){ p.consentimento = "sim"; p.consentimento_texto = contato.aceites.join(" | "); }
   if (simulacaoCompleta()){
     const k = calcular(s), op = opcoesChute();
     Object.assign(p, {
@@ -3092,16 +3096,16 @@ function ligarForm(pre, o, depois){
     if (o.extra) o.extra(marca);
     marca(g("aceite"), g("aceite").checked ? "" : "marque o aceite para continuar.");
     if (primeiro){ primeiro.focus(); return; }
-    contato = { nome: g("nome").value.trim(), email: g("email").value.trim().toLowerCase(), whatsapp: wd, aceiteTexto: o.texto, empresa: g("empresa").value };
+    contato = { nome: g("nome").value.trim(), email: g("email").value.trim().toLowerCase(), whatsapp: wd, aceites: comAceite(contato.aceites, o.texto), empresa: g("empresa").value };
     if (!leadId) leadId = novoId();
-    gravar("p2050_lead", { id: leadId, chave: leadChave, contato: { nome: contato.nome, email: contato.email, whatsapp: contato.whatsapp, aceiteTexto: contato.aceiteTexto } });
+    gravar("p2050_lead", { id: leadId, chave: leadChave, contato: { nome: contato.nome, email: contato.email, whatsapp: contato.whatsapp, aceites: contato.aceites } });
     pintaDegraus();
     const b = document.getElementById(pre + "enviar"); if (b){ b.disabled = true; b.textContent = "Enviando…"; }
     await depois();
   });
 }
 async function enviarSimulacao(){
-  if (!contato.email || !contato.aceiteTexto || !simulacaoCompleta()) return;
+  if (!aceiteAtual() || !simulacaoCompleta()) return;
   const assinatura = assinaturaSim();
   if (assinatura === ultimaSimEnviada) return;
   ultimaSimEnviada = assinatura;

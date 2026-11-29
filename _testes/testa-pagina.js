@@ -455,34 +455,51 @@ const montar = contato => {
   const faz = new Function('contato', 'leadId', 'origem', 'urlBase', 'simulacaoCompleta', 'navigator', src + '; return payload;');
   return faz(contato, 'S1', { utm_source: '', utm_medium: '', utm_campaign: '', utm_content: '', ref: '', indicado_por: '', referrer: '' }, () => 'https://www.projeto2050.com/', () => false, { userAgent: 'teste' });
 };
-const base = { nome: 'Teste', email: 'teste@exemplo.com', whatsapp: '' };
+const base = { nome: 'Teste', email: 'teste@exemplo.com', whatsapp: '', aceites: [] };
+const extrai = (nome, params) => new Function(...params, 'return ' + (index.match(new RegExp('const ' + nome + ' = ([^;\r\n]*);')) || [, 'undefined'])[1]);
+const comAceite = extrai('comAceite', [])(), aceitesDe = extrai('aceitesDe', [])();
+const aceiteAtual = c => extrai('aceiteAtual', ['contato', 'TEXTO_ACEITE'])(c, TEXTO_ACEITE)();
 t('A3', '3.15 payload: com o aceite atual guardado, consentimento "sim" e o texto atual', () => {
-  const p = montar({ ...base, aceiteTexto: TEXTO_ACEITE })('simulador');
+  const p = montar({ ...base, aceites: [TEXTO_ACEITE] })('simulador');
   return p.consentimento === 'sim' && p.consentimento_texto === TEXTO_ACEITE && p.modo === 'simulador';
 });
 t('A3', '3.15 payload: com o aceite da consultoria guardado, leva o texto da consultoria e não o do simulador', () => {
-  const p = montar({ ...base, aceiteTexto: TEXTO_ACEITE_CONS })('consultoria global');
+  const p = montar({ ...base, aceites: [TEXTO_ACEITE_CONS] })('consultoria global');
   return p.consentimento === 'sim' && p.consentimento_texto === TEXTO_ACEITE_CONS;
 });
 t('A3', '3.15 payload: contato guardado antes do texto (só aceite: true) não afirma aceite nenhum, nem apaga o que a planilha tem', () => {
-  const p = montar({ ...base, aceite: true })('simulador');
+  const p = montar({ ...base, aceite: true, aceites: aceitesDe({ aceite: true }) })('simulador');
   return !('consentimento' in p) && !('consentimento_texto' in p);
 });
-t('A3', '3.15 o aceite guardado: gravado com o texto do formulário, e a tela de contato volta quando o texto não é o atual', () => {
+t('A3', '3.15 simulador e depois Consultoria: o envio leva os dois textos na ordem em que foram marcados, e o aceite do simulador continua valendo', () => {
+  const aceites = comAceite(comAceite([], TEXTO_ACEITE), TEXTO_ACEITE_CONS);
+  const p = montar({ ...base, aceites })('consultoria global');
+  return p.consentimento === 'sim' && p.consentimento_texto === TEXTO_ACEITE + ' | ' + TEXTO_ACEITE_CONS && aceiteAtual({ email: 'a@b.co', aceites }) === true;
+});
+t('A3', '3.15 Consultoria sozinha não libera o plano; o mesmo texto marcado de novo não duplica na lista', () => {
+  const soCons = comAceite([], TEXTO_ACEITE_CONS), dois = comAceite(comAceite([], TEXTO_ACEITE), TEXTO_ACEITE);
+  return aceiteAtual({ email: 'a@b.co', aceites: soCons }) === false && dois.length === 1 && comAceite(comAceite(soCons, TEXTO_ACEITE), TEXTO_ACEITE_CONS).length === 2;
+});
+t('A3', '3.15 o receptor corta consentimento_texto em 500 caracteres: os textos de aceite e os separadores juntos cabem', () => {
+  const todos = [...index.matchAll(/const (TEXTO_ACEITE\w*) = "([^"]*)";/g)].map(m => m[2]);
+  return todos.length >= 2 && todos.join(' | ').length <= 500;
+});
+t('A3', '3.15 o aceite guardado: lista sem repetição, gravada por formulário; contato do formato anterior migra; aceite: true sem texto não vale', () => {
   const ligar = [...index.matchAll(/ligarForm\("([clk])-", \{([^}]*?)(?:, extra:[^}]*)?\}, async/g)];
   const textos = Object.fromEntries(ligar.map(m => [m[1], (m[2].match(/texto: (\w+)/) || [])[1]]));
-  const aceiteAtual = new Function('contato', 'TEXTO_ACEITE', 'return ' + (index.match(/const aceiteAtual = (\(\) => [^;\r\n]*);/) || [, '() => false'])[1])
-  const vale = c => aceiteAtual(c, TEXTO_ACEITE)();
   return textos.c === 'TEXTO_ACEITE' && textos.l === 'TEXTO_ACEITE' && textos.k === 'TEXTO_ACEITE_CONS' &&
-    /contato = \{[^}]*aceiteTexto: o\.texto[^}]*\};/.test(index) && /gravar\("p2050_lead", \{[^}]*aceiteTexto: contato\.aceiteTexto \} \}\);/.test(index) &&
+    /contato = \{[^}]*aceites: comAceite\(contato\.aceites, o\.texto\)[^}]*\};/.test(index) && /gravar\("p2050_lead", \{[^}]*aceites: contato\.aceites \} \}\);/.test(index) &&
+    /contato\.aceites = aceitesDe\(contato\);/.test(index) &&
     /plano: aceiteAtual\(\)/.test(index) && /btnSeguir\(true, aceiteAtual\(\) \? "Ver meu relatório completo" : "Receber meu relatório completo", aceiteAtual\(\) \? "plano" : "contato"\)/.test(index) &&
-    vale({ email: 'a@b.co', aceiteTexto: TEXTO_ACEITE }) === true &&
-    vale({ email: 'a@b.co', aceiteTexto: TEXTO_ACEITE_CONS }) === false &&                       // aceitou em outro formulário
-    vale({ email: 'a@b.co', aceiteTexto: 'Aceito receber meu plano e conteúdos do Projeto 2050 por e-mail e WhatsApp. Posso sair quando quiser.' }) === false &&   // o texto antigo
-    vale({ email: 'a@b.co', aceite: true }) === false && vale({}) === false;                      // contato guardado sem texto, ou sem contato
+    JSON.stringify(aceitesDe({ aceiteTexto: 'x' })) === '["x"]' && JSON.stringify(aceitesDe({ aceites: ['a', 'b'] })) === '["a","b"]' &&
+    aceitesDe({ aceite: true }).length === 0 && aceitesDe({}).length === 0 &&
+    aceiteAtual({ email: 'a@b.co', aceites: [TEXTO_ACEITE] }) === true &&
+    aceiteAtual({ email: 'a@b.co', aceites: [TEXTO_ACEITE_CONS] }) === false &&                       // aceitou só em outro formulário
+    aceiteAtual({ email: 'a@b.co', aceites: ['Aceito receber meu plano e conteúdos do Projeto 2050 por e-mail e WhatsApp. Posso sair quando quiser.'] }) === false &&   // o texto antigo
+    aceiteAtual({ aceites: [TEXTO_ACEITE] }) === false;                                               // sem e-mail
 });
-t('A3', '3.15 enviarSimulacao só envia com texto de aceite guardado, e nenhum payload() leva o texto de outro formulário por argumento', () =>
-  /async function enviarSimulacao\(\)\{\s*if \(!contato\.email \|\| !contato\.aceiteTexto \|\| !simulacaoCompleta\(\)\) return;/.test(index) && !/payload\([^)]*TEXTO_ACEITE/.test(index));
+t('A3', '3.15 enviarSimulacao só envia com o aceite atual do simulador, e nenhum payload() leva o texto de outro formulário por argumento', () =>
+  /async function enviarSimulacao\(\)\{\s*if \(!aceiteAtual\(\) \|\| !simulacaoCompleta\(\)\) return;/.test(index) && !/payload\([^)]*TEXTO_ACEITE/.test(index));
 t('A3', '7. a frase do PDF é a do PRD, só desenhada quando o botão leva à Rivool, no trecho comum e no Pdf.gs gerado', () => {
   const FRASE = 'Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O botão ao lado é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool.';
   const i = index.indexOf('/* PDF-INICIO */'), f = index.indexOf('/* PDF-FIM */'), pdfGs = ler('receptor/Pdf.gs') || '';
