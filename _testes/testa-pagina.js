@@ -199,6 +199,20 @@ t('A1', '8. todo link para o livro é igual a LIVRO_URL, e LIVRO_URL é o endere
   return CONFIG.LIVRO_URL === AMAZON && lv.length > 0 && lv.every(a => (a.attrs.match(/href="([^"]*)"/) || [])[1] === CONFIG.LIVRO_URL);
 });
 
+// Endereço vazio (PRD 7, seções 8 e 10): quem esvazia CONTA_GLOBAL_URL ou LIVRO_URL tira também os links e a segunda frase de transparência que dependem dele.
+// As duas conferências abaixo são as dos testes 7 e 8, aplicadas a um HTML e um endereço de exemplo.
+const sobraRivool = (html, url) => !url && (elementos(html, 'a').some(a => /rivool\.finance/.test(a.attrs)) || /O link para a Rivool/.test(texto(html)));
+const sobraLivro = (html, url) => !url && elementos(html, 'a').some(a => /amazon\./.test(a.attrs));
+t('A1', '7 e 8. com CONTA_GLOBAL_URL ou LIVRO_URL vazio, a conferência acusa o link e a frase que sobraram, e aceita a página sem eles', () => {
+  const semRivool = corpo.replace(/<a [^>]*rivool\.finance[^>]*>([\s\S]*?)<\/a>/g, '$1').replace(/O link para a Rivool[^<]*?indicação dele./g, '');
+  const semLivro = corpo.replace(/<a [^>]*amazon\.[^>]*>([\s\S]*?)<\/a>/g, '$1');
+  return sobraRivool(corpo, '') === true && sobraRivool(semRivool, '') === false && sobraRivool(corpo, CONFIG.CONTA_GLOBAL_URL) === false &&
+    sobraLivro(corpo, '') === true && sobraLivro(semLivro, '') === false && sobraLivro(corpo, CONFIG.LIVRO_URL) === false;
+});
+t('A1', '8. sem LIVRO_URL o botão do livro continua escondido e sem endereço: começa hidden com href "#" e só aparece pelo liga() com endereço', () =>
+  /<div class="acao" id="livro-acao" hidden><a class="link" id="livro-link" href="#"/.test(index) &&
+  /const liga = \(id, url, pai\) => \{ if \(!url\) return;/.test(index) && /if \(CONFIG\.LIVRO_URL\) \$\("#livro"\)\.classList\.add\("clicavel"\)/.test(index));
+
 // ========== 9: a tabela ==========
 titulo('9. A tabela dos destinos');
 const bloco = (index.match(/<!-- TABELA-DESTINOS-INICIO -->([\s\S]*?)<!-- TABELA-DESTINOS-FIM -->/) || [])[1] || '';
@@ -274,6 +288,11 @@ t('A2', '11. "novembro de 2026" na seção de dolarização e a data de leitura 
   const d = texto(secao('dolarizar')), f = texto(secao('faq'));
   const dt = x => (x.match(/lido no site do Planalto em (\d\d\/\d\d\/\d{4})/) || [])[1];
   return /novembro de 2026/.test(d) && !!dt(d) && dt(d) === dt(f);
+});
+
+t('A2', '11. a pergunta 5 (Como comprar dólar para investir?) traz "novembro de 2026"', () => {
+  const d = elementos(secao('faq'), 'details').find(e => /Como comprar dólar para investir?/.test(e.txt));
+  return !!d && /novembro de 2026/.test(texto(d.html));
 });
 
 // ========== 16: o menu ==========
