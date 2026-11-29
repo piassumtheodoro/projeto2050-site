@@ -525,6 +525,7 @@ section{position:relative}
   .faq details[open] summary:hover::after,.tabela[open] summary:hover::after{background:linear-gradient(var(--fundo),var(--fundo)) center/14px 2px no-repeat var(--texto)}
 }
 .faq p{padding:0 0 20px;max-width:70ch;font-size:16px;line-height:1.5;color:var(--texto)}
+.faq p + p.legal{margin-top:-8px;font-size:var(--t-fonte);line-height:1.35;color:var(--apoio)}   /* a frase de transparência da pergunta 5, no segundo parágrafo */
 
 /* ---------- tabela dos destinos, dentro de "como a conta é feita" (tinta) ---------- */
 .tabela{margin-top:var(--e6);border-top:1px solid var(--filete);border-bottom:1px solid var(--filete)}
@@ -539,6 +540,17 @@ section{position:relative}
 .tabela tbody th{font-weight:500;white-space:normal}
 .tabela tr > :last-child{padding-right:0}
 .tabela .legal{padding:16px 0 20px}
+
+/* ---------- como dolarizar o patrimônio (papel): o desenho dos passos de "como a conta é feita", em duas colunas ---------- */
+.dolar-intro{display:grid;gap:14px;margin-top:var(--e5)}
+.dolar-intro .txt + .txt{margin-top:0}
+.dolar-blocos{display:grid;gap:var(--e6);grid-template-columns:minmax(0,1fr);margin-top:var(--e7)}
+.dolar-blocos .passo > .btn{margin-top:var(--e2)}
+.dolar-blocos .passo p.legal{font-size:var(--t-fonte);line-height:1.35;color:var(--apoio)}
+@media (min-width:760px){
+  .dolar-blocos{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;align-items:start}
+  .dolar-blocos .passo > .btn{justify-self:start}
+}
 
 /* ---------- bloco do Tiago: links dos fatos e das redes ---------- */
 .fatos a,.sobre-redes a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
@@ -1110,6 +1122,323 @@ section{position:relative}
 .mov .deg:nth-of-type(5)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--h);border-radius:var(--r-s) var(--r-s) 0 0;background:#2716E9;opacity:0;transform-origin:50% 100%;pointer-events:none}
 .mov .degraus.completo:not(.aberto) .deg:nth-of-type(5)::after{animation:pulso var(--d-barra) var(--dado) .12s}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://www.projeto2050.com/#website",
+      "url": "https://www.projeto2050.com/",
+      "name": "Projeto 2050",
+      "inLanguage": "pt-BR",
+      "description": "Simulador gratuito de planejamento patrimonial em dólar, de Tiago Piassum. Em sete perguntas, mostra quanto custa a sua vida em dólar pelo poder de compra, o patrimônio que paga essa vida e quanto guardar por mês.",
+      "publisher": {
+        "@id": "https://www.projeto2050.com/#projeto2050"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.projeto2050.com/#webpage",
+      "url": "https://www.projeto2050.com/",
+      "name": "Planejamento patrimonial em dólar, simulador | Projeto 2050",
+      "isPartOf": {
+        "@id": "https://www.projeto2050.com/#website"
+      },
+      "about": {
+        "@id": "https://www.projeto2050.com/#simulador"
+      },
+      "mainEntity": {
+        "@id": "https://www.projeto2050.com/#simulador"
+      },
+      "author": {
+        "@id": "https://www.projeto2050.com/#tiago"
+      },
+      "dateModified": "2026-11-29",
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://www.projeto2050.com/img/previa.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "inLanguage": "pt-BR"
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://www.projeto2050.com/#projeto2050",
+      "name": "Projeto 2050",
+      "url": "https://www.projeto2050.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.projeto2050.com/img/icone-180.png",
+        "width": 180,
+        "height": 180
+      },
+      "description": "Comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento e patrimônio num só lugar. Educação e acompanhamento, sem custódia e sem recomendação individual de investimento.",
+      "founder": {
+        "@id": "https://www.projeto2050.com/#tiago"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://www.projeto2050.com/#tiago",
+      "name": "Tiago Piassum Theodoro",
+      "alternateName": "Tiago Piassum",
+      "url": "https://www.projeto2050.com/#sobre",
+      "jobTitle": "CEO da Rivool",
+      "description": "Economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais. Fundou a Marco Investimentos e é coautor do livro Declare Independência.",
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Universidade Federal do Rio Grande",
+        "alternateName": "FURG"
+      },
+      "worksFor": {
+        "@id": "https://www.projeto2050.com/#rivool"
+      },
+      "knowsAbout": [
+        "Planejamento patrimonial",
+        "Dolarização do patrimônio",
+        "Investimentos globais",
+        "Ativos digitais",
+        "Tokenização",
+        "Autocustódia",
+        "Paridade de poder de compra"
+      ],
+      "sameAs": [
+        "https://www.instagram.com/tiagopiassum/",
+        "https://www.linkedin.com/in/tiagopiassum/",
+        "https://www.youtube.com/@TiagoPiassumCanal"
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://www.projeto2050.com/#rivool",
+      "name": "Rivool",
+      "url": "https://rivool.finance/",
+      "description": "Plataforma de dólar e ativos digitais, o patrimônio global num lugar só. Numa conta só, no nome do cliente, reúne conta em dólar digital que recebe por Pix, renda em dólar com rendimento variável, mais de 400 ações e ETFs americanos tokenizados e, em breve, cartão internacional, em autocustódia."
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://www.projeto2050.com/#marco",
+      "name": "Marco Investimentos",
+      "founder": {
+        "@id": "https://www.projeto2050.com/#tiago"
+      }
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://www.projeto2050.com/#simulador",
+      "name": "Sua vida global",
+      "alternateName": "Simulador Sua vida global",
+      "url": "https://www.projeto2050.com/#simulador",
+      "description": "Sete perguntas para descobrir quanto custa a sua vida em dólar, o patrimônio que paga essa vida e quanto guardar por mês. Converte pelo poder de compra de cada país (Banco Mundial, Programa de Comparação Internacional, 2024, via Our World in Data) e não pelo câmbio.",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Navegador de internet",
+      "browserRequirements": "Requer JavaScript",
+      "inLanguage": "pt-BR",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": 0,
+        "priceCurrency": "BRL"
+      },
+      "featureList": [
+        "Quanto custa a sua vida em dólar em 65 destinos e nos estados americanos",
+        "O patrimônio em dólar que paga essa vida, pela regra de retirada de 0,4% ao mês",
+        "Quanto guardar por mês até a idade em que você quer viver de renda"
+      ],
+      "author": {
+        "@id": "https://www.projeto2050.com/#tiago"
+      },
+      "publisher": {
+        "@id": "https://www.projeto2050.com/#projeto2050"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://www.projeto2050.com/#consultoria",
+      "name": "Consultoria Global",
+      "serviceType": "Consultoria de planejamento patrimonial",
+      "url": "https://www.projeto2050.com/#consultoria",
+      "description": "Para empresários e investidores com patrimônio a partir de R$ 1 milhão que buscam clareza, estrutura e decisões alinhadas aos seus projetos de vida, dentro e fora do Brasil. Por aplicação, seguida de uma conversa individual com o Tiago.",
+      "provider": {
+        "@id": "https://www.projeto2050.com/#tiago"
+      },
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "Empresários e investidores com patrimônio a partir de R$ 1 milhão"
+      }
+    },
+    {
+      "@type": "Book",
+      "@id": "https://www.projeto2050.com/#livro",
+      "name": "Declare Independência",
+      "isbn": "6586788072",
+      "url": "https://www.amazon.com.br/Declare-independ%C3%AAncia-matem%C3%A1tica-vidas-Brasil/dp/6586788072",
+      "inLanguage": "pt-BR",
+      "description": "Como a matemática muda vidas no Brasil. Os fundamentos econômicos e estratégicos para tomar as rédeas da própria vida financeira.",
+      "author": [
+        {
+          "@id": "https://www.projeto2050.com/#tiago"
+        },
+        {
+          "@type": "Person",
+          "name": "Leão Serva"
+        },
+        {
+          "@type": "Person",
+          "name": "Thales Nóbrega"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://www.projeto2050.com/#faq",
+      "isPartOf": {
+        "@id": "https://www.projeto2050.com/#webpage"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "O que é dolarizar o patrimônio?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "É manter parte do que você tem em dólar, em vez de tudo em reais. Não exige morar fora. O simulador mede quanto a sua vida custa em dólar e quanto patrimônio em dólar paga essa vida, e esse número ajuda a decidir quanto manter na moeda americana."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Preciso morar fora para dolarizar o patrimônio?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não. O lugar escolhido no simulador serve para medir a sua vida em dólar. O relatório mostra o valor para o Brasil e para o país escolhido."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quanto do patrimônio ter em dólar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Para o Tiago, 20% do patrimônio em dólar é o mínimo como ponto de partida. O seu número depende da sua vida, e o simulador calcula quanto patrimônio a sua vida exige. É a posição dele, de caráter geral, e não uma recomendação para o seu caso."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Comprar dólar e investir em dólar é a mesma coisa?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não. Comprar dólar é trocar reais por dólar. Investir em dólar é aplicar esse dinheiro em algo cotado em dólar, com o risco do que foi escolhido. Para o Tiago, o assunto é a dolarização do patrimônio, que vai além dos investimentos e começa por medir quanto a sua vida custa em dólar. É essa conta que o simulador faz."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Como comprar dólar para investir?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Há dois caminhos. No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. Pelo Decreto 6.306, a transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5% (lido no site do Planalto em 29/11/2026). O outro é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre. A Rivool é uma das plataformas que fazem isso. Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Comprar dólar de uma vez ou aos poucos?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O simulador não escolhe o momento de comprar. Ele calcula quanto guardar por mês até a idade em que você quer viver de renda. Para o Tiago, o caminho é aos poucos, todo mês. É a posição dele, de caráter geral, e não uma recomendação para o seu caso. A conta não tenta prever o câmbio."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quanto guardar por mês para viver de renda em dólar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Para a vida de R$ 20.000 por mês em Portugal, na média do Brasil, partindo do zero e com 24 anos até a meta, a conta do simulador dá cerca de US$ 2.349 por mês, ou cerca de R$ 12.680 pelo câmbio de referência de R$ 5,40, com a hipótese de retorno de 4% ao ano acima da inflação, em dólar. Rendimento variável, não garantido. O seu número sai das sete perguntas, aparece em reais e muda com o estado onde você mora."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quanto preciso ter investido para viver de renda em dólar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O simulador divide o custo mensal em dólar por 0,4% ao mês, a regra de retirada. Uma vida que custa US$ 4.486 por mês em Portugal pede cerca de US$ 1,12 milhão. O seu número sai das sete perguntas. É uma simulação educativa, não uma promessa de retorno."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O que é a regra de retirada de 0,4% ao mês?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "É a regra que o simulador usa para chegar à sua vida global, o patrimônio que paga o seu custo mensal em dólar tirando 0,4% por mês. A conta é o custo mensal em dólar dividido por 0,4%. O simulador também usa a hipótese de retorno de 4% ao ano acima da inflação, em dólar, e as duas premissas aparecem no relatório. Rendimento variável, não garantido."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quanto custa viver em Portugal em dólar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Quem gasta R$ 20.000 por mês no Brasil, na média nacional, precisa de cerca de US$ 4.486 por mês em Portugal, pela paridade de poder de compra. Pelo câmbio de referência de R$ 5,40, seriam US$ 3.704. A diferença existe porque o nível de preços de Portugal é 55,85% do americano, acima do brasileiro. Os dados são do Banco Mundial, Programa de Comparação Internacional, 2024, via Our World in Data."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Por que converter o custo de vida pelo câmbio dá errado?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Converter pelo câmbio supõe que o real compra o mesmo em qualquer lugar. Não compra. Com o câmbio de referência de R$ 5,40, R$ 20.000 viram US$ 3.704, mas só 21 dos 65 destinos do simulador custam isso ou menos. Nos Estados Unidos, a mesma vida custa US$ 8.032."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Qual a diferença entre câmbio e poder de compra?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O câmbio converte pela cotação. O poder de compra mede o que o dinheiro compra em cada lugar. Por isso a mesma vida de R$ 20.000 por mês custa US$ 4.486 em Portugal e US$ 8.032 nos Estados Unidos, e não US$ 3.704 nos dois."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "De onde vêm os dados?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O nível de preços dos 65 destinos e a paridade de poder de compra do Brasil vêm do Banco Mundial, Programa de Comparação Internacional (2024), via Our World in Data. O câmbio de referência de R$ 5,40 é uma premissa fixa do simulador. A tabela com os 65 destinos está em Como a conta é feita, e as demais premissas aparecem no relatório."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O simulador é gratuito mesmo?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. Você responde sete perguntas e vê a sua vida global na hora. Para liberar o relatório completo, com o plano mensal e as alavancas, pedimos seu nome e e-mail. O WhatsApp é opcional."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Isso é recomendação de investimento?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não. Tudo no Projeto 2050 é conteúdo educativo. O simulador tem hipóteses de retorno e de retirada que ficam à vista, e as posições do Tiago citadas aqui são de caráter geral. O Projeto 2050 não faz custódia, não executa ordens e não dá recomendação individual de investimento."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O que é o Projeto 2050?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O que acontece com os meus dados?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usamos seu nome, e-mail e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Os dados ficam numa planilha do Google do Tiago Piassum, com uma cópia no sistema da Rivool, onde quem tem acesso à área de vendas vê a lista. Não vendemos seus dados. Para sair ou pedir a exclusão, responda qualquer e-mail do Projeto 2050. A política de privacidade explica o resto."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <script>
@@ -1461,7 +1790,33 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
     <div class="fio rev" data-fio="corre" data-onda="c" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C250,8 750,8 1000,20"/></svg></div>
   </section>
 
-  <!-- seção 3.9, tarefa A2: "Como dolarizar o patrimônio" entra aqui, entre #conta e #sobre -->
+  <!-- COMO DOLARIZAR O PATRIMÔNIO (papel) -->
+  <section class="bloco" id="dolarizar" aria-labelledby="dolar-titulo" data-fundo="papel">
+    <div class="rotulo"><span>Dolarização</span></div>
+    <h2 class="titulo rev" id="dolar-titulo"><span class="t-forte">Como dolarizar</span> <span class="t-virada">o patrimônio</span></h2>
+    <div class="dolar-intro rev">
+      <p class="txt">Dolarizar o patrimônio é manter parte do que você tem em dólar, em vez de tudo em reais. Não exige morar fora. A conta começa pela sua vida, e o simulador mede quanto ela custa em dólar e quanto patrimônio em dólar paga essa vida.</p>
+      <p class="txt">Para o Tiago, 20% do patrimônio em dólar é o mínimo como ponto de partida. O seu número depende da sua vida, e o simulador calcula quanto patrimônio a sua vida exige.</p>
+    </div>
+    <div class="dolar-blocos">
+      <article class="passo rev">
+        <h3>Comprar dólar para investir não é comprar dólar para viajar</h3>
+        <p>Quem compra dólar para viajar gasta o dinheiro lá fora, em espécie ou no cartão. Quem compra dólar para investir mantém esse dinheiro em dólar, como parte do patrimônio.</p>
+        <p>No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. Pelo <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener noreferrer">Decreto 6.306</a>, a transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5% (art. 15-B, lido no site do Planalto em 29/11/2026).</p>
+        <p>O outro caminho é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre.</p>
+        <p>A <a href="https://rivool.finance/app/link-advisor/tiago-piassum" target="_blank" rel="sponsored noopener">Rivool</a> é uma das plataformas que fazem isso, com o real entrando por Pix numa conta no nome do cliente.</p>
+        <p class="legal">Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool.</p>
+      </article>
+      <article class="passo rev">
+        <h3>Quanto guardar por mês</h3>
+        <p>O simulador calcula quanto guardar por mês para chegar à sua vida global na idade que você escolher, com a hipótese de retorno de 4% ao ano acima da inflação, em dólar, que pode não se confirmar. É o método que o Tiago defende, aos poucos, todo mês. A conta não tenta prever o câmbio.</p>
+        <p>Um exemplo. Para a vida de R$&nbsp;20.000 por mês em Portugal, na média do Brasil, partindo do zero e com 24 anos até a meta, são cerca de US$&nbsp;2.349 por mês, ou cerca de R$&nbsp;12.680 pelo câmbio de referência, para chegar a cerca de US$&nbsp;1,12 milhão.</p>
+        <a class="btn" href="#sim"><span>Calcular o meu número</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <p class="legal">Conteúdo educativo. Não é recomendação de investimento, não promete retorno e não substitui consultoria regulada.</p>
+      </article>
+    </div>
+    <div class="fio rev" data-fio="corre" data-onda="b" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,36 667,4 1000,20"/></svg></div>
+  </section>
 
   <!-- SOBRE (papel) -->
   <section class="bloco" id="sobre" aria-labelledby="sobre-titulo" data-fundo="papel" data-menu="sobre">
@@ -1493,12 +1848,23 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
   <section class="bloco" id="faq" aria-labelledby="faq-titulo" data-fundo="tinta" data-menu="faq">
     <div class="faq-topo"><h2 class="titulo rev" id="faq-titulo"><span class="t-forte">Perguntas</span> <span class="t-virada">frequentes</span></h2></div>
     <div class="faq rev">
-      <details open><summary>O simulador é gratuito mesmo?</summary><p>Sim. Você responde sete perguntas e vê a sua vida global na hora. Para liberar o relatório completo, com o plano mensal e as alavancas, pedimos seu nome e <span class="nq">e-mail</span>. O WhatsApp é opcional.</p></details>
-      <details><summary>Preciso me mudar para outro país?</summary><p>Não. O lugar serve para medir a sua vida em dólar. Muita gente usa o número para decidir quanto do patrimônio manter em moeda forte, mesmo ficando no Brasil. O relatório mostra os dois valores.</p></details>
-      <details><summary>De onde vêm os dados?</summary><p>O nível de preços dos 66 países e a paridade de poder de compra do Brasil vêm do Banco Mundial, Programa de Comparação Internacional (2024), via Our World in Data. O câmbio de referência e as demais premissas aparecem no relatório.</p></details>
-      <details><summary>Isso é recomendação de investimento?</summary><p>Não. É uma simulação educativa, com hipóteses de retorno e de retirada que ficam à vista. O Projeto 2050 não faz custódia, não executa ordens e não dá recomendação individual de investimento.</p></details>
+      <details open><summary>O que é dolarizar o patrimônio?</summary><p>É manter parte do que você tem em dólar, em vez de tudo em reais. Não exige morar fora. O simulador mede quanto a sua vida custa em dólar e quanto patrimônio em dólar paga essa vida, e esse número ajuda a decidir quanto manter na moeda americana.</p></details>
+      <details><summary>Preciso morar fora para dolarizar o patrimônio?</summary><p>Não. O lugar escolhido no simulador serve para medir a sua vida em dólar. O relatório mostra o valor para o Brasil e para o país escolhido.</p></details>
+      <details><summary>Quanto do patrimônio ter em dólar?</summary><p>Para o Tiago, 20% do patrimônio em dólar é o mínimo como ponto de partida. O seu número depende da sua vida, e o simulador calcula quanto patrimônio a sua vida exige. É a posição dele, de caráter geral, e não uma recomendação para o seu caso.</p></details>
+      <details><summary>Comprar dólar e investir em dólar é a mesma coisa?</summary><p>Não. Comprar dólar é trocar reais por dólar. Investir em dólar é aplicar esse dinheiro em algo cotado em dólar, com o risco do que foi escolhido. Para o Tiago, o assunto é a dolarização do patrimônio, que vai além dos investimentos e começa por medir quanto a sua vida custa em dólar. É essa conta que o simulador faz.</p></details>
+      <details><summary>Como comprar dólar para investir?</summary><p>Há dois caminhos. No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. Pelo <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener noreferrer">Decreto 6.306</a>, a transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5% (lido no site do Planalto em 29/11/2026). O outro é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre. A <a href="https://rivool.finance/app/link-advisor/tiago-piassum" target="_blank" rel="sponsored noopener">Rivool</a> é uma das plataformas que fazem isso.</p><p class="legal">Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool.</p></details>
+      <details><summary>Comprar dólar de uma vez ou aos poucos?</summary><p>O simulador não escolhe o momento de comprar. Ele calcula quanto guardar por mês até a idade em que você quer viver de renda. Para o Tiago, o caminho é aos poucos, todo mês. É a posição dele, de caráter geral, e não uma recomendação para o seu caso. A conta não tenta prever o câmbio.</p></details>
+      <details><summary>Quanto guardar por mês para viver de renda em dólar?</summary><p>Para a vida de R$&nbsp;20.000 por mês em Portugal, na média do Brasil, partindo do zero e com 24 anos até a meta, a conta do simulador dá cerca de US$&nbsp;2.349 por mês, ou cerca de R$&nbsp;12.680 pelo câmbio de referência de R$&nbsp;5,40, com a hipótese de retorno de 4% ao ano acima da inflação, em dólar. Rendimento variável, não garantido. O seu número sai das sete perguntas, aparece em reais e muda com o estado onde você mora.</p></details>
+      <details><summary>Quanto preciso ter investido para viver de renda em dólar?</summary><p>O simulador divide o custo mensal em dólar por 0,4% ao mês, a regra de retirada. Uma vida que custa US$&nbsp;4.486 por mês em Portugal pede cerca de US$&nbsp;1,12 milhão. O seu número sai das sete perguntas. É uma simulação educativa, não uma promessa de retorno.</p></details>
+      <details><summary>O que é a regra de retirada de 0,4% ao mês?</summary><p>É a regra que o simulador usa para chegar à sua vida global, o patrimônio que paga o seu custo mensal em dólar tirando 0,4% por mês. A conta é o custo mensal em dólar dividido por 0,4%. O simulador também usa a hipótese de retorno de 4% ao ano acima da inflação, em dólar, e as duas premissas aparecem no relatório. Rendimento variável, não garantido.</p></details>
+      <details><summary>Quanto custa viver em Portugal em dólar?</summary><p>Quem gasta R$&nbsp;20.000 por mês no Brasil, na média nacional, precisa de cerca de US$&nbsp;4.486 por mês em Portugal, pela paridade de poder de compra. Pelo câmbio de referência de R$&nbsp;5,40, seriam US$&nbsp;3.704. A diferença existe porque o nível de preços de Portugal é 55,85% do americano, acima do brasileiro. Os dados são do <a href="https://data.worldbank.org/indicator/PA.NUS.PPPC.RF" target="_blank" rel="noopener noreferrer">Banco Mundial</a>, Programa de Comparação Internacional, 2024, via <a href="https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us" target="_blank" rel="noopener noreferrer">Our World in Data</a>.</p></details>
+      <details><summary>Por que converter o custo de vida pelo câmbio dá errado?</summary><p>Converter pelo câmbio supõe que o real compra o mesmo em qualquer lugar. Não compra. Com o câmbio de referência de R$&nbsp;5,40, R$&nbsp;20.000 viram US$&nbsp;3.704, mas só 21 dos 65 destinos do simulador custam isso ou menos. Nos Estados Unidos, a mesma vida custa US$&nbsp;8.032.</p></details>
+      <details><summary>Qual a diferença entre câmbio e poder de compra?</summary><p>O câmbio converte pela cotação. O poder de compra mede o que o dinheiro compra em cada lugar. Por isso a mesma vida de R$&nbsp;20.000 por mês custa US$&nbsp;4.486 em Portugal e US$&nbsp;8.032 nos Estados Unidos, e não US$&nbsp;3.704 nos dois.</p></details>
+      <details><summary>De onde vêm os dados?</summary><p>O nível de preços dos 65 destinos e a paridade de poder de compra do Brasil vêm do <a href="https://data.worldbank.org/indicator/PA.NUS.PPPC.RF" target="_blank" rel="noopener noreferrer">Banco Mundial</a>, Programa de Comparação Internacional (2024), via <a href="https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us" target="_blank" rel="noopener noreferrer">Our World in Data</a>. O câmbio de referência de R$&nbsp;5,40 é uma premissa fixa do simulador. A tabela com os 65 destinos está em <a href="#conta">Como a conta é feita</a>, e as demais premissas aparecem no relatório.</p></details>
+      <details><summary>O simulador é gratuito mesmo?</summary><p>Sim. Você responde sete perguntas e vê a sua vida global na hora. Para liberar o relatório completo, com o plano mensal e as alavancas, pedimos seu nome e <span class="nq">e-mail</span>. O WhatsApp é opcional.</p></details>
+      <details><summary>Isso é recomendação de investimento?</summary><p>Não. Tudo no Projeto 2050 é conteúdo educativo. O simulador tem hipóteses de retorno e de retirada que ficam à vista, e as posições do Tiago citadas aqui são de caráter geral. O Projeto 2050 não faz custódia, não executa ordens e não dá recomendação individual de investimento.</p></details>
       <details><summary>O que é o Projeto 2050?</summary><p>Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro.</p></details>
-      <details><summary>O que acontece com os meus dados?</summary><p>Usamos seu nome, <span class="nq">e-mail</span> e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Não vendemos nem compartilhamos seus dados. Para sair ou pedir a exclusão, responda qualquer mensagem nossa.</p></details>
+      <details><summary>O que acontece com os meus dados?</summary><p>Usamos seu nome, <span class="nq">e-mail</span> e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Os dados ficam numa planilha do Google do Tiago Piassum, com uma cópia no sistema da Rivool, onde quem tem acesso à área de vendas vê a lista. Não vendemos seus dados. Para sair ou pedir a exclusão, responda qualquer <span class="nq">e-mail</span> do Projeto 2050. A <a href="/privacidade/">política de privacidade</a> explica o resto.</p></details>
     </div>
     <div class="fio rev" data-fio="corre" data-onda="b" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,36 667,4 1000,20"/></svg></div>
   </section>
@@ -2968,7 +3334,7 @@ document.addEventListener("click", e => {
       if (!d || d.parentElement !== faq) return;
       e.preventDefault();
       if (terminar) terminar();                                     // uma troca no meio da outra: a anterior termina na hora
-      const resp = $("p", d), depois = irmaos(d).concat(irmaos(faq), irmaos(secaoFaq), $$("footer.rodape"));   // tudo o que muda de lugar
+      const resp = $$("p", d), depois = irmaos(d).concat(irmaos(faq), irmaos(secaoFaq), $$("footer.rodape"));   // tudo o que muda de lugar
       const poe = (t, tr) => depois.forEach(el => { el.style.transition = tr; el.style.transform = t; });
       let t0;
       if (!d.open){
@@ -2979,7 +3345,7 @@ document.addEventListener("click", e => {
         poe("", `transform ${DUR}ms var(--sai-suave)`);               // ...e deslizam até o novo
         terminar = () => { clearTimeout(t0); terminar = null; poe("", ""); };
       } else {
-        const h = resp ? resp.getBoundingClientRect().height : 0;     // quanto a página vai encolher
+        const h = resp.reduce((a, p) => a + p.getBoundingClientRect().height, 0);     // quanto a página vai encolher
         d.classList.add("fechando");
         poe(`translateY(${-h}px)`, `transform ${DUR}ms var(--sai-suave)`);
         terminar = () => { clearTimeout(t0); terminar = null; d.open = false; d.classList.remove("fechando"); poe("", "none"); void faq.offsetHeight; poe("", ""); };

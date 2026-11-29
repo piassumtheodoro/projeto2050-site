@@ -63,6 +63,43 @@ const MENU = [['#simulador', 'Simulador', '01'], ['#produtos', 'Produtos', '02']
 const FX = 'Câmbio de referência de ' + esperado.cambioTxt + ', premissa fixa do simulador.';
 const TRANSPARENCIA = 'Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool.';
 const LINKS = { owid: 'https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us', bm: 'https://data.worldbank.org/indicator/PA.NUS.PPPC.RF' };
+// as 17 perguntas da seção 3.11 do PRD, na ordem, como estão lá (o texto, sem as marcas de link)
+const PERGUNTAS = [
+  ["O que é dolarizar o patrimônio?",
+   "É manter parte do que você tem em dólar, em vez de tudo em reais. Não exige morar fora. O simulador mede quanto a sua vida custa em dólar e quanto patrimônio em dólar paga essa vida, e esse número ajuda a decidir quanto manter na moeda americana."],
+  ["Preciso morar fora para dolarizar o patrimônio?",
+   "Não. O lugar escolhido no simulador serve para medir a sua vida em dólar. O relatório mostra o valor para o Brasil e para o país escolhido."],
+  ["Quanto do patrimônio ter em dólar?",
+   "Para o Tiago, 20% do patrimônio em dólar é o mínimo como ponto de partida. O seu número depende da sua vida, e o simulador calcula quanto patrimônio a sua vida exige. É a posição dele, de caráter geral, e não uma recomendação para o seu caso."],
+  ["Comprar dólar e investir em dólar é a mesma coisa?",
+   "Não. Comprar dólar é trocar reais por dólar. Investir em dólar é aplicar esse dinheiro em algo cotado em dólar, com o risco do que foi escolhido. Para o Tiago, o assunto é a dolarização do patrimônio, que vai além dos investimentos e começa por medir quanto a sua vida custa em dólar. É essa conta que o simulador faz."],
+  ["Como comprar dólar para investir?",
+   "Há dois caminhos. No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. Pelo Decreto 6.306, a transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5% (lido no site do Planalto em 29/11/2026). O outro é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre. A Rivool é uma das plataformas que fazem isso. Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool."],
+  ["Comprar dólar de uma vez ou aos poucos?",
+   "O simulador não escolhe o momento de comprar. Ele calcula quanto guardar por mês até a idade em que você quer viver de renda. Para o Tiago, o caminho é aos poucos, todo mês. É a posição dele, de caráter geral, e não uma recomendação para o seu caso. A conta não tenta prever o câmbio."],
+  ["Quanto guardar por mês para viver de renda em dólar?",
+   "Para a vida de R$ 20.000 por mês em Portugal, na média do Brasil, partindo do zero e com 24 anos até a meta, a conta do simulador dá cerca de US$ 2.349 por mês, ou cerca de R$ 12.680 pelo câmbio de referência de R$ 5,40, com a hipótese de retorno de 4% ao ano acima da inflação, em dólar. Rendimento variável, não garantido. O seu número sai das sete perguntas, aparece em reais e muda com o estado onde você mora."],
+  ["Quanto preciso ter investido para viver de renda em dólar?",
+   "O simulador divide o custo mensal em dólar por 0,4% ao mês, a regra de retirada. Uma vida que custa US$ 4.486 por mês em Portugal pede cerca de US$ 1,12 milhão. O seu número sai das sete perguntas. É uma simulação educativa, não uma promessa de retorno."],
+  ["O que é a regra de retirada de 0,4% ao mês?",
+   "É a regra que o simulador usa para chegar à sua vida global, o patrimônio que paga o seu custo mensal em dólar tirando 0,4% por mês. A conta é o custo mensal em dólar dividido por 0,4%. O simulador também usa a hipótese de retorno de 4% ao ano acima da inflação, em dólar, e as duas premissas aparecem no relatório. Rendimento variável, não garantido."],
+  ["Quanto custa viver em Portugal em dólar?",
+   "Quem gasta R$ 20.000 por mês no Brasil, na média nacional, precisa de cerca de US$ 4.486 por mês em Portugal, pela paridade de poder de compra. Pelo câmbio de referência de R$ 5,40, seriam US$ 3.704. A diferença existe porque o nível de preços de Portugal é 55,85% do americano, acima do brasileiro. Os dados são do Banco Mundial, Programa de Comparação Internacional, 2024, via Our World in Data."],
+  ["Por que converter o custo de vida pelo câmbio dá errado?",
+   "Converter pelo câmbio supõe que o real compra o mesmo em qualquer lugar. Não compra. Com o câmbio de referência de R$ 5,40, R$ 20.000 viram US$ 3.704, mas só 21 dos 65 destinos do simulador custam isso ou menos. Nos Estados Unidos, a mesma vida custa US$ 8.032."],
+  ["Qual a diferença entre câmbio e poder de compra?",
+   "O câmbio converte pela cotação. O poder de compra mede o que o dinheiro compra em cada lugar. Por isso a mesma vida de R$ 20.000 por mês custa US$ 4.486 em Portugal e US$ 8.032 nos Estados Unidos, e não US$ 3.704 nos dois."],
+  ["De onde vêm os dados?",
+   "O nível de preços dos 65 destinos e a paridade de poder de compra do Brasil vêm do Banco Mundial, Programa de Comparação Internacional (2024), via Our World in Data. O câmbio de referência de R$ 5,40 é uma premissa fixa do simulador. A tabela com os 65 destinos está em Como a conta é feita, e as demais premissas aparecem no relatório."],
+  ["O simulador é gratuito mesmo?",
+   "Sim. Você responde sete perguntas e vê a sua vida global na hora. Para liberar o relatório completo, com o plano mensal e as alavancas, pedimos seu nome e e-mail. O WhatsApp é opcional."],
+  ["Isso é recomendação de investimento?",
+   "Não. Tudo no Projeto 2050 é conteúdo educativo. O simulador tem hipóteses de retorno e de retirada que ficam à vista, e as posições do Tiago citadas aqui são de caráter geral. O Projeto 2050 não faz custódia, não executa ordens e não dá recomendação individual de investimento."],
+  ["O que é o Projeto 2050?",
+   "Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro."],
+  ["O que acontece com os meus dados?",
+   "Usamos seu nome, e-mail e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Os dados ficam numa planilha do Google do Tiago Piassum, com uma cópia no sistema da Rivool, onde quem tem acesso à área de vendas vê a lista. Não vendemos seus dados. Para sair ou pedir a exclusão, responda qualquer e-mail do Projeto 2050. A política de privacidade explica o resto."]
+];
 const AMAZON = 'https://www.amazon.com.br/Declare-independ%C3%AAncia-matem%C3%A1tica-vidas-Brasil/dp/6586788072';
 
 // ========== 1 e 2: o cabeçalho ==========
@@ -117,7 +154,7 @@ const termos = faq => {
   return achados.length === 0;
 };
 t('A1', '4. nenhum termo proibido da seção 8 no texto visível (sem as perguntas), no script, nos dados estruturados e na política', () => termos(false));
-t('A3', '4. nenhum termo proibido da seção 8 no texto visível inteiro, com as perguntas', () => termos(true));
+t('A2', '4. nenhum termo proibido da seção 8 no texto visível inteiro, com a seção de dolarização e as perguntas', () => termos(true));
 t('A1', '5. nenhum dois-pontos em <h1>, <h2>, <h3>, <summary>, .btn e .olho (no HTML e nos modelos do script)', () => {
   const alvos = html => [...elementos(html, 'h1'), ...elementos(html, 'h2'), ...elementos(html, 'h3'), ...elementos(html, 'summary'),
     ...elementos(html, 'a', /class="[^"]*\bbtn\b/), ...elementos(html, 'button', /class="[^"]*\bbtn\b/), ...elementos(html, 'p', /class="[^"]*\bolho\b/), ...elementos(html, 'span', /class="[^"]*\bolho\b/)];
@@ -141,7 +178,7 @@ const fontesComLink = html => {
   return certas.length > 0 && certas.every(bom) && !/Our World in Data|Banco Mundial/.test(solto);
 };
 t('A1', '6. todo "Our World in Data" e "Banco Mundial" do texto visível (sem as perguntas) está num <a> com o endereço certo, target e rel sem nofollow', () => fontesComLink(corpoSemFaq));
-t('A3', '6. o mesmo no texto visível inteiro, com as respostas 10 e 13', () => fontesComLink(corpo));
+t('A2', '6. o mesmo no texto visível inteiro, com as respostas 10 e 13', () => fontesComLink(corpo));
 
 // ========== 7 e 8: Rivool e livro ==========
 titulo('7 e 8. Rivool e livro');
@@ -152,7 +189,7 @@ t('A1', '7. todo <a> para rivool.finance é igual a CONTA_GLOBAL_URL, com rel sp
 });
 t('A1', '7. #sobre contém a frase de transparência inteira', () => texto(secao('sobre')).includes(TRANSPARENCIA));
 t('A2', '7. #dolarizar contém a frase de transparência inteira', () => texto(secao('dolarizar')).includes(TRANSPARENCIA));
-t('A3', '7. o <details> da pergunta "Como comprar dólar para investir?" contém a frase de transparência inteira', () => {
+t('A2', '7. o <details> da pergunta "Como comprar dólar para investir?" contém a frase de transparência inteira', () => {
   const d = elementos(corpo, 'details').find(e => /Como comprar dólar para investir\?/.test(e.txt));
   return !!d && d.txt.includes(TRANSPARENCIA);
 });
@@ -199,7 +236,7 @@ t('A2', '10. a seção de dolarização traz US$ ' + esperado.aporteUsd + ', R$ 
   const d = texto(secao('dolarizar'));
   return d.includes('US$ ' + esperado.aporteUsd) && d.includes('R$ ' + esperado.aporteBrl) && d.includes('US$ ' + esperado.numeroPrt) && d.includes(esperado.retorno);
 });
-t('A3', '10. as perguntas trazem ' + [esperado.prt, esperado.usa, esperado.cambio, esperado.nivelPrt, '21 dos 65', esperado.aporteUsd, esperado.aporteBrl].join(', '), () => {
+t('A2', '10. as perguntas trazem ' + [esperado.prt, esperado.usa, esperado.cambio, esperado.nivelPrt, '21 dos 65', esperado.aporteUsd, esperado.aporteBrl].join(', '), () => {
   const f = texto(secao('faq'));
   return [esperado.prt, esperado.usa, esperado.cambio, esperado.nivelPrt, esperado.aporteUsd, esperado.aporteBrl].every(x => f.includes(x)) && f.includes(esperado.abaixoDoCambio + ' dos ' + N_DESTINOS);
 });
@@ -234,21 +271,25 @@ t('A3', '17. TEXTO_ACEITE e TEXTO_ACEITE_CONS são os da seção 3.15', () =>
 titulo('12 a 15. Dados estruturados, perguntas, privacidade e medição');
 const ld = (index.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g) || []);
 const grafo = () => JSON.parse(ld[0].replace(/<\/?script[^>]*>/g, ''));
-t('A3', '12. o bloco ld+json existe uma vez, é JSON válido, sem "66" nem legalName, Person.name "Tiago Piassum Theodoro", todo @id com www, dateModified igual ao lastmod da página inicial', () => {
+t('A2', '12. o bloco ld+json existe uma vez, é JSON válido, sem "66" nem legalName, Person.name "Tiago Piassum Theodoro", todo @id com www, dateModified igual ao lastmod da página inicial', () => {
   if (ld.length !== 1) return false;
   const g = grafo(), s = JSON.stringify(g), nos = g['@graph'], pessoa = nos.find(n => n['@type'] === 'Person');
   const ids = [...s.matchAll(/"@id":"([^"]*)"/g)].map(m => m[1]);
   const lastmod = (sitemap.match(/<loc>https:\/\/www\.projeto2050\.com\/<\/loc>\s*<lastmod>([^<]*)<\/lastmod>/) || [])[1];
-  return !/66/.test(s) && !/legalName/.test(s) && pessoa.name === 'Tiago Piassum Theodoro' && ids.every(i => i.startsWith('https://www.projeto2050.com/')) && nos.find(n => n['@type'] === 'WebPage').dateModified === lastmod;
+  return !/66/.test(s) && !/legalName|FinancialService|aggregateRating|ProfilePage/.test(s) && pessoa.name === 'Tiago Piassum Theodoro' && ids.every(i => i.startsWith('https://www.projeto2050.com/')) && nos.find(n => n['@type'] === 'WebPage').dateModified === lastmod;
 });
-t('A3', '13. o FAQPage tem as mesmas perguntas e respostas do #faq, na mesma ordem', () => {
+t('A2', '13. o FAQPage tem as mesmas perguntas e respostas do #faq, na mesma ordem', () => {
   const faq = grafo()['@graph'].find(n => n['@type'] === 'FAQPage').mainEntity;
   const det = elementos(secao('faq'), 'details').map(d => [texto(d.html.match(/<summary[^>]*>([\s\S]*?)<\/summary>/)[1]), texto(d.html.replace(/<summary[\s\S]*?<\/summary>/, '').replace(/<\/p>\s*<p/g, '</p> <p'))]);
   return faq.length === det.length && faq.every((q, i) => q.name === det[i][0] && norm(q.acceptedAnswer.text) === det[i][1]);
 });
-t('A3', '14. privacidade/index.html existe, com lang, description, canonical, sem noindex, no sitemap; POLITICA_URL é /privacidade/; a resposta 17 termina na frase da política', () =>
+t('A3', '14. privacidade/index.html existe, com lang, description, canonical, sem noindex, no sitemap; POLITICA_URL é /privacidade/', () =>
   !!privacidade && /<html lang="pt-BR">/.test(privacidade) && /<meta name="description"/.test(privacidade) && /<link rel="canonical" href="https:\/\/www\.projeto2050\.com\/privacidade\/">/.test(privacidade) && !/noindex/.test(privacidade) &&
-  /<loc>https:\/\/www\.projeto2050\.com\/privacidade\/<\/loc>/.test(sitemap) && CONFIG.POLITICA_URL === '/privacidade/' && /A política de privacidade explica o resto\.<\/p>/.test(secao('faq')));
+  /<loc>https:\/\/www\.projeto2050\.com\/privacidade\/<\/loc>/.test(sitemap) && CONFIG.POLITICA_URL === '/privacidade/');
+t('A2', '14. a resposta 17 termina em "A política de privacidade explica o resto." na tela, com o link para /privacidade/, e no bloco', () => {
+  const d = elementos(secao('faq'), 'details').pop(), q = grafo()['@graph'].find(n => n['@type'] === 'FAQPage').mainEntity.pop();
+  return /A <a href="\/privacidade\/">política de privacidade<\/a> explica o resto\.<\/p>/.test(d.html) && q.acceptedAnswer.text.endsWith('A política de privacidade explica o resto.');
+});
 t('A3', '15. a política só diz "não usa ferramenta de medição" se a página não carrega nenhuma', () => {
   const carrega = !!CONFIG.META_PIXEL_ID || /<script[^>]*src="[^"]*(plausible\.io|static\.cloudflareinsights\.com|gc\.zgo\.at)/.test(index);
   return !!privacidade && /não usa ferramenta de medição/.test(texto(privacidade)) === !carrega;
@@ -289,6 +330,70 @@ t('A1', '3.12 "Conecte-se comigo!" é <p>; o rodapé não tem <h2>; o link da po
   const pol = rodape.match(/<a [^>]*id="politica-link"[^>]*>/)[0];
   return !!p && p.txt === 'Conecte-se comigo! Diga oi nas redes.' && !/target=/.test(pol) && CONFIG.POLITICA_URL === '/privacidade/';
 });
+
+// ========== 3.9 e 3.11: a seção de dolarização e as 17 perguntas, como o PRD escreve ==========
+titulo('3.9 e 3.11. Dolarização e perguntas');
+const PLANALTO = 'https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm';
+const atr = (a, n) => (a.match(new RegExp('\\b' + n + '="([^"]*)"')) || [])[1];
+t('A2', '3.9 #dolarizar: section.bloco entre #conta e #sobre, fundo papel, sem data-menu, rótulo "Dolarização" sem número, H2 em duas partes, dois H3, botão para #sim, fio no fim', () => {
+  const m = index.match(/<section class="bloco" id="dolarizar"([^>]*)>/), s = secao('dolarizar');
+  const h2 = elementos(s, 'h2')[0], h3 = elementos(s, 'h3').map(e => e.txt), btn = elementos(s, 'a', /class="[^"]*\bbtn\b/);
+  return !!m && /aria-labelledby="dolar-titulo"/.test(m[1]) && /data-fundo="papel"/.test(m[1]) && !/data-menu/.test(m[1]) &&
+    index.indexOf('id="conta"') < index.indexOf('id="dolarizar"') && index.indexOf('id="dolarizar"') < index.indexOf('id="sobre"') &&
+    /<div class="rotulo"><span>Dolarização<\/span><\/div>/.test(s) &&
+    !!h2 && /<span class="t-forte">Como dolarizar<\/span> <span class="t-virada">o patrimônio<\/span>/.test(h2.html) && /id="dolar-titulo"/.test(h2.attrs) &&
+    JSON.stringify(h3) === JSON.stringify(['Comprar dólar para investir não é comprar dólar para viajar', 'Quanto guardar por mês']) &&
+    btn.length === 1 && btn[0].txt === 'Calcular o meu número' && atr(btn[0].attrs, 'href') === '#sim' && /class="fio rev"/.test(s);
+});
+t('A2', '3.9 #dolarizar: os dez parágrafos são os do PRD (com os números refeitos do código), o decreto e a Rivool são links, e os dois avisos são .legal', () => {
+  const s = secao('dolarizar'), ps = elementos(s, 'p').map(p => p.txt);
+  const dec = elementos(s, 'a').find(a => a.txt === 'Decreto 6.306'), riv = elementos(s, 'a').find(a => a.txt === 'Rivool');
+  const esperados = [
+    'Dolarizar o patrimônio é manter parte do que você tem em dólar, em vez de tudo em reais. Não exige morar fora. A conta começa pela sua vida, e o simulador mede quanto ela custa em dólar e quanto patrimônio em dólar paga essa vida.',
+    'Para o Tiago, 20% do patrimônio em dólar é o mínimo como ponto de partida. O seu número depende da sua vida, e o simulador calcula quanto patrimônio a sua vida exige.',
+    'Quem compra dólar para viajar gasta o dinheiro lá fora, em espécie ou no cartão. Quem compra dólar para investir mantém esse dinheiro em dólar, como parte do patrimônio.',
+    'No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. Pelo Decreto 6.306, a transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5% (art. 15-B, lido no site do Planalto em 29/11/2026).',
+    'O outro caminho é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre.',
+    'A Rivool é uma das plataformas que fazem isso, com o real entrando por Pix numa conta no nome do cliente.',
+    TRANSPARENCIA,
+    'O simulador calcula quanto guardar por mês para chegar à sua vida global na idade que você escolher, com a hipótese de retorno de ' + esperado.retorno + ' ao ano acima da inflação, em dólar, que pode não se confirmar. É o método que o Tiago defende, aos poucos, todo mês. A conta não tenta prever o câmbio.',
+    'Um exemplo. Para a vida de R$ 20.000 por mês em Portugal, na média do Brasil, partindo do zero e com 24 anos até a meta, são cerca de US$ ' + esperado.aporteUsd + ' por mês, ou cerca de R$ ' + esperado.aporteBrl + ' pelo câmbio de referência, para chegar a cerca de US$ ' + esperado.numeroPrt + '.',
+    'Conteúdo educativo. Não é recomendação de investimento, não promete retorno e não substitui consultoria regulada.'
+  ];
+  return JSON.stringify(ps) === JSON.stringify(esperados) &&
+    !!dec && atr(dec.attrs, 'href') === PLANALTO && atr(dec.attrs, 'target') === '_blank' && atr(dec.attrs, 'rel') === 'noopener noreferrer' &&
+    !!riv && atr(riv.attrs, 'href') === CONFIG.CONTA_GLOBAL_URL && atr(riv.attrs, 'rel') === 'sponsored noopener' && atr(riv.attrs, 'target') === '_blank' &&
+    elementos(s, 'p', /class="legal\b/).map(p => p.txt).join('|') === TRANSPARENCIA + '|' + esperados[9];
+});
+const detFaq = elementos(secao('faq'), 'details').map(d => ({ attrs: d.attrs, pergunta: texto(d.html.match(/<summary[^>]*>([\s\S]*?)<\/summary>/)[1]), html: d.html.replace(/<summary[\s\S]*?<\/summary>/, '') }))
+  .map(d => ({ ...d, resposta: texto(d.html.replace(/<\/p>\s*<p/g, '</p> <p')) }));
+t('A2', '3.11 as 17 perguntas, na ordem do PRD, cada pergunta e cada resposta como está lá, e só a primeira com open', () => {
+  const ruins = detFaq.map((d, i) => d.pergunta !== PERGUNTAS[i][0] || d.resposta !== norm(PERGUNTAS[i][1]) ? i + 1 : 0).filter(Boolean);
+  if (ruins.length) console.log('      diferem do PRD: ' + ruins.join(', '));
+  return detFaq.length === 17 && PERGUNTAS.length === 17 && ruins.length === 0 && detFaq.every((d, i) => /\bopen\b/.test(d.attrs) === (i === 0));
+});
+t('A2', '3.11 os links das respostas: 5 (decreto, Rivool, transparência em segundo <p class="legal">), 10 e 13 (fontes, no teste 6), 13 (#conta), 17 (/privacidade/); "e-mail" em nq', () => {
+  const a = (i, nome) => elementos(detFaq[i].html, 'a').find(x => x.txt === nome);
+  const p5 = elementos(detFaq[4].html, 'p');
+  return atr(a(4, 'Decreto 6.306').attrs, 'href') === PLANALTO && atr(a(4, 'Rivool').attrs, 'href') === CONFIG.CONTA_GLOBAL_URL && /\bsponsored\b/.test(atr(a(4, 'Rivool').attrs, 'rel')) &&
+    elementos(detFaq[4].html, 'a').length === 2 && p5.length === 2 && /class="legal"/.test(p5[1].attrs) && p5[1].txt === TRANSPARENCIA && !p5[0].txt.includes('O simulador é gratuito e não exige') &&
+    atr(a(12, 'Como a conta é feita').attrs, 'href') === '#conta' && atr(a(16, 'política de privacidade').attrs, 'href') === '/privacidade/' &&
+    [13, 16].every(i => /<span class="nq">e-mail<\/span>/.test(detFaq[i].html));
+});
+t('A2', '3.11 sai o que o PRD manda tirar: "Muita gente usa o número", "66 países" e "Não vendemos nem compartilhamos"', () => !/Muita gente usa o número|66 países|Não vendemos nem compartilhamos/.test(texto(secao('faq'))));
+t('A2', '6. nenhum fato do bloco que a página não mostre: a descrição e o cargo da Rivool e do Tiago, o livro, os perfis e os endereços batem com o texto visível e a configuração', () => {
+  const g = grafo()['@graph'], v = texto(corpo);
+  const no = tipo => g.find(n => n['@type'] === tipo), rivool = g.find(n => n['@id'].endsWith('#rivool')), tiago = no('Person'), livro = no('Book');
+  const redes = elementos(secao('sobre'), 'a', /rel="me noopener"/).map(x => atr(x.attrs, 'href'));
+  const sobre = texto(secao('sobre')).replace(/^.*?Tiago Piassum é economista/, 'Tiago Piassum é economista');
+  return JSON.stringify(tiago.sameAs) === JSON.stringify(redes) && livro.url === CONFIG.LIVRO_URL && livro.isbn === CONFIG.LIVRO_URL.match(/(\d{10})$/)[1] &&
+    sobre.includes('economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais') && tiago.description.startsWith('Economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais.') &&
+    ['mais de 400 ações e ETFs americanos tokenizados', 'em breve, cartão internacional', 'autocustódia', 'conta em dólar digital que recebe por Pix'].every(f => v.includes(f) && rivool.description.includes(f)) &&
+    no('WebApplication').featureList.some(f => f.includes(N_DESTINOS + ' destinos')) && no('Organization').description.includes('20 trilhas') && v.includes('20 trilhas') &&
+    no('Service').description.includes('patrimônio a partir de R$ 1 milhão') && v.includes('patrimônio a partir de R$ 1 milhão') &&
+    new RegExp(esperado.retirada.replace('.', ',') + ' ao mês').test(no('WebApplication').featureList.join(' ')) && v.includes('regra de retirada de ' + esperado.retirada);
+});
+t('A2', '6. as perguntas do bloco são idênticas às do #faq, e rodar _ferramentas/gerar_dados_estruturados.js sobre o arquivo não muda nada', () => require('../_ferramentas/gerar_dados_estruturados.js').gerar(index) === index);
 
 console.log('\n' + (feitos - falhas) + ' de ' + feitos + ' passaram' + (so ? ' (só ' + so + ')' : '') + '.');
 process.exit(falhas ? 1 : 0);
