@@ -1,0 +1,248 @@
+/* Estilo comum do site, extraído do <style> do index.html em 29/11/2026 (PRD 8, seção 8.5).
+   Os tokens do :root são conferidos contra o index.html por _testes/testa_gerador.py. O index.html não usa este arquivo. */
+
+/* ---------- fontes e tokens ---------- */
+@font-face{font-family:"Figtree";src:url("/fontes/figtree.woff2") format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Hedvig Letters Serif";src:url("/fontes/hedvig-letters-serif.woff2") format("woff2");font-weight:400;font-display:swap}
+:root{
+  /* fundos */
+  --papel:#F4F5F6; --tinta:#0B0D0E; --tinta-2:#14171B; --tinta-3:#1B1E21; --branco:#FFFFFF;
+  /* azul, o único acento */
+  --azul:#2716E9;            /* texto azul no papel. barra, linha e forma de dado nos DOIS fundos. o que foi escolhido */
+  --azul-forma:#3D2EEB;      /* fio, anel do avatar e foco no papel */
+  --azul-tinta:#B3ADF8;      /* texto azul na tinta (palavra de virada, número) */
+  --azul-fio-tinta:#8B82F5;  /* fio, anel do avatar e foco na tinta */
+  /* erro */
+  --erro-papel:#DC1428; --erro-tinta:#FF4655;
+  /* famílias */
+  --sans:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --serifa:"Hedvig Letters Serif",Georgia,"Times New Roman",serif;
+  /* escala de tipo */
+  --t-heroi-forte:clamp(44px,15vw,92px);
+  --t-heroi-virada:clamp(54px,17.6vw,128px);
+  --t-forte:clamp(30px,9.2vw,64px);
+  --t-virada:clamp(42px,13.4vw,104px);
+  --t-virada-g:clamp(64px,21vw,168px);
+  --t-numero:clamp(64px,18vw,132px);
+  --t-tela:clamp(26px,6.6vw,40px);
+  --t-destaque:clamp(22px,5.6vw,34px);
+  --t-fina:clamp(18px,1.1vw + 14px,26px);
+  --t-corpo:clamp(17px,.35vw + 15.7px,20px);
+  --t-apoio:clamp(15px,.3vw + 14px,18px);
+  --t-rotulo:clamp(14px,.2vw + 13.3px,16px);
+  --t-fonte:clamp(12px,.1vw + 11.6px,13px);
+  --t-botao:17px;
+  /* cantos */
+  --r-s:3px; --r:6px; --r-m:10px; --r-p:999px;
+  /* espaços */
+  --e1:4px; --e2:8px; --e3:12px; --e4:16px; --e5:24px; --e6:32px; --e7:48px; --e8:72px; --e9:96px; --e10:128px;
+  --gut:clamp(20px,5.5vw,48px);
+  --max:1200px;
+  --lat:max(var(--gut),calc((100vw - var(--max)) / 2));   /* margem lateral que centra o conteúdo em --max */
+  --secao:clamp(64px,12vw,128px);
+  --modulo:clamp(28px,8.333vw,72px);
+  --topo:56px;   /* altura do cabeçalho. 64px a partir de 760px. o JS lê esta variável */
+  /* sombras */
+  --sombra-print-papel:0 2px 4px rgba(11,13,14,.08),0 24px 60px rgba(11,13,14,.18);
+  --sombra-print-tinta:0 8px 18px rgba(0,0,0,.35),0 30px 60px rgba(0,0,0,.55);
+  --sombra-foto-papel:0 14px 30px rgba(11,13,14,.18);
+  --sombra-foto-tinta:0 18px 40px rgba(0,0,0,.35);
+  --sombra-colagem:drop-shadow(0 6px 10px rgba(11,13,14,.22));
+  /* movimento */
+  --sai-suave:cubic-bezier(.25,1,.5,1); --dado:cubic-bezier(.33,1,.68,1); --virada:cubic-bezier(.22,1,.36,1);
+  --saida:cubic-bezier(.32,0,.67,0); --camera:cubic-bezier(.37,0,.63,1); --passagem:cubic-bezier(.76,0,.24,1); --desenho:cubic-bezier(.65,0,.35,1);
+  --d-toque:.12s; --d-estado:.18s; --d-saida:.25s; --d-entrada:.38s; --d-virada:.45s; --d-passagem:.5s; --d-barra:.6s; --d-conta:.85s; --d-fio:.9s;
+  --erro:var(--erro-papel);
+}
+@media (min-width:760px){ :root{ --topo:64px } }
+
+/* ---------- as duas superfícies ---------- */
+/* ---------- as duas superfícies ---------- */
+[data-fundo="papel"], .sim[data-tom="papel"]{
+  --fundo:var(--papel); --texto:#0B0D0E; --apoio:#63696E; --acento:var(--azul); --fio:var(--azul-forma);
+  --filete:#DBDEE1; --trilho:#D5D8DC; --cinza-dado:#B9BEC4; --campo:#FFFFFF;
+  --botao:#0B0D0E; --botao-texto:#F4F5F6; --botao-toque:#2716E9; --botao-toque-texto:#FFFFFF;
+  --erro:var(--erro-papel);
+  color:var(--texto);
+  background-color:#F4F5F6;
+  background-image:
+    radial-gradient(ellipse 120% 80% at 50% 40%, rgba(244,245,246,0) 55%, rgba(11,13,14,.06) 100%),
+    linear-gradient(to right, rgba(11,13,14,.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11,13,14,.055) 1px, transparent 1px);
+  background-size:100% 100%, var(--modulo) var(--modulo), var(--modulo) var(--modulo);
+  background-position:0 0, -1px 0, 0 -1px;
+  background-repeat:no-repeat, repeat, repeat;
+}
+[data-fundo="tinta"], .sim[data-tom="azul"]{
+  --fundo:var(--tinta); --texto:#F4F5F6; --apoio:#8D939B; --acento:var(--azul-tinta); --fio:var(--azul-fio-tinta);
+  --filete:#33383E; --trilho:#1B1E21; --cinza-dado:#4A5057; --campo:#14171B;
+  --botao:#F4F5F6; --botao-texto:#0B0D0E; --botao-toque:#B3ADF8; --botao-toque-texto:#0B0D0E;
+  --erro:var(--erro-tinta);
+  color:var(--texto);
+  background-color:#0B0D0E;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/></filter><rect width='240' height='240' filter='url(%23g)'/></svg>"),
+    radial-gradient(ellipse min(900px,120vw) 560px at 50% 280px, #23272D 0%, #14171B 45%, #0B0D0E 100%);
+  background-size:240px 240px, 100% 100%;
+  background-position:0 0, 0 0;
+  background-repeat:repeat, no-repeat;
+}
+/* as duas séries dos gráficos do aporte: lidas pelos estilos inline das colunas (a tela 8 as troca por escopo) */
+[data-fundo], .sim[data-tom]{ --graf:var(--azul); --graf2:var(--texto) }
+
+/* ---------- base ---------- */
+/* ---------- base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:calc(var(--topo) + 12px);-webkit-text-size-adjust:100%}
+html.mov{scroll-behavior:smooth}   /* rolagem suave só com movimento ligado; sem ele, os links da página saltam direto */
+body{margin:0;background:var(--tinta);color:#F4F5F6;font-family:var(--sans);font-weight:500;font-size:var(--t-corpo);line-height:1.5;-webkit-font-smoothing:antialiased;font-synthesis:none;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3,h4,p,ol,ul,figure{margin:0}
+ol,ul{padding:0;list-style:none}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--fio,var(--azul-fio-tinta));outline-offset:3px}
+.num{font-variant-numeric:tabular-nums}
+.nq{white-space:nowrap}
+.seta{flex:none;display:block}
+section{position:relative}
+
+/* ---------- papéis de tipo ---------- */
+/* papéis de tipo */
+.olho,.tag,.rotulo,.selo,.pilares .k,.sim-marca,.conta{font-size:var(--t-rotulo);font-weight:600;line-height:1.2;color:var(--apoio)}
+.sub,.sub2{font-size:var(--t-fina);font-weight:300;line-height:1.3;letter-spacing:-.01em;color:var(--apoio);text-wrap:pretty}
+.txt{font-size:var(--t-corpo);font-weight:500;line-height:1.5;color:var(--texto);max-width:60ch;text-wrap:pretty}
+.txt + .txt{margin-top:14px}
+.txt.forte{font-family:var(--serifa);font-weight:400;font-size:var(--t-destaque);line-height:1.12;letter-spacing:-.02em}
+.legal,.exemplo{font-size:var(--t-fonte);font-weight:500;line-height:1.35;color:var(--apoio)}
+.legal{max-width:90ch}
+.titulo{font-weight:800;text-wrap:balance}
+.titulo > span{display:block}
+.t-forte{font-family:var(--sans);font-weight:800;font-size:var(--t-forte);line-height:1.02;letter-spacing:-.03em;color:var(--texto)}
+.t-virada{font-family:var(--serifa);font-weight:400;font-size:var(--t-virada);line-height:.98;letter-spacing:-.02em;color:var(--acento)}
+.t-virada.g{font-size:var(--t-virada-g)}
+.t-leve{font-weight:300;color:var(--apoio)}
+.hv{font-family:var(--serifa);font-weight:400;letter-spacing:-.02em}
+
+/* ---------- rótulo e tag ---------- */
+.rotulo{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;margin-bottom:var(--e6);border-bottom:1px solid var(--filete)}
+.rotulo span:first-child{display:inline-flex;align-items:center;gap:10px;color:var(--texto)}
+.rotulo span:first-child::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--texto)}
+.rotulo span + span{font-family:var(--serifa);font-size:14px;color:var(--apoio)}   /* o número, quando a seção tem um: são as quatro seções do menu */
+.tag{display:inline-flex;align-items:center;gap:10px;color:var(--texto)}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--texto)}
+
+/* ---------- botões ---------- */
+/* ---------- botões ---------- */
+.btn,.sim-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:0 24px;border:0;border-radius:var(--r);background:var(--botao);color:var(--botao-texto);font-family:var(--sans);font-weight:700;font-size:var(--t-botao);line-height:1.15;text-align:center;text-decoration:none;transition:background-color var(--d-estado) var(--dado),color var(--d-estado) var(--dado),scale var(--d-toque) var(--dado),opacity var(--d-estado) var(--dado)}
+.sim-btn.claro{background:transparent;color:var(--texto);border:1.5px solid var(--texto)}
+.btn:disabled,.sim-btn:disabled{opacity:1;background:var(--trilho);color:var(--apoio);cursor:default;pointer-events:none}
+/* alvo de toque de 44 px; o visual segue em 36 px: a faixa de 4 px é borda transparente e o fundo é recortado no padding-box */
+.btn.peq{display:inline-flex;width:auto;min-height:44px;padding:0 14px;gap:8px;font-size:14px;border:solid transparent;border-width:4px 0;background-clip:padding-box}
+.btn.peq:focus-visible{outline-offset:-1px}
+@media (hover:hover){
+  .btn:hover,.sim-btn:hover{background:var(--botao-toque);color:var(--botao-toque-texto)}
+  .sim-btn.claro:hover{background:var(--texto);color:var(--fundo)}
+}
+.btn:active,.sim-btn:not(:disabled):active{background:var(--botao-toque);color:var(--botao-toque-texto);scale:.97}
+.sim-btn.claro:active{background:var(--texto);color:var(--fundo)}
+@media (min-width:760px){ .btn{display:inline-flex;width:auto} .sim-btn{width:100%} }
+.link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;background:none;border:0;font-family:var(--sans);font-weight:700;font-size:16px;color:var(--texto);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.link span[aria-hidden]{display:inline-flex}
+
+/* ---------- fio e colagem ---------- */
+/* ---------- fio e colagem ---------- */
+.fio{position:absolute;left:0;right:0;bottom:clamp(20px,5vw,40px);height:40px;pointer-events:none}
+.fio.rev{opacity:1;transform:none}
+.fio svg{display:block;width:100%;height:100%;overflow:visible}
+.fio path{fill:none;stroke:var(--fio);stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
+.fio[data-fio="inicio"]{left:var(--lat)}
+.fio[data-fio="inicio"]::before,.fio[data-fio="fim"]::after{content:"";position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:var(--fio);translate:-50% -50%}
+.fio[data-fio="inicio"]::before{left:0}
+.fio[data-fio="fim"]{right:auto;width:62%}
+.fio[data-fio="fim"]::after{left:100%}
+.fio[data-fio="corre"]{left:var(--lat);right:0}
+
+.colagem{position:relative;margin:0}
+.colagem.rev{opacity:1;transform:none}
+.colagem:not(:has(.col-obj)){display:none}
+.col-obj{position:relative;display:block;width:100%;height:auto;rotate:var(--giro,0deg)}
+.col-pardo{position:absolute;left:var(--px,0);top:var(--py,0);width:var(--ps,80%);height:auto;rotate:var(--pr,0deg)}
+[data-fundo="papel"] .col-obj{filter:var(--sombra-colagem)}
+
+/* ---------- cabeçalho ---------- */
+/* ---------- cabeçalho ---------- */
+.topo{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;height:var(--topo);padding:0 var(--gut)}
+.topo[data-fundo]{background-image:none;background-color:#0B0D0E;border-bottom:1px solid var(--filete)}
+.topo[data-fundo="papel"]{background-color:#F4F5F6}
+.marca{position:relative;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 11px 0 1px;border:4px solid transparent;border-radius:var(--r-p);background:#1B1E21;background-clip:padding-box;box-shadow:inset 0 0 0 1px #33383E;color:var(--texto);font-weight:700;font-size:14px;line-height:1;text-decoration:none;white-space:nowrap}
+.marca:focus-visible{outline-offset:-1px}
+.marca img{width:28px;height:28px;border-radius:50%;background:var(--azul);object-fit:cover}
+.topo[data-fundo="papel"] .marca{background:#FFFFFF;box-shadow:inset 0 0 0 1px #DBDEE1}
+.topo[data-fundo]{transition:background-color .15s var(--camera),border-color .15s var(--camera),color .15s var(--camera)}
+.topo .marca{transition:background-color .15s var(--camera),box-shadow .15s var(--camera),color .15s var(--camera)}
+.menu{display:none;gap:28px}
+.menu a{display:inline-flex;align-items:flex-start;min-height:44px;padding-top:11px;font-size:15px;font-weight:500;text-decoration:none;color:var(--texto);text-underline-offset:6px;text-decoration-thickness:2px}
+.menu a:hover span,.menu a:focus-visible span{text-decoration-line:underline;text-decoration-thickness:2px}   /* o sublinhado vai só na palavra: posto no link, ele passava também por baixo do número */
+.menu sup{margin-left:3px;font-family:var(--serifa);font-size:12px;line-height:1;color:var(--apoio)}
+/* a seção em que a pessoa está: palavra sublinhada na cor do fio e número na cor de acento. O JS põe aria-current no item (data-menu da seção que cruza a linha de leitura). */
+.menu a[aria-current] span{text-decoration-line:underline;text-decoration-thickness:2px;text-decoration-color:var(--fio)}
+.menu a[aria-current] sup{color:var(--acento)}
+/* celular: o cabeçalho leva só a pílula. A ação fica com o botão do topo, a barra fixa e o botão do fecho, um de cada vez; o botão do cabeçalho (250px) não cabe ao lado da pílula. */
+@media (max-width:759px){ .topo .btn.peq{display:none} }
+@media (min-width:760px){ .marca{font-size:15px} }
+@media (min-width:980px){ .menu{display:flex;align-items:center} }
+
+/* ---------- o passo da conta ---------- */
+.passo{display:grid;gap:12px;align-content:start;padding-top:var(--e4);border-top:1px solid var(--filete)}
+.passo .n{font-family:var(--serifa);font-size:56px;line-height:.9;letter-spacing:-.03em;color:var(--texto)}
+.passo h3{font-weight:800;font-size:20px;line-height:1.2;letter-spacing:-.01em}
+.passo p{font-size:16px;line-height:1.5;color:var(--texto)}
+.passo code{display:block;padding:14px;border:1px solid #33383E;border-radius:var(--r);background:#14171B;font-family:var(--sans);font-weight:600;font-size:14.5px;line-height:1.45;font-variant-numeric:tabular-nums;color:var(--texto);white-space:normal}
+
+/* ---------- cartão ---------- */
+.cartao{position:relative;display:flex;flex-direction:column;gap:16px;color:var(--texto)}
+.cartao-c{flex:1;display:flex;flex-direction:column;gap:8px}
+.cartao-c h3{font-weight:800;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.cartao-c p{font-size:16px;line-height:1.5;color:var(--texto)}
+.cartao-c .acao{margin-top:auto;padding-top:8px}
+
+/* ---------- perguntas frequentes ---------- */
+.faq{display:grid;max-width:760px;border-bottom:1px solid var(--filete)}
+.faq details{border-top:1px solid var(--filete)}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:16px 0;cursor:pointer;font-weight:700;font-size:18px;line-height:1.3;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:32px;height:32px;border:1.5px solid var(--filete);border-radius:50%;background:linear-gradient(var(--texto),var(--texto)) center/14px 2px no-repeat,linear-gradient(var(--texto),var(--texto)) center/2px 14px no-repeat;transition:border-color var(--d-estado) var(--dado),background-color var(--d-estado) var(--dado)}
+.faq details[open] summary::after{border-color:var(--texto);background:linear-gradient(var(--texto),var(--texto)) center/14px 2px no-repeat}
+/* passar do mouse: o círculo do sinal inverte, como os botões redondos de contorno (voltar, fechar) */
+@media (hover:hover){
+  .faq summary:hover::after{border-color:var(--texto);background:linear-gradient(var(--fundo),var(--fundo)) center/14px 2px no-repeat,linear-gradient(var(--fundo),var(--fundo)) center/2px 14px no-repeat var(--texto)}
+  .faq details[open] summary:hover::after{background:linear-gradient(var(--fundo),var(--fundo)) center/14px 2px no-repeat var(--texto)}
+}
+.faq p{padding:0 0 20px;max-width:70ch;font-size:16px;line-height:1.5;color:var(--texto)}
+
+/* ---------- rodapé ---------- */
+.rodape{position:relative;padding:var(--secao) var(--lat) calc(var(--e6) + 92px + env(safe-area-inset-bottom));container-type:inline-size;overflow-x:clip}
+.rodape-topo{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr)}
+.rodape-av{width:96px;height:96px;border-radius:50%;background:var(--azul);object-fit:cover;box-shadow:0 0 0 3px #14171B,0 0 0 5px var(--azul-fio-tinta)}
+.rodape h2,.rodape .rodape-h{font-weight:500}
+.rodape h2 span,.rodape .rodape-h span{display:block;font-family:var(--sans);letter-spacing:-.01em;font-size:var(--t-fina);font-weight:300;line-height:1.3;color:var(--apoio);margin-bottom:8px}
+.rodape h2,.rodape .rodape-h{font-family:var(--serifa);font-size:clamp(32px,9vw,56px);line-height:1.05;letter-spacing:-.02em}
+.redes{display:grid;border-top:1px solid var(--filete)}
+.redes a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:1px solid var(--filete);font-weight:700;font-size:18px;text-decoration:none;color:var(--texto)}
+.redes a > span:first-child{display:inline-flex;align-items:baseline;gap:10px}
+.redes small{font-family:var(--serifa);font-size:14px;font-weight:400;color:var(--apoio)}
+.rodape-nome{margin:var(--e7) 0 0;font-family:var(--serifa);font-weight:400;font-size:17cqi;line-height:1;letter-spacing:-.03em;color:var(--texto);white-space:nowrap}
+.rodape .fio[data-fio="fim"]{position:relative;left:auto;right:auto;bottom:auto;margin-top:16px}
+.rodape-fim{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin-top:var(--e5);padding-top:16px;font-size:var(--t-fonte);color:var(--apoio)}
+.rodape-fim a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--texto);text-decoration:underline;text-underline-offset:4px}
+.rodape .legal{margin-top:12px;max-width:90ch}
+@media (min-width:760px){
+  .rodape-av{width:120px;height:120px}
+  .rodape-topo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--e5) var(--e8);align-items:start}
+  .rodape-topo .rodape-av{grid-column:1}
+  .rodape-topo h2,.rodape-topo .rodape-h{grid-column:1}
+  .rodape-topo .redes{grid-column:2;grid-row:1 / span 2}
+}
