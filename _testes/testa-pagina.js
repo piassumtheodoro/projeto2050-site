@@ -395,6 +395,11 @@ t('A2', '6. nenhum fato do bloco que a página não mostre: a descrição e o ca
 });
 t('A2', '6. as perguntas do bloco são idênticas às do #faq, e rodar _ferramentas/gerar_dados_estruturados.js sobre o arquivo não muda nada', () => require('../_ferramentas/gerar_dados_estruturados.js').gerar(index) === index);
 
+t('A1', '3.12 o link da política está no HTML do rodapé, com o endereço de /privacidade/ e sem hidden, para quem não tem JavaScript', () => {
+  const pol = (index.match(/<footer[\s\S]*?<\/footer>/) || [''])[0].match(/<a [^>]*id="politica-link"[^>]*>/);
+  return !!pol && atr(pol[0], 'href') === '/privacidade/' && !/\bhidden\b/.test(pol[0]);
+});
+
 // ========== A3: a política, o aceite e o PDF (seções 3.14, 3.15, 5 e 7 do PRD) ==========
 titulo('A3. Política, aceites, texto de dados e PDF');
 const POLITICA = [   // o texto inteiro da seção 5, na ordem: h1, h2 e p
