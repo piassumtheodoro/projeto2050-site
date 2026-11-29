@@ -63,20 +63,18 @@ O gerador lê do `index.html` o menu (`nav.menu`), os links das redes e o aviso 
 
 ## Antes do merge
 
-**O artigo `quanto-comprar-de-dolar-por-mes` é exemplo e não está aprovado para ir ao ar.** Ele está em `_artigos/` e em `img/blog/` para o `blog/` gerado ter uma página, mas os testes do gerador não dependem dele: usam a cópia em `_testes/exemplo/`. A regra é um PR por artigo, aprovado pelo print de 390 px; o primeiro PR leva a estrutura com o primeiro artigo aprovado, para o link "Blog" (menu e rodapé do `index.html`) nunca abrir página vazia.
+O artigo de exemplo do contrato (`quanto-comprar-de-dolar-por-mes`) saiu de `_artigos/` e de `img/blog/` quando o primeiro artigo aprovado entrou. A cópia que os testes do gerador usam fica em `_testes/exemplo/` e não é publicada.
 
-Para trocar o exemplo pelo primeiro artigo aprovado:
+Como entra um artigo novo:
 
 ```
-git rm _artigos/quanto-comprar-de-dolar-por-mes.md img/blog/quanto-comprar-de-dolar-por-mes.jpg img/blog/quanto-comprar-de-dolar-por-mes-640.jpg
 # pôr o artigo em _artigos/<slug>.md e as capas em img/blog/<slug>.jpg e <slug>-640.jpg
-# tirar do sitemap.xml as entradas /blog/ do exemplo: a trava E4 recusa se o mapa ainda listar um endereço que sumiu
 python -X utf8 _ferramentas/gerar_blog.py
 python -X utf8 -m unittest discover _testes
 node _testes/testa-pagina.js
 node _testes/testa-base-seo.js
 ```
 
-O gerador reescreve o mapa inteiro, e o resultado final tem de ser o que ele produz (rodar de novo não muda byte). Sem nenhum artigo, o `test_15_1_12b` falha de propósito enquanto o `index.html` tiver o link "Blog": o link e o primeiro artigo entram juntos.
+O gerador reescreve o mapa do site inteiro, e o resultado final tem de ser o que ele produz (rodar de novo não muda byte). O endereço de um artigo publicado não muda: a trava E4 recusa se o `sitemap.xml` ainda listar um endereço que sumiu. Sem nenhum artigo, o `test_15_1_12b` falha de propósito enquanto o `index.html` tiver o link "Blog": o link e o primeiro artigo entram juntos.
 
 Antes de qualquer PR: rodar o gerador, os testes e conferir no navegador, em 1.280 e 390 px, que a página inicial abre sem erro, que o menu de sete itens cabe inteiro em 1.280 px e que o botão "Fazer meu planejamento global" do artigo chega a `/?utm_source=blog&utm_medium=artigo&utm_campaign=<slug>#sim`. Se alguém fizer o merge sem rodar o gerador, o site publica o HTML velho.

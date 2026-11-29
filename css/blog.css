@@ -67,6 +67,13 @@
 .tb td:first-child{font-weight:700}
 .tb th:first-child,.tb td:first-child{padding-left:0}
 .tb + .legal{display:grid;gap:2px;margin-top:var(--e2)}
+/* no celular, três colunas cabem sem rolar: célula mais justa e cabeçalho que quebra de linha */
+@media (max-width:520px){
+  .tb th,.tb td{padding:10px 8px;font-size:14px}
+  .tb th{white-space:normal}
+  .tb th:first-child,.tb td:first-child{padding-left:0}
+  .tb th:last-child,.tb td:last-child{padding-right:0}
+}
 
 /* o bloco de conta */
 .conta-bloco{max-width:880px;margin-top:var(--e7);padding:var(--e5);border-radius:var(--r-m)}
