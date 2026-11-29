@@ -59,7 +59,7 @@ const TITULO = 'Planejamento patrimonial em dólar, simulador | Projeto 2050';
 const DESCRICAO = 'Planeje o patrimônio em dólar. Veja quanto custa a sua vida em 65 países pelo poder de compra e quanto guardar por mês. Simulador gratuito.';
 const IMG_ALT = 'Planeje sua vida global. Quanto você precisa poupar ao mês para atingir sua independência em dólar? Projeto 2050, por Tiago Piassum.';
 const H2 = ['Quanto patrimônio a sua vida exige', 'Do simulador gratuito ao plano patrimonial', '20 trilhas. Um plano até 2050.', 'Consultoria de planejamento patrimonial', 'Como a conta é feita', 'Como dolarizar o patrimônio', 'Quem faz a conta com você', 'Perguntas frequentes', 'Qual é o seu número?'];
-const MENU = [['#simulador', 'Simulador', '01'], ['#produtos', 'Produtos', '02'], ['#consultoria', 'Consultoria', '03'], ['#conta', 'Como a conta é feita', '04'], ['#sobre', 'Sobre', '05'], ['#faq', 'Perguntas', '06']];
+const MENU = [['#simulador', 'Simulador', '01'], ['#produtos', 'Produtos', '02'], ['#consultoria', 'Consultoria', '03'], ['#conta', 'A conta', '04'], ['#sobre', 'Sobre', '05'], ['#faq', 'Perguntas', '06']];
 const FX = 'Câmbio de referência de ' + esperado.cambioTxt + ', premissa fixa do simulador.';
 const TRANSPARENCIA = 'Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool.';
 const LINKS = { owid: 'https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us', bm: 'https://data.worldbank.org/indicator/PA.NUS.PPPC.RF' };
@@ -298,8 +298,8 @@ t('A2', '11. a pergunta 5 (Como comprar dólar para investir?) traz "novembro de
 // ========== 16: o menu ==========
 titulo('16. O menu');
 const menu = elementos((corpo.match(/<nav class="menu"[\s\S]*?<\/nav>/) || [''])[0], 'a').map(a => [(a.attrs.match(/href="([^"]*)"/) || [])[1], texto(a.html.replace(/<sup>[\s\S]*<\/sup>/, '')), texto((a.html.match(/<sup>([\s\S]*)<\/sup>/) || [])[1] || '')]);
-t('A1', '16. o menu tem os seis itens da seção 3.2, na ordem e com o número em <sup>; cada href aponta para um id que existe', () =>
-  (JSON.stringify(menu) === JSON.stringify(MENU) || JSON.stringify(menu.slice(0, 6)) === JSON.stringify(MENU) && menu[6][0] === '/blog/' && menu[6][1] === 'Blog') &&
+t('A1', '16. o menu tem os seis itens da seção 3.2 (o rótulo de #conta é "A conta", para os sete caberem numa linha em 1280 px), na ordem e com o número em <sup>, e o sétimo é o Blog, em /blog/; cada href com # aponta para um id que existe', () =>
+  JSON.stringify(menu) === JSON.stringify(MENU.concat([['/blog/', 'Blog', '07']])) &&
   menu.filter(m => m[0].startsWith('#')).every(m => new RegExp('\\bid="' + m[0].slice(1) + '"').test(corpo)));
 t('A1', '16. #conta e #faq têm data-menu; #dolarizar e a introdução não têm', () => /id="conta"[^>]*data-menu="conta"/.test(corpo) && /id="faq"[^>]*data-menu="faq"/.test(corpo) && !/id="dolarizar"[^>]*data-menu/.test(corpo));
 
