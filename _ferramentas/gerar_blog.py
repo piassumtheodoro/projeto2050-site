@@ -1,0 +1,1108 @@
+#!/usr/bin/env python3
+"""Gerador do blog do Projeto 2050 (PRD 8).
+
+Lê _artigos/*.md, os modelos de _modelos/ e, do index.html, o menu, o rodapé, o CONFIG, o PAISES e o dateModified.
+Escreve a pasta blog/ (dona dela: apaga e escreve de novo) e o sitemap.xml. Nunca escreve no index.html, robots.txt,
+404.html, css/, img/ nem _artigos/.
+
+Uso: python -X utf8 _ferramentas/gerar_blog.py          (de qualquer pasta; a raiz é a do repositório)
+Sai com código 1 e escreve nada quando há recusa (PRD 8, seção 8.4).
+"""
+import html
+import json
+import math
+import re
+import shutil
+import sys
+import unicodedata
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+from string import Template
+
+import markdown
+import yaml
+from PIL import Image
+
+SITE = 'https://www.projeto2050.com'
+PRIMEIRO_NOME = 'Tiago Piassum'
+BOTAO = 'Fazer meu planejamento global'
+POR_PAGINA = 9
+MIN_PARA_CATEGORIAS = 9
+MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+MESES_EXTENSO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+URL_BANCO_MUNDIAL = 'https://data.worldbank.org/indicator/PA.NUS.PPPC.RF'
+
+# As cinco categorias, com a primeira e a segunda frase de cada página de categoria (PRD 8, 5.3).
+CATEGORIAS = [
+    ('dolarizacao', 'Dolarização',
+     'Quanto do patrimônio ter em dólar, por que a conta parte do que você vai gastar em dólar e como começar.',
+     'Os textos trazem a conta do simulador do Projeto 2050, com as premissas à vista, e, quando há, a posição de Tiago Piassum dita como posição dele.'),
+    ('comprar-dolar-para-investir', 'Comprar dólar para investir',
+     'Quanto comprar de dólar por mês, de uma vez ou aos poucos, a partir da meta que o simulador calcula.',
+     'Os textos explicam o método, sem prever o câmbio e sem indicar a hora de comprar.'),
+    ('planejamento-patrimonial', 'Planejamento patrimonial',
+     'Como organizar o patrimônio pela moeda em que a sua vida vai ser paga, em reais, em dólar ou nas duas.',
+     'Os textos tratam do lado financeiro do plano, e holding, herança e imposto sobre herança ficam com o advogado e o contador.'),
+    ('viver-fora-e-custo-de-vida', 'Viver fora e custo de vida',
+     'Quanto custa a sua vida em outro país pelo poder de compra, e não pelo câmbio, e quanto patrimônio paga essa vida.',
+     'Os números vêm do [Banco Mundial](%s) e do simulador do Projeto 2050, que cobre {destinos} destinos com as premissas à vista.' % URL_BANCO_MUNDIAL),
+    ('dolar-digital-e-ativos-tokenizados', 'Dólar digital e ativos tokenizados',
+     'O que é o dólar digital, o que são ações e ETFs americanos tokenizados e como funciona a autocustódia, com cada termo explicado na primeira vez.',
+     'Cada texto traz a fonte oficial com link e mostra o que a peça resolve para quem quer ter parte do patrimônio em dólar.'),
+]
+CAT_NOME = {s: n for s, n, _, _ in CATEGORIAS}
+
+TRANSPARENCIA_1 = 'Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais.'
+TRANSPARENCIA_2 = 'O link para a Rivool nesta página é um link de indicação dele.'
+TRANSPARENCIA_3 = 'O simulador é gratuito e não exige conta na Rivool.'
+FAIXA_FRASE = 'Sete perguntas para descobrir quanto custa a sua vida em dólar, o patrimônio que paga essa vida e quanto guardar por mês.'
+AVISO_CONTAS = 'As contas deste texto são simulações, com as hipóteses à vista em cada uma.'
+COMO_FOI_FEITO = 'Os números vêm das fontes acima e do simulador do Projeto 2050 e foram conferidos antes de publicar.'
+INDICE_H1 = ('Patrimônio em dólar,', 'com a conta feita')
+INDICE_APOIO = ('Quanto ter em dólar, quanto guardar por mês e como planejar o patrimônio em mais de uma moeda. '
+                'Textos de Tiago Piassum com a conta do simulador do Projeto 2050 e as fontes à vista.')
+INDICE_DESCRICAO = ('Artigos de Tiago Piassum sobre quanto ter em dólar, quanto guardar por mês e planejamento patrimonial '
+                    'em mais de uma moeda, com a conta do simulador.')
+AUTOR_1 = ('Tiago Piassum é economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais. Numa conta só, no nome do cliente, '
+           'ela reúne conta em dólar digital que recebe por Pix, renda em dólar com rendimento variável, mais de 400 ações e ETFs '
+           'americanos tokenizados (ativos digitais que acompanham o preço de cada ação ou ETF) e, em breve, cartão internacional. '
+           'O patrimônio fica em autocustódia, isto é, é do cliente, e nada sai da conta sem a autorização dele.')
+AUTOR_2 = 'Fundou a Marco Investimentos, assessoria que saiu do zero ao bilhão de custódia em três anos, e é coautor do livro %s.'
+LIVRO = 'Declare Independência'
+SETA = ('<svg class="seta" viewBox="0 0 24 24" width="%d" height="%d" fill="none" stroke="currentColor" stroke-width="2" '
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>')
+
+OBRIGATORIOS = ['titulo', 'slug', 'categoria', 'tipo', 'resumo', 'resposta', 'publicado', 'atualizado', 'revisao', 'capa_alt']
+BLOCOS = ('conta', 'acao', 'tabela', 'rivool')
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# peças pequenas
+# ---------------------------------------------------------------------------------------------------------------
+def esc(t):
+    return html.escape(str(t), quote=False)
+
+
+def attr(t):
+    return html.escape(str(t), quote=True)
+
+
+def meio_cima(x):
+    """O Math.round do index.html: meio para cima (o round do Python arredonda o meio para o par)."""
+    return math.floor(x + 0.5)
+
+
+def n0(x):
+    return '{:,}'.format(meio_cima(x)).replace(',', '.')
+
+
+def num_pt(x, dec=4):
+    return ('%.*f' % (dec, x)).rstrip('0').rstrip('.').replace('.', ',')
+
+
+def data_curta(d):
+    return '%d %s %d' % (d.day, MESES[d.month - 1], d.year)
+
+
+def tempo(d):
+    return '<time datetime="%s">%s</time>' % (d.isoformat(), data_curta(d))
+
+
+def sem_acento(t):
+    t = unicodedata.normalize('NFD', t.lower())
+    t = ''.join(c for c in t if not unicodedata.combining(c))
+    return re.sub(r'-+', '-', re.sub(r'[^a-z0-9]+', '-', t)).strip('-')
+
+
+def tamanho(arq):
+    with Image.open(arq) as im:
+        return im.size
+
+
+def palavras(t):
+    return len(re.findall(r'\S+', t))
+
+
+def tira_markdown(t):
+    """O texto escrito, sem os endereços dos links."""
+    t = re.sub(r'!?\[([^\]]*)\]\([^)]*\)', r'\1', t)
+    return re.sub(r'https?://\S+', '', t)
+
+
+def para_a_data(v):
+    if isinstance(v, str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', v):
+        try:
+            return date.fromisoformat(v)
+        except ValueError:
+            return None
+    return None
+
+
+class Carregador(yaml.SafeLoader):
+    """O YAML do cabeçalho com a data como texto, para o gerador conferir o formato AAAA-MM-DD."""
+
+
+Carregador.yaml_implicit_resolvers = {
+    k: [(tag, rx) for tag, rx in v if tag != 'tag:yaml.org,2002:timestamp'] for k, v in yaml.SafeLoader.yaml_implicit_resolvers.items()}
+
+
+class ErroSite(Exception):
+    pass
+
+
+@dataclass
+class Resultado:
+    recusas: list = field(default_factory=list)   # (arquivo, mensagem)
+    avisos: list = field(default_factory=list)
+    escrito: bool = False
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# o que se lê do index.html
+# ---------------------------------------------------------------------------------------------------------------
+@dataclass
+class Site:
+    config: dict
+    paises: dict
+    ids: set
+    menu: list            # [(href, rotulo, numero)]
+    redes: list           # html de cada link do rodapé
+    perfis: list          # [(nome, href)] do autor
+    ano: str
+    aviso_legal: str
+    date_modified: str
+    og_alt: str
+    raiz: Path = None
+
+    @property
+    def cambio(self): return float(self.config['CAMBIO'])
+    @property
+    def ppc(self): return float(self.config['PPC'])
+    @property
+    def retorno(self): return float(self.config['RETORNO_REAL_ANO'])
+    @property
+    def retirada(self): return float(self.config['RETIRADA_MES'])
+
+
+def ler_config(idx):
+    m = re.search(r'const CONFIG = \{(.*?)\n\};', idx, re.S)
+    if not m:
+        raise ErroSite('index.html: não achei o bloco CONFIG.')
+    cfg = {}
+    for l in re.finditer(r'^\s*([A-Z_0-9]+):\s*(?:"([^"]*)"|([-\d.]+|true|false))', m.group(1), re.M):
+        cfg[l.group(1)] = l.group(2) if l.group(2) is not None else l.group(3)
+    for k in ('CAMBIO', 'PPC', 'RETORNO_REAL_ANO', 'RETIRADA_MES'):
+        if k not in cfg:
+            raise ErroSite('index.html: falta CONFIG.%s.' % k)
+    return cfg
+
+
+def ler_paises(idx):
+    m = re.search(r'const PAISES = \{(.*?)\n\};', idx, re.S)
+    if not m:
+        raise ErroSite('index.html: não achei o objeto PAISES.')
+    p = {c: (n, prep, float(niv)) for c, n, prep, niv in re.findall(r'([A-Z]{3}):\["([^"]+)","([^"]+)",([\d.]+),"[a-z]+"\]', m.group(1))}
+    if not p:
+        raise ErroSite('index.html: PAISES sem nenhum país.')
+    return p
+
+
+def ler_menu(idx):
+    m = re.search(r'<nav class="menu"[^>]*>(.*?)</nav>', idx, re.S)
+    if not m:
+        raise ErroSite('index.html: não achei o menu (nav.menu).')
+    itens = []
+    for a in re.finditer(r'<a\b([^>]*)>(.*?)</a>', m.group(1), re.S):
+        href = re.search(r'href="([^"]*)"', a.group(1)).group(1)
+        rot = re.search(r'<span>(.*?)</span>', a.group(2), re.S).group(1)
+        num = re.search(r'<sup>(.*?)</sup>', a.group(2), re.S)
+        itens.append((('/' + href) if href.startswith('#') else href, rot, num.group(1) if num else ''))
+    return itens
+
+
+def ler_rodape(idx, cfg):
+    m = re.search(r'<footer class="rodape".*?</footer>', idx, re.S)
+    if not m:
+        raise ErroSite('index.html: não achei o rodapé.')
+    rod = m.group(0)
+    nav = re.search(r'<nav class="redes"[^>]*>(.*?)</nav>', rod, re.S)
+    legal = re.search(r'<p class="legal">(.*?)</p>', rod, re.S)
+    ano = re.search(r'<span id="ano">(\d{4})</span>', rod)
+    if not (nav and legal and ano):
+        raise ErroSite('index.html: o rodapé não tem as redes, o aviso legal e o ano.')
+    redes, perfis = [], []
+    for a in re.finditer(r'<a\b[^>]*>.*?</a>', nav.group(1), re.S):
+        tag = a.group(0)
+        if 'id="news-link"' in tag:
+            if not cfg.get('NEWSLETTER_URL'):
+                continue
+            tag = re.sub(r'\s*id="news-link"|\s*hidden', '', tag).replace('href="#"', 'href="%s"' % attr(cfg['NEWSLETTER_URL']), 1)
+        redes.append(tag)
+        href = re.search(r'href="([^"]*)"', tag).group(1)
+        for dom, nome in (('instagram.com', 'Instagram'), ('linkedin.com', 'LinkedIn'), ('youtube.com', 'YouTube')):
+            if dom in href:
+                perfis.append((nome, href))
+    return redes, perfis, ano.group(1), legal.group(1)
+
+
+def ler_site(raiz, sitemap_atual):
+    idx = (raiz / 'index.html').read_text(encoding='utf-8')
+    cfg = ler_config(idx)
+    redes, perfis, ano, legal = ler_rodape(idx, cfg)
+    dm = re.search(r'"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})', idx)
+    if dm:
+        date_modified = dm.group(1)
+    else:   # shortcut: a página inicial ainda não tem o dateModified (vem do PRD 7); fica o lastmod que o mapa já tem
+        m = re.search(r'<loc>%s/</loc>\s*<lastmod>([^<]+)</lastmod>' % re.escape(SITE), sitemap_atual or '')
+        if not m:
+            raise ErroSite('index.html: não achei o dateModified do bloco de dados estruturados, e o sitemap.xml não tem a página inicial.')
+        date_modified = m.group(1)
+    alt = re.search(r'<meta property="og:image:alt" content="([^"]*)"', idx)
+    return Site(cfg, ler_paises(idx), set(re.findall(r'\bid="([^"]+)"', idx)), ler_menu(idx), redes, perfis, ano, legal, date_modified,
+                alt.group(1) if alt else '', raiz)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# o estilo comum e os tokens (PRD 8, 8.5)
+# ---------------------------------------------------------------------------------------------------------------
+def tokens_de(css):
+    """{'': tokens do :root, '(min-width:760px)': tokens do :root dentro de @media (min-width:760px)}."""
+    css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+    out = {'': {}, '(min-width:760px)': {}}
+    def pega(corpo):
+        return {n: re.sub(r'\s+', ' ', v.strip()) for n, v in re.findall(r'(--[\w-]+)\s*:\s*([^;]+?)\s*(?:;|$)', corpo.strip())}
+    m = re.search(r'@media\s*\(min-width:760px\)\s*\{\s*:root\s*\{([^}]*)\}\s*\}', css)
+    if m:
+        out['(min-width:760px)'] = pega(m.group(1))
+        css = css[:m.start()] + css[m.end():]
+    m = re.search(r':root\s*\{([^}]*)\}', css)
+    if m:
+        out[''] = pega(m.group(1))
+    return out
+
+
+def comparar_tokens(index_html, site_css):
+    """Lista de diferenças entre os tokens do index.html e os do css/site.css, dizendo qual mudou e de que lado."""
+    estilo = '\n'.join(re.findall(r'<style>(.*?)</style>', index_html, re.S))
+    a, b = tokens_de(estilo), tokens_de(site_css)
+    dif = []
+    for ctx in ('', '(min-width:760px)'):
+        onde = ' em @media (min-width:760px)' if ctx else ''
+        for nome in sorted(set(a[ctx]) | set(b[ctx])):
+            if nome not in b[ctx]:
+                dif.append('%s%s falta no css/site.css (index.html=%s)' % (nome, onde, a[ctx][nome]))
+            elif nome not in a[ctx]:
+                dif.append('%s%s falta no index.html (css/site.css=%s)' % (nome, onde, b[ctx][nome]))
+            elif a[ctx][nome] != b[ctx][nome]:
+                dif.append('%s%s mudou: index.html=%s, css/site.css=%s' % (nome, onde, a[ctx][nome], b[ctx][nome]))
+    return dif
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# a conta do simulador (PRD 8, 4.10), com as constantes lidas do index.html
+# ---------------------------------------------------------------------------------------------------------------
+def patrimonio_texto(x):
+    if x >= 1e6:
+        m = meio_cima(x / 1e4) / 100
+        return 'cerca de US$ %s %s' % (('%.2f' % m).replace('.', ','), 'milhão' if m < 2 else 'milhões')
+    return 'cerca de US$ %s mil' % n0(x / 1e3)
+
+
+def calcular_conta(site, destino, custo, anos):
+    nome, prep, nivel = site.paises[destino]
+    usd = custo / site.ppc * nivel
+    ref = custo / site.cambio
+    pat = usd / site.retirada
+    r_ret, r_ano = num_pt(site.retirada * 100, 2) + '%', num_pt(site.retorno * 100, 2) + '%'
+    cambio = '%.2f' % site.cambio
+    cambio_txt = cambio.replace('.', ',')
+    passos = [
+        ('01', 'Poder de compra, não câmbio',
+         'R$ %s por mês no Brasil compram %s %s o mesmo que US$ %s por mês. Pelo câmbio de referência do simulador, R$ %s, seriam US$ %s.'
+         % (n0(custo), prep, nome, n0(usd), cambio_txt, n0(ref)),
+         'R$ %s ÷ %s × %s = US$ %s por mês' % (n0(custo), num_pt(site.ppc), num_pt(nivel), n0(usd))),
+        ('02', 'A regra de retirada', 'O patrimônio que paga essa vida é o custo mensal em dólar dividido por %s ao mês.' % r_ret,
+         'US$ %s ÷ %s ao mês = %s' % (n0(usd), r_ret, patrimonio_texto(pat))),
+    ]
+    if anos:
+        i = (1 + site.retorno) ** (1 / 12) - 1
+        ap = pat / (((1 + i) ** (12 * anos) - 1) / i)
+        brl = meio_cima(ap * site.cambio / 10) * 10
+        passos.append(('03', 'Quanto guardar por mês',
+                       'Partindo do zero, com %d anos de prazo e a hipótese de %s ao ano acima da inflação, em dólar.' % (anos, r_ano),
+                       '%s em %d anos = US$ %s por mês' % (patrimonio_texto(pat), anos, n0(ap))))
+        resultado = ('Quanto guardar por mês', 'US$ %s por mês' % n0(ap), 'R$ %s no câmbio de referência' % n0(brl))
+    else:
+        resultado = ('Patrimônio que paga essa vida', 'US$ %s' % n0(pat), None)
+    legenda = ('Média nacional de cada país, sem o ajuste por estado que o simulador faz. Hipóteses do simulador do Projeto 2050, '
+               'câmbio de referência de R$ %s (premissa fixa do simulador), paridade de poder de compra do <a href="%s" target="_blank" rel="noopener">Banco Mundial</a> (2024), '
+               '%s ao ano acima da inflação, em dólar, e retirada de %s ao mês.' % (cambio_txt, URL_BANCO_MUNDIAL, r_ano, r_ret))
+    premissas = '|'.join(repr(float(x)) for x in (site.cambio, site.ppc, site.retorno, site.retirada, nivel))
+    return passos, resultado, legenda, premissas
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# os blocos da página (funções separadas, para as páginas da parte 5 usarem as mesmas)
+# ---------------------------------------------------------------------------------------------------------------
+def html_conta(site, d):
+    passos, res, legenda, premissas = calcular_conta(site, d['destino'], d['custo'], d.get('anos'))
+    ps = ''.join('<article class="passo"><div class="n">%s</div><h3>%s</h3><p>%s</p><code>%s</code></article>' % (n, esc(t), esc(p), esc(f))
+                 for n, t, p, f in passos)
+    r = '<div class="cb-res"><span class="rot">%s</span><span class="val">%s</span>%s</div>' % (
+        esc(res[0]), esc(res[1]), '<span class="brl">%s</span>' % esc(res[2]) if res[2] else '')
+    return ('<div class="conta-bloco" data-fundo="tinta" data-premissas="%s"><p class="cb-t">A conta, passo a passo</p>'
+            '<div class="cb-passos">%s</div>%s<p class="legal">%s</p></div>' % (premissas, ps, r, legenda))
+
+
+def html_botao(href):
+    return '<a class="btn" href="%s"><span>%s</span>%s</a>' % (attr(href), BOTAO, SETA % (18, 18))
+
+
+def html_acao(frase, utm, colagem):
+    (c_obj, c_pardo) = colagem
+    return ('<div class="acao-bloco" data-fundo="tinta"><p class="ac-t">Faça a sua conta</p><p class="ac-f">%s</p>%s'
+            '<figure class="colagem acao-col" style="--giro:-5deg;--pr:7deg;--px:-8%%;--py:22%%;--ps:84%%">'
+            '<img class="col-pardo" src="/img/papel-pardo-a.webp" alt="" width="%d" height="%d" loading="lazy">'
+            '<img class="col-obj" src="/img/col-calculadora.webp" alt="" width="%d" height="%d" loading="lazy"></figure></div>'
+            % (esc(frase), html_botao(utm), c_pardo[0], c_pardo[1], c_obj[0], c_obj[1]))
+
+
+def html_faixa(utm):
+    return ('<div class="faixa" data-fundo="tinta"><div><p class="ac-t">Faça a sua conta</p><p class="ac-f">%s</p></div>%s</div>'
+            % (esc(FAIXA_FRASE), html_botao(utm)))
+
+
+def transparencia(site, com_link=True):
+    """A frase do item A. A segunda frase só vale onde há link de indicação na página e ele existe."""
+    return ' '.join([TRANSPARENCIA_1] + ([TRANSPARENCIA_2] if com_link and site.config.get('CONTA_GLOBAL_URL') else []) + [TRANSPARENCIA_3])
+
+
+def html_rivool(site, texto):
+    url = site.config.get('CONTA_GLOBAL_URL')
+    link = ('<a class="link" href="%s" target="_blank" rel="sponsored noopener">Conhecer a Rivool<span aria-hidden="true">%s</span></a>'
+            % (attr(url), SETA % (16, 16))) if url else ''
+    return '<div class="rivool"><p>%s</p>%s<p class="legal">%s</p></div>' % (esc(texto), link, esc(transparencia(site)))
+
+
+def html_tabela(d):
+    cols, linhas = d['colunas'], d['linhas']
+    t = ('<div class="tb" role="region" tabindex="0" aria-label="Tabela, %s"><table><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
+         % (attr(d['legenda']), ''.join('<th scope="col">%s</th>' % esc(c) for c in cols),
+            ''.join('<tr>%s</tr>' % ''.join('<td>%s</td>' % esc(c) for c in l) for l in linhas)))
+    return t + '<p class="legal"><span>%s</span><a href="%s" target="_blank" rel="noopener">%s</a></p>' % (esc(d['legenda']), attr(d['fonte_url']), esc(d['fonte']))
+
+
+def html_resposta(a):
+    return ('<div class="resposta" data-fundo="tinta"><p class="rotulo"><span>Resposta curta</span></p>%s<p>%s</p></div>'
+            % ('<span class="numero">%s</span>' % esc(a.numero) if a.numero else '', esc(a.resposta)))
+
+
+def html_linha_autor(a):
+    s = ('<p class="autor-l"><span class="quem"><img src="/img/tiago-avatar.webp" alt="" width="28" height="28"><span>Por '
+         '<a href="/#sobre">%s</a></span></span><span class="sep sep1" aria-hidden="true">·</span><span>Publicado em %s</span>' % (PRIMEIRO_NOME, tempo(a.publicado)))
+    if a.atualizado > a.publicado:
+        s += '<span class="sep" aria-hidden="true">·</span><span>Atualizado em %s</span>' % tempo(a.atualizado)
+    return s + '</p>'
+
+
+def html_sumario(a):
+    itens = [(i, t) for t, i in a.h2s] + ([('perguntas-frequentes', 'Perguntas frequentes')] if a.perguntas else [])
+    if not itens:
+        return ''
+    lis = ''.join('<li><a href="#%s"><span class="n">%02d</span><span>%s</span></a></li>' % (i, n + 1, esc(t)) for n, (i, t) in enumerate(itens))
+    return ('<details class="sumario" open><summary>Neste artigo</summary><ol>%s</ol></details>\n'
+            '<script>\nvar s=document.querySelector(".sumario");\n'
+            'if(s&&matchMedia("(max-width:759px)").matches)s.removeAttribute("open");\n</script>' % lis)
+
+
+def html_faq(a):
+    if not a.perguntas:
+        return ''
+    its = ''.join('<details><summary>%s</summary><p>%s</p></details>' % (esc(p['pergunta']), esc(p['resposta'])) for p in a.perguntas)
+    return '<h2 id="perguntas-frequentes">Perguntas frequentes</h2><div class="faq">%s</div>' % its
+
+
+def html_fontes(a):
+    its = ''.join('<li><a href="%s" target="_blank" rel="noopener">%s</a><span>lido em %s</span></li>' % (attr(f['url']), esc(f['nome']), data_curta(f['lido_em_d']))
+                  for f in a.fontes)
+    feito = '<b>Como este texto foi feito.</b> ' + COMO_FOI_FEITO
+    if a.atualizado > a.publicado:
+        feito += ' Atualizado em %s. %s' % (data_curta(a.atualizado), esc(a.mudanca))
+    return ('<div class="fontes"><p class="rotulo"><span>Fontes</span></p><ul>%s</ul></div><p class="legal">%s</p><p class="legal">%s</p>'
+            % (its, feito, esc(AVISO_CONTAS)))
+
+
+def html_autor(site, com_transparencia):
+    livro = site.config.get('LIVRO_URL')
+    nome = '<a href="%s" target="_blank" rel="noopener">%s</a>' % (attr(livro), LIVRO) if livro else LIVRO
+    redes = ' <span aria-hidden="true">·</span> '.join('<a class="link" href="%s" target="_blank" rel="me noopener">%s</a>' % (attr(h), n) for n, h in site.perfis)
+    return ('<div class="autor-b"><img src="/img/tiago-avatar.webp" alt="%s" width="96" height="96" loading="lazy"><div><b>%s</b><p>%s</p><p>%s</p>%s%s</div></div>'
+            % (PRIMEIRO_NOME, PRIMEIRO_NOME, esc(AUTOR_1), AUTOR_2 % nome, '<p class="redes-linha">%s</p>' % redes if redes else '',
+               '<p class="legal">%s</p>' % esc(transparencia(site, False)) if com_transparencia else ''))
+
+
+def html_cartao(a, link_categoria, eager=False, sizes='(min-width:980px) 373px, (min-width:760px) 45vw, 100vw'):
+    tag = '<span class="tag">%s</span>' % (('<a href="/blog/categoria/%s/">%s</a>' % (a.categoria, CAT_NOME[a.categoria])) if link_categoria else CAT_NOME[a.categoria])
+    return ('<article class="cartao clicavel"><img class="card-capa" src="/img/blog/%s-640.jpg" srcset="/img/blog/%s-640.jpg 640w, /img/blog/%s.jpg 1200w" '
+            'sizes="%s" alt="" width="640" height="360"%s>'
+            '<div class="cartao-c">%s<h3><a href="/blog/%s/">%s</a></h3><p class="res">%s</p><p class="meta">%s · %s · %d min de leitura</p></div></article>'
+            % (a.slug, a.slug, a.slug, sizes, '' if eager else ' loading="lazy"', tag, a.slug, esc(a.titulo), esc(a.resumo), PRIMEIRO_NOME, data_curta(a.publicado), a.minutos))
+
+
+def html_paginacao(pagina, total):
+    if total <= 1:
+        return ''
+    def href(n):
+        return '/blog/' if n == 1 else '/blog/pagina/%d/' % n
+    its = ['<a href="%s">Anterior</a>' % href(pagina - 1)] if pagina > 1 else []
+    its += ['<a href="%s"%s>%d</a>' % (href(n), ' aria-current="page"' if n == pagina else '', n) for n in range(1, total + 1)]
+    its += ['<a href="%s">Próxima</a>' % href(pagina + 1)] if pagina < total else []
+    return '<nav class="pag" aria-label="Paginação">%s</nav>' % ''.join(its)
+
+
+def html_filtros(categorias_com_artigo, ativa=None):
+    todos = '<a class="btn peq" href="/blog/"%s><span>Todos</span></a>' % (' aria-current="page"' if ativa is None else '')
+    return '<nav class="filtros" aria-label="Categorias">%s%s</nav>' % (todos, ''.join(
+        '<a href="/blog/categoria/%s/"><span>%s</span></a>' % (s, CAT_NOME[s]) for s in categorias_com_artigo))
+
+
+def md_para_html(t):
+    return re.sub(r'\[([^\]]+)\]\(([^)]+)\)', lambda m: '<a href="%s">%s</a>' % (attr(m.group(2)), esc(m.group(1))), esc(t).replace('&amp;', '&'))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# o arquivo do artigo (PRD 8, seção 7) e as recusas (8.4)
+# ---------------------------------------------------------------------------------------------------------------
+@dataclass
+class Artigo:
+    stem: str
+    recusas: list = field(default_factory=list)
+    slug: str = ''
+    titulo: str = ''
+    categoria: str = ''
+    resumo: str = ''
+    resposta: str = ''
+    numero: str = ''
+    publicado: date = None
+    atualizado: date = None
+    mudanca: str = ''
+    revisao: str = ''
+    capa_alt: str = ''
+    perguntas: list = field(default_factory=list)
+    fontes: list = field(default_factory=list)
+    nodes: list = field(default_factory=list)   # ('h2', texto, id) ('h3', texto) ('prosa', md) ('bloco', nome, dados)
+    h2s: list = field(default_factory=list)     # [(texto, id)]
+    textos: list = field(default_factory=list)  # [(texto, isento_de_T7)]
+    links: list = field(default_factory=list)   # (href, é_imagem)
+    capa: tuple = (1200, 675)
+    minutos: int = 1
+
+    def recusa(self, msg):
+        if msg not in self.recusas:
+            self.recusas.append(msg)
+
+
+REGRAS_TEXTO = [
+    ('T1', re.compile(r'—|(?<=\s)–(?=\s)'), 'troque o travessão em "%s" por vírgula ou ponto.', 15),
+    ('T2', re.compile(r':'), 'o texto tem dois-pontos em "%s". Quebre em duas frases ou troque por vírgula.', 15),
+    ('T3', re.compile(r'(?<!\w)(?:garantia|garantido|garante|sem risco|risco zero|baixo risco|como renda fixa|liquidez imediata|saque imediato|regulada pela CVM)(?!\w)'
+                      r'|(?<!\w)(?:rende|rendimento de)\s+(?:(?:até|cerca de|mais de|quase)\s+)?(?:US\$|R\$)?\s*\d[\d.,]*%?', re.I),
+     'promessa não entra. Achei "%s".', 0),
+    ('T4', re.compile(r'(?<!\w)(?:para sempre|perp[eé]tu(?:o|a)s?)(?!\w)', re.I), 'a regra de retirada se descreve como a página inicial descreve. Achei "%s".', 0),
+    ('T5', re.compile(r'(?<!\w)66 (?:países|destinos)(?!\w)', re.I), 'o número de destinos sai da contagem do simulador. Achei "%s".', 0),
+    ('T6', re.compile(r'(?<!\w)(?:tu|teu|tua|teus|tuas|contigo)(?!\w)', re.I), 'o site fala "você". Achei "%s".', 0),
+    ('T7', re.compile(r'(?<!\w)(?:eu|meu|minha|meus|minhas|comigo)(?!\w)', re.I), 'a posição do Tiago se escreve em terceira pessoa. Achei "%s".', 0),
+]
+
+
+def regras_de_texto(a):
+    for cod, rx, msg, contexto in REGRAS_TEXTO:
+        for texto, isento7 in a.textos:
+            if cod == 'T7' and isento7:
+                continue
+            for m in rx.finditer(texto):
+                if contexto:
+                    trecho = re.sub(r'\s+', ' ', texto[max(0, m.start() - contexto):m.end() + contexto]).strip()
+                else:
+                    trecho = m.group(0)
+                a.recusa(msg % trecho)
+
+
+def cabecalho_e_corpo(texto):
+    m = re.match(r'---\n(.*?)\n---[ \t]*(?:\n(.*))?\Z', texto, re.S)
+    return (m.group(1), m.group(2) or '') if m else (None, texto)
+
+
+def ler_artigo(caminho, raiz):
+    a = Artigo(stem=caminho.stem)
+    texto = caminho.read_text(encoding='utf-8').replace('\r\n', '\n')
+    cab, corpo = cabecalho_e_corpo(texto)
+    h = {}
+    if cab is None:
+        a.recusa('o cabeçalho YAML não abre: o arquivo precisa começar com uma linha --- e fechar o cabeçalho com outra.')
+    else:
+        try:
+            h = yaml.load(cab, Loader=Carregador)
+            if not isinstance(h, dict):
+                raise yaml.YAMLError('o cabeçalho não é uma lista de campos')
+        except yaml.YAMLError as e:
+            h = {}
+            a.recusa('o cabeçalho YAML não abre: %s' % str(e).splitlines()[0])
+
+    def campo(nome):
+        a.recusa('falta o campo %s, ou a data %s não está em AAAA-MM-DD.' % (nome, nome))
+
+    for nome in OBRIGATORIOS:
+        v = h.get(nome)
+        if nome in ('publicado', 'atualizado'):
+            d = para_a_data(v)
+            if d is None:
+                campo(nome)
+            setattr(a, nome, d)
+        elif v is None or not str(v).strip() or isinstance(v, (list, dict)):
+            campo(nome)
+        else:
+            setattr(a, nome, str(v).strip())
+    a.numero = str(h.get('numero') or '').strip()
+    a.mudanca = str(h.get('mudanca') or '').strip()
+    if a.publicado and a.atualizado and a.atualizado > a.publicado and not a.mudanca:
+        campo('mudanca')
+
+    fontes = h.get('fontes')
+    if not isinstance(fontes, list) or not fontes:
+        campo('fontes')
+    else:
+        for i, f in enumerate(fontes, 1):
+            f = f if isinstance(f, dict) else {}
+            for k in ('nome', 'url', 'lido_em'):
+                if k == 'lido_em':
+                    if para_a_data(f.get(k)) is None:
+                        campo('fontes[%d].lido_em' % i)
+                elif not str(f.get(k) or '').strip():
+                    campo('fontes[%d].%s' % (i, k))
+            if all(str(f.get(k) or '').strip() for k in ('nome', 'url')) and para_a_data(f.get('lido_em')):
+                a.fontes.append({'nome': str(f['nome']).strip(), 'url': str(f['url']).strip(), 'lido_em_d': para_a_data(f['lido_em'])})
+    perguntas = h.get('perguntas')
+    if perguntas is not None:
+        if not isinstance(perguntas, list):
+            campo('perguntas')
+        else:
+            for i, p in enumerate(perguntas, 1):
+                p = p if isinstance(p, dict) else {}
+                for k in ('pergunta', 'resposta'):
+                    if not str(p.get(k) or '').strip():
+                        campo('perguntas[%d].%s' % (i, k))
+                if all(str(p.get(k) or '').strip() for k in ('pergunta', 'resposta')):
+                    a.perguntas.append({'pergunta': str(p['pergunta']).strip(), 'resposta': str(p['resposta']).strip()})
+
+    if a.slug and (a.slug != a.stem or not re.fullmatch(r'[a-z0-9-]+', a.slug)):
+        a.recusa('o slug precisa ser igual ao nome do arquivo e não pode repetir outro artigo.')
+    if a.categoria and a.categoria not in CAT_NOME:
+        a.recusa('a categoria %s não existe.' % a.categoria)
+
+    # os textos que as regras T1 a T7 leem: cabeçalho e corpo, sem endereço
+    for nome in ('resumo', 'resposta', 'numero', 'mudanca', 'capa_alt'):
+        a.textos.append((getattr(a, nome), False))
+    a.textos.append((a.titulo, True))
+    for p in a.perguntas:
+        a.textos += [(p['pergunta'], True), (p['resposta'], False)]
+    for f in a.fontes:
+        a.textos.append((f['nome'], False))
+
+    ler_corpo(a, corpo, texto)
+    capa = [raiz / 'img' / 'blog' / (a.stem + s) for s in ('.jpg', '-640.jpg')]
+    if not all(c.is_file() for c in capa):
+        a.recusa('falta a capa img/blog/%s.jpg ou a de 640 px.' % a.stem)
+    else:
+        a.capa = tamanho(capa[0])
+    if 'rivool.finance' in texto:
+        a.recusa('o link para a Rivool só entra pelo bloco rivool, que leva a frase de transparência.')
+    regras_de_texto(a)
+    return a
+
+
+def ler_corpo(a, corpo, texto_inteiro):
+    E5 = 'o corpo fora do formato do PRD 8, seção 7.2.'
+    linhas = corpo.split('\n')
+    prosa, i, ids = [], 0, set()
+
+    def fecha_prosa():
+        if any(l.strip() for l in prosa):
+            md = '\n'.join(prosa).strip('\n')
+            a.nodes.append(('prosa', md))
+            for l in md.split('\n'):
+                q = l.lstrip().startswith('>')
+                a.textos.append((tira_markdown(l.lstrip().lstrip('>').strip() if q else l), q))
+            for m in re.finditer(r'(!?)\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)', md):
+                a.links.append((m.group(2), bool(m.group(1))))
+        prosa.clear()
+
+    while i < len(linhas):
+        l = linhas[i]
+        f = re.match(r'```\s*([\w-]*)\s*$', l)
+        if f:
+            fecha_prosa()
+            nome, buf, j = f.group(1), [], i + 1
+            while j < len(linhas) and not re.match(r'```\s*$', linhas[j]):
+                buf.append(linhas[j]); j += 1
+            if j >= len(linhas):
+                a.recusa(E5); break
+            if nome not in BLOCOS:
+                a.recusa(E5)
+            else:
+                try:
+                    d = yaml.load('\n'.join(buf), Loader=Carregador)
+                    if not isinstance(d, dict):
+                        raise yaml.YAMLError('não é uma lista de campos')
+                except yaml.YAMLError:
+                    d = None
+                a.nodes.append(('bloco', nome, d, len(a.nodes)))
+            i = j + 1
+            continue
+        h2 = re.match(r'## +(.+?)\s*$', l)
+        h3 = re.match(r'### +(.+?)\s*$', l)
+        if h2 or h3:
+            fecha_prosa()
+            t = (h2 or h3).group(1)
+            a.textos.append((t, True))
+            if h2:
+                id_ = sem_acento(t) or 'secao'
+                base, n = id_, 2
+                while id_ in ids:
+                    id_ = '%s-%d' % (base, n); n += 1
+                ids.add(id_)
+                a.h2s.append((t, id_))
+                a.nodes.append(('h2', t, id_))
+            else:
+                a.nodes.append(('h3', t))
+        else:
+            if re.match(r'#{1}(\s|$)', l) or re.match(r'#{4,}\s', l):
+                a.recusa(E5)
+            if re.search(r'<[A-Za-z/!]', l):
+                a.recusa(E5)
+            if re.match(r'\s*\|.*\|\s*$', l) or re.match(r'\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$', l):
+                a.recusa(E5)
+            prosa.append(l)
+        i += 1
+    fecha_prosa()
+    validar_blocos(a)
+    a.minutos = max(1, math.ceil(palavras(' '.join(a.resposta.split()) + ' ' + ' '.join(p['resposta'] for p in a.perguntas) + ' ' + texto_do_corpo(a)) / 200))
+
+
+def texto_do_corpo(a):
+    partes = []
+    for n in a.nodes:
+        if n[0] in ('h2', 'h3'):
+            partes.append(n[1])
+        elif n[0] == 'prosa':
+            partes.append(re.sub(r'[>*_#`]', ' ', tira_markdown(n[1])))
+    return ' '.join(partes)
+
+
+def validar_blocos(a):
+    """As regras de forma dos blocos (E6 e E7). Os destinos são conferidos depois, com o PAISES na mão (confere_destinos)."""
+    blocos = [n for n in a.nodes if n[0] == 'bloco']
+    cont = {b: [n for n in blocos if n[1] == b] for b in BLOCOS}
+    def fora(b): a.recusa('o bloco %s está fora da regra da seção 7.2.' % b)
+    if len(cont['conta']) > 2:
+        fora('conta')
+    if len(cont['acao']) != 1:
+        fora('acao')
+    elif cont['conta'] and cont['acao'][0][3] < cont['conta'][0][3]:
+        fora('acao')
+    if len(cont['rivool']) > 1:
+        a.recusa('o link para a Rivool só entra pelo bloco rivool, que leva a frase de transparência.')
+    for _, nome, d, _ in blocos:
+        if d is None:
+            fora(nome); continue
+        if nome == 'acao':
+            if not str(d.get('frase') or '').strip() or set(d) - {'frase'}:
+                fora('acao')
+            else:
+                a.textos.append((str(d['frase']), False))
+        elif nome == 'rivool':
+            if not str(d.get('texto') or '').strip() or set(d) - {'texto'}:
+                fora('rivool')
+            else:
+                a.textos.append((str(d['texto']), False))
+        elif nome == 'conta':
+            custo, anos = d.get('custo'), d.get('anos')
+            ok = set(d) <= {'destino', 'custo', 'anos'} and isinstance(d.get('destino'), str)
+            ok = ok and isinstance(custo, (int, float)) and not isinstance(custo, bool) and 1000 <= custo <= 1000000
+            ok = ok and (anos is None or (isinstance(anos, int) and not isinstance(anos, bool) and 1 <= anos <= 60))
+            if not ok:
+                fora('conta')
+        elif nome == 'tabela':
+            cols, linhas = d.get('colunas'), d.get('linhas')
+            ok = isinstance(cols, list) and 1 <= len(cols) <= 3 and isinstance(linhas, list) and linhas
+            ok = ok and all(isinstance(l, list) and len(l) == len(cols) for l in linhas)
+            ok = ok and all(str(d.get(k) or '').strip() for k in ('legenda', 'fonte', 'fonte_url')) and set(d) <= {'legenda', 'colunas', 'linhas', 'fonte', 'fonte_url'}
+            if not ok:
+                fora('tabela')
+            else:
+                a.textos += [(str(d['legenda']), False), (str(d['fonte']), False)] + [(str(c), False) for c in cols] + [(str(c), False) for l in linhas for c in l]
+
+
+def confere_destinos(a, site):
+    for n in a.nodes:
+        if n[0] == 'bloco' and n[1] == 'conta' and isinstance(n[2], dict) and n[2].get('destino') not in site.paises:
+            a.recusa('o bloco conta está fora da regra da seção 7.2.')
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# os links (E8) e a página
+# ---------------------------------------------------------------------------------------------------------------
+class Mapa:
+    """Os endereços que existem depois desta geração."""
+
+    def __init__(self, raiz, site, artigos):
+        self.raiz, self.site = raiz, site
+        self.ids = {a.slug: {i for _, i in a.h2s} | ({'perguntas-frequentes'} if a.perguntas else set()) for a in artigos if a.slug}
+        self.categorias = categorias_com_pagina(artigos)
+        self.paginas = max(1, math.ceil(len(artigos) / POR_PAGINA)) if artigos else 0
+        self.cache = {}
+
+    def ids_do_arquivo(self, rel):
+        if rel not in self.cache:
+            self.cache[rel] = set(re.findall(r'\bid="([^"]+)"', (self.raiz / rel).read_text(encoding='utf-8')))
+        return self.cache[rel]
+
+    def existe(self, href, slug):
+        if href.startswith('https://'):
+            return True
+        if href.startswith('#'):
+            return href[1:] in self.ids.get(slug, set())
+        if not href.startswith('/'):
+            return False
+        caminho, _, ancora = href.partition('#')
+        caminho = caminho.partition('?')[0]
+        if caminho == '/':
+            return not ancora or ancora in self.site.ids
+        m = re.fullmatch(r'/blog/([a-z0-9-]+)/', caminho)
+        if m and m.group(1) in self.ids:
+            return not ancora or ancora in self.ids[m.group(1)]
+        if caminho == '/blog/':
+            return bool(self.ids)
+        m = re.fullmatch(r'/blog/pagina/(\d+)/', caminho)
+        if m:
+            return 2 <= int(m.group(1)) <= self.paginas
+        m = re.fullmatch(r'/blog/categoria/([a-z0-9-]+)/', caminho)
+        if m:
+            return m.group(1) in self.categorias
+        rel = caminho.lstrip('/') + ('index.html' if caminho.endswith('/') else '')
+        if caminho.startswith('/blog/') or not (self.raiz / rel).is_file():
+            return False
+        return not ancora or not rel.endswith('.html') or ancora in self.ids_do_arquivo(rel)
+
+
+def categorias_com_pagina(artigos):
+    if len(artigos) < MIN_PARA_CATEGORIAS:
+        return []
+    return [s for s, _, _, _ in CATEGORIAS if any(a.categoria == s for a in artigos)]
+
+
+def confere_links(a, mapa):
+    for href, _ in a.links:
+        if not mapa.existe(href, a.slug):
+            a.recusa('o link %s não leva a uma página do site.' % href)
+
+
+class Modelos:
+    def __init__(self, raiz):
+        self.d = {n: Template((raiz / '_modelos' / (n + '.html')).read_text(encoding='utf-8')) for n in ('artigo', 'indice', 'categoria', 'cabecalho', 'rodape')}
+
+    def __call__(self, _modelo, **v):
+        return self.d[_modelo].substitute(**v)
+
+
+def menu_html(site):
+    itens = [(h, r, n) for h, r, n in site.menu]
+    if not any(h == '/blog/' for h, _, _ in itens):
+        itens.append(('/blog/', 'Blog', '%02d' % (len(itens) + 1)))
+    return '\n'.join('    <a href="%s"%s><span>%s</span>%s</a>' % (attr(h), ' aria-current="page"' if h == '/blog/' else '', r, '<sup>%s</sup>' % n if n else '')
+                     for h, r, n in itens)
+
+
+def cabecalho_html(m, site, botao):
+    return m('cabecalho', menu=menu_html(site), botao=attr(botao))
+
+
+def rodape_html(m, site):
+    fim = ['<span>© %s Tiago Piassum · Projeto 2050</span>' % site.ano, '<a href="/blog/">Blog</a>']
+    pol = site.config.get('POLITICA_URL')
+    if pol:
+        fim.append('<a href="%s">Política de privacidade</a>' % attr(pol))
+    fim.append('<a href="#conteudo">Voltar ao topo <svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" '
+               'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>')
+    return m('rodape', redes='\n'.join('      ' + r for r in site.redes), ano=site.ano, fim='\n    '.join(fim), aviso_legal=site.aviso_legal)
+
+
+def dados_estruturados(a, site, tem_cat):
+    url = '%s/blog/%s/' % (SITE, a.slug)
+    pessoa = {
+        '@type': 'Person', '@id': SITE + '/#tiago', 'name': 'Tiago Piassum Theodoro', 'alternateName': 'Tiago Piassum', 'url': SITE + '/#sobre',
+        'jobTitle': 'CEO da Rivool',
+        'description': 'Economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais. Fundou a Marco Investimentos e é coautor do livro Declare Independência.',
+        'alumniOf': {'@type': 'CollegeOrUniversity', 'name': 'Universidade Federal do Rio Grande', 'alternateName': 'FURG'},
+        'worksFor': {'@id': SITE + '/#rivool'},
+        'knowsAbout': ['Dolarização de patrimônio', 'Investimentos globais', 'Ativos digitais', 'Tokenização', 'Autocustódia', 'Planejamento patrimonial'],
+        'sameAs': ['https://www.instagram.com/tiagopiassum/', 'https://www.linkedin.com/in/tiagopiassum/', 'https://www.youtube.com/@TiagoPiassumCanal']}
+    artigo = {
+        '@type': 'BlogPosting', '@id': url + '#artigo', 'mainEntityOfPage': url, 'headline': a.titulo, 'description': a.resumo,
+        'image': {'@type': 'ImageObject', 'url': '%s/img/blog/%s.jpg' % (SITE, a.slug), 'width': a.capa[0], 'height': a.capa[1]},
+        'datePublished': a.publicado.isoformat(), 'dateModified': a.atualizado.isoformat(), 'inLanguage': 'pt-BR', 'articleSection': CAT_NOME[a.categoria],
+        'author': pessoa,
+        'publisher': {'@type': 'Organization', '@id': SITE + '/#projeto2050', 'name': 'Projeto 2050', 'url': SITE + '/',
+                      'logo': {'@type': 'ImageObject', 'url': SITE + '/img/icone-180.png', 'width': 180, 'height': 180}}}
+    rivool = {'@type': 'Organization', '@id': SITE + '/#rivool', 'name': 'Rivool', 'url': 'https://rivool.finance/',
+              'description': 'Plataforma de dólar e ativos digitais. Numa conta só, no nome do cliente, reúne conta em dólar digital que recebe por Pix, renda em dólar, '
+                             'mais de 400 ações e ETFs americanos tokenizados e, em breve, cartão internacional, com o patrimônio em autocustódia.'}
+    trilha = [('Início', SITE + '/'), ('Blog', SITE + '/blog/')]
+    if tem_cat:
+        trilha.append((CAT_NOME[a.categoria], '%s/blog/categoria/%s/' % (SITE, a.categoria)))
+    trilha.append((a.titulo, None))
+    cr = []
+    for n, (nome, item) in enumerate(trilha, 1):
+        e = {'@type': 'ListItem', 'position': n, 'name': nome}
+        if item:
+            e['item'] = item
+        cr.append(e)
+    grafo = [artigo, rivool, {'@type': 'BreadcrumbList', 'itemListElement': cr}]
+    if a.perguntas:
+        grafo.append({'@type': 'FAQPage', 'mainEntity': [
+            {'@type': 'Question', 'name': p['pergunta'], 'acceptedAnswer': {'@type': 'Answer', 'text': p['resposta']}} for p in a.perguntas]})
+    return json.dumps({'@context': 'https://schema.org', '@graph': grafo}, ensure_ascii=False, indent=2).replace('</', '<\\/')
+
+
+def corpo_inline(site, a, md):
+    """O Markdown de um trecho de texto em HTML, com os links para o simulador marcados com a origem."""
+    h = MD.convert(md)
+    MD.reset()
+    def figura(m):
+        at = dict(re.findall(r'(\w+)="([^"]*)"', m.group(1)))
+        arq = site.raiz / at['src'].lstrip('/')
+        w, hh = tamanho(arq)
+        return '<figure class="corpo-img"><img src="%s" alt="%s" width="%d" height="%d" loading="lazy"></figure>' % (at['src'], at.get('alt', ''), w, hh)
+    h = re.sub(r'<p><img ([^>]*?)/?></p>', figura, h)
+    h = h.replace('href="/#sim"', 'href="%s"' % attr(utm_artigo(a.slug)))
+    def citacao(m):
+        ps = re.findall(r'<p>.*?</p>', m.group(1), re.S)
+        if len(ps) > 1 and re.fullmatch(r'<p><a [^>]*>[^<]*</a></p>', ps[-1]):
+            ps[-1] = ps[-1].replace('<p>', '<p class="legal">', 1)
+        return '<blockquote>%s</blockquote>' % ''.join(ps)
+    return re.sub(r'<blockquote>(.*?)</blockquote>', citacao, h, flags=re.S)
+
+
+MD = markdown.Markdown(extensions=[], output_format='html')
+
+
+def utm_artigo(slug):
+    return '/?utm_source=blog&utm_medium=artigo&utm_campaign=%s#sim' % slug
+
+
+UTM_INDICE = '/?utm_source=blog&utm_medium=indice#sim'
+
+
+def pagina_artigo(m, site, a, artigos, tem_cat, colagem):
+    utm = utm_artigo(a.slug)
+    rotulo_cat = '<a href="/blog/categoria/%s/">%s</a>' % (a.categoria, CAT_NOME[a.categoria]) if tem_cat else CAT_NOME[a.categoria]
+    capa = ('<figure class="capa"><img src="/img/blog/%s.jpg" srcset="/img/blog/%s-640.jpg 640w, /img/blog/%s.jpg 1200w" sizes="(min-width:920px) 880px, 100vw" '
+            'alt="%s" width="%d" height="%d" fetchpriority="high"></figure>' % (a.slug, a.slug, a.slug, attr(a.capa_alt), a.capa[0], a.capa[1]))
+    topo = '\n'.join([
+        '<a class="trilha" href="/blog/">Blog</a>',
+        '<p class="rotulo"><span>%s</span><span>%d min de leitura</span></p>' % (rotulo_cat, a.minutos),
+        '<h1>%s</h1>' % esc(a.titulo), html_linha_autor(a), html_resposta(a), capa, html_sumario(a)])
+    partes, tem_rivool = [], False
+    for n in a.nodes:
+        if n[0] == 'h2':
+            partes.append('<h2 id="%s">%s</h2>' % (n[2], esc(n[1])))
+        elif n[0] == 'h3':
+            partes.append('<h3>%s</h3>' % esc(n[1]))
+        elif n[0] == 'prosa':
+            partes.append(corpo_inline(site, a, n[1]))
+        elif n[1] == 'conta':
+            partes.append(html_conta(site, n[2]))
+        elif n[1] == 'acao':
+            partes.append(html_acao(n[2]['frase'], utm, colagem))
+        elif n[1] == 'tabela':
+            partes.append(html_tabela(n[2]))
+        elif n[1] == 'rivool':
+            tem_rivool = True
+            partes.append(html_rivool(site, n[2]['texto']))
+    corpo = '<div class="corpo">\n%s\n</div>' % '\n'.join(partes)
+    fim = '<div class="fim">\n%s\n</div>' % '\n'.join(p for p in (html_faixa(utm), html_faq(a), html_fontes(a), html_autor(site, not tem_rivool)) if p)
+    irmaos = sorted((x for x in artigos if x is not a), key=lambda x: (x.categoria != a.categoria,) + chave_ordem(x))[:3]
+    continue_ = ('<div class="rel"><p class="rotulo"><span>Continue lendo</span></p><div class="cards">\n%s\n</div></div>'
+                 % '\n'.join(html_cartao(x, tem_cat) for x in irmaos)) if irmaos else ''
+    titulo_pag = a.titulo + ' | Projeto 2050'
+    if len(titulo_pag) > 60:
+        titulo_pag = a.titulo
+    url = '%s/blog/%s/' % (SITE, a.slug)
+    return m('artigo', titulo_pagina=esc(titulo_pag), descricao=attr(a.resumo), url=url, titulo=attr(a.titulo), og_imagem='%s/img/blog/%s.jpg' % (SITE, a.slug),
+             og_largura=a.capa[0], og_altura=a.capa[1], og_alt=attr(a.capa_alt), publicado_iso=a.publicado.isoformat(), atualizado_iso=a.atualizado.isoformat(),
+             dados_estruturados=dados_estruturados(a, site, tem_cat), cabecalho=cabecalho_html(m, site, utm), topo=topo, corpo=corpo, fim=fim,
+             continue_lendo=continue_, rodape=rodape_html(m, site))
+
+
+def chave_ordem(a):
+    return (-a.publicado.toordinal(), a.titulo.casefold())
+
+
+def pagina_indice(m, site, cartoes, pagina, total, filtros, previa):
+    sufixo = '' if pagina == 1 else ', página %d' % pagina
+    titulo = 'Blog sobre patrimônio em dólar%s | Projeto 2050' % sufixo
+    url = SITE + ('/blog/' if pagina == 1 else '/blog/pagina/%d/' % pagina)
+    return m('indice', titulo_pagina=esc(titulo), descricao=attr(INDICE_DESCRICAO), url=url, titulo=attr(titulo), og_imagem=SITE + '/img/previa.jpg',
+             og_largura=previa[0], og_altura=previa[1], og_alt=attr(site.og_alt), cabecalho=cabecalho_html(m, site, UTM_INDICE),
+             h1_forte=INDICE_H1[0], h1_virada=INDICE_H1[1], apoio=esc(INDICE_APOIO), filtros=filtros,
+             cartoes='\n'.join(html_cartao(a, bool(filtros), eager=i < 3) for i, a in enumerate(cartoes)), paginacao=html_paginacao(pagina, total), rodape=rodape_html(m, site))
+
+
+def pagina_categoria(m, site, slug, artigos, previa):
+    _, nome, f1, f2 = next(c for c in CATEGORIAS if c[0] == slug)
+    f2 = f2.replace('{destinos}', str(len(site.paises)))
+    titulo = '%s | Blog do Projeto 2050' % nome
+    return m('categoria', titulo_pagina=esc(titulo), descricao=attr(f1), url='%s/blog/categoria/%s/' % (SITE, slug), titulo=attr(titulo),
+             og_imagem=SITE + '/img/previa.jpg', og_largura=previa[0], og_altura=previa[1], og_alt=attr(site.og_alt), cabecalho=cabecalho_html(m, site, UTM_INDICE),
+             nome=esc(nome), frase1=esc(f1), frase2=md_para_html(f2),
+             cartoes='\n'.join(html_cartao(a, False, eager=i < 3) for i, a in enumerate(artigos)), rodape=rodape_html(m, site))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# o mapa do site (8.5)
+# ---------------------------------------------------------------------------------------------------------------
+def data_politica(raiz, url):
+    arq = raiz / (url.strip('/') + '/index.html')
+    m = arq.is_file() and re.search(r'Atualizada em (\d{1,2}) de (\w+) de (\d{4})', arq.read_text(encoding='utf-8'))
+    if not m or m.group(2) not in MESES_EXTENSO:
+        raise ErroSite('%s: não achei a data de "Atualizada em", e o mapa do site precisa dela para o lastmod da política.' % arq.relative_to(raiz).as_posix())
+    return date(int(m.group(3)), MESES_EXTENSO.index(m.group(2)) + 1, int(m.group(1))).isoformat()
+
+
+def montar_sitemap(raiz, site, artigos, tem_cat_lista):
+    ent = [(SITE + '/', site.date_modified)]
+    pol = site.config.get('POLITICA_URL')
+    if pol and pol.startswith('/'):
+        ent.append((SITE + pol, data_politica(raiz, pol)))
+    if artigos:
+        ordem = sorted(artigos, key=chave_ordem)
+        ent.append((SITE + '/blog/', max(a.atualizado for a in artigos).isoformat()))
+        for s in tem_cat_lista:
+            ent.append(('%s/blog/categoria/%s/' % (SITE, s), max(a.atualizado for a in artigos if a.categoria == s).isoformat()))
+        ent += [('%s/blog/%s/' % (SITE, a.slug), a.atualizado.isoformat()) for a in ordem]
+    corpo = ''.join('  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n  </url>\n' % (loc, mod) for loc, mod in ent)
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % corpo
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# a geração
+# ---------------------------------------------------------------------------------------------------------------
+def gerar(raiz, hoje=None):
+    raiz = Path(raiz)
+    hoje = hoje or date.today()
+    res = Resultado()
+    sitemap_arq = raiz / 'sitemap.xml'
+    sitemap_atual = sitemap_arq.read_text(encoding='utf-8') if sitemap_arq.is_file() else ''
+    try:
+        site = ler_site(raiz, sitemap_atual)
+        modelos = Modelos(raiz)
+        arquivos = sorted((raiz / '_artigos').glob('*.md')) if (raiz / '_artigos').is_dir() else []
+        artigos = [ler_artigo(f, raiz) for f in arquivos]
+        mapa = Mapa(raiz, site, artigos)
+        for a in artigos:
+            confere_destinos(a, site)
+            confere_links(a, mapa)
+        slugs = {a.stem for a in artigos}
+        for s in re.findall(r'<loc>%s/blog/([^/<]+)/</loc>' % re.escape(SITE), sitemap_atual):
+            if s not in slugs:
+                res.recusas.append(('_artigos/%s.md' % s, 'o endereço /blog/%s/ já foi publicado e sumiu. Endereço publicado não muda.' % s))
+        for a in artigos:
+            res.recusas += [('_artigos/%s.md' % a.stem, m) for m in a.recusas]
+        if res.recusas:
+            return res
+
+        saida = montar_blog(raiz, site, modelos, artigos)
+        res.avisos = avisos_de(raiz, site, artigos, hoje)
+        escrever(raiz, saida, montar_sitemap(raiz, site, artigos, categorias_com_pagina(artigos)), sitemap_arq)
+        res.escrito = True
+    except ErroSite as e:
+        res.recusas.append(('index.html', str(e)))
+    return res
+
+
+def montar_blog(raiz, site, modelos, artigos):
+    saida = {}
+    if not artigos:
+        return saida
+    artigos = sorted(artigos, key=chave_ordem)
+    cats = categorias_com_pagina(artigos)
+    tem_cat = bool(cats)
+    previa = tamanho(raiz / 'img' / 'previa.jpg')
+    colagem = (tamanho(raiz / 'img' / 'col-calculadora.webp'), tamanho(raiz / 'img' / 'papel-pardo-a.webp'))
+    for a in artigos:
+        saida['blog/%s/index.html' % a.slug] = pagina_artigo(modelos, site, a, artigos, tem_cat, colagem)
+    total = math.ceil(len(artigos) / POR_PAGINA)
+    filtros = html_filtros(cats) if tem_cat else ''
+    for p in range(1, total + 1):
+        rel = 'blog/index.html' if p == 1 else 'blog/pagina/%d/index.html' % p
+        saida[rel] = pagina_indice(modelos, site, artigos[(p - 1) * POR_PAGINA:p * POR_PAGINA], p, total, filtros, previa)
+    for s in cats:
+        saida['blog/categoria/%s/index.html' % s] = pagina_categoria(modelos, site, s, [a for a in artigos if a.categoria == s], previa)
+    return saida
+
+
+def avisos_de(raiz, site, artigos, hoje):
+    avisos = []
+    for a in sorted(artigos, key=lambda x: x.slug):
+        limite = 92 if a.revisao == 'trimestral' else 365
+        dias = (hoje - a.atualizado).days
+        if dias > limite:
+            avisos.append('_artigos/%s.md: a revisão %s venceu, o texto foi atualizado há %d dias. Revise os números e atualize os campos atualizado e mudanca.'
+                          % (a.stem, a.revisao, dias))
+        velho = raiz / 'blog' / a.slug / 'index.html'
+        if velho.is_file():
+            antes = re.findall(r'data-premissas="([^"]*)"', velho.read_text(encoding='utf-8'))
+            agora = [calcular_conta(site, n[2]['destino'], n[2]['custo'], n[2].get('anos'))[3] for n in a.nodes if n[0] == 'bloco' and n[1] == 'conta']
+            if antes != agora:
+                avisos.append('A conta de %s mudou com as premissas do simulador. Revise os números escritos no texto e atualize os campos atualizado e mudanca.' % a.slug)
+    return avisos
+
+
+def escrever(raiz, saida, sitemap, sitemap_arq):
+    blog = raiz / 'blog'
+    novos = {raiz / rel: txt.encode('utf-8') for rel, txt in saida.items()}
+    if blog.exists():
+        for p in [p for p in blog.rglob('*') if p.is_file() and p not in novos]:
+            p.unlink()
+        for d in sorted((d for d in blog.rglob('*') if d.is_dir()), key=lambda d: len(d.parts), reverse=True):
+            if not any(d.iterdir()):
+                d.rmdir()
+        if not novos:
+            shutil.rmtree(blog, ignore_errors=True)
+    for p, dados in novos.items():
+        if not p.is_file() or p.read_bytes() != dados:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(dados)
+    dados = sitemap.encode('utf-8')
+    if not sitemap_arq.is_file() or sitemap_arq.read_bytes() != dados:
+        sitemap_arq.write_bytes(dados)
+
+
+def main(argv):
+    raiz = Path(argv[1]) if len(argv) > 1 else Path(__file__).resolve().parent.parent
+    res = gerar(raiz)
+    for arq, msg in res.recusas:
+        print('%s: %s' % (arq, msg), file=sys.stderr)
+    for av in res.avisos:
+        print('aviso: %s' % av)
+    if res.recusas:
+        print('nada foi escrito: %d recusa(s).' % len(res.recusas), file=sys.stderr)
+        return 1
+    n = len(list((raiz / 'blog').rglob('index.html'))) if (raiz / 'blog').exists() else 0
+    print('blog gerado: %d página(s), sitemap.xml.' % n)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))
