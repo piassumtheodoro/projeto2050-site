@@ -1,0 +1,6 @@
+# Projeto 2050. Robôs de busca, de resposta a pedido do usuário e de treino podem ler a página.
+User-agent: *
+Allow: /
+Disallow: /receptor/
+
+Sitemap: https://www.projeto2050.com/sitemap.xml
