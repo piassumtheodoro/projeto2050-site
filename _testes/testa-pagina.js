@@ -395,5 +395,100 @@ t('A2', '6. nenhum fato do bloco que a página não mostre: a descrição e o ca
 });
 t('A2', '6. as perguntas do bloco são idênticas às do #faq, e rodar _ferramentas/gerar_dados_estruturados.js sobre o arquivo não muda nada', () => require('../_ferramentas/gerar_dados_estruturados.js').gerar(index) === index);
 
+// ========== A3: a política, o aceite e o PDF (seções 3.14, 3.15, 5 e 7 do PRD) ==========
+titulo('A3. Política, aceites, texto de dados e PDF');
+const POLITICA = [   // o texto inteiro da seção 5, na ordem: h1, h2 e p
+  ['h1', 'Política de privacidade'],
+  ['p', 'Esta página explica o que o site projeto2050.com faz com os seus dados. Quem responde por eles é Tiago Piassum, pessoa física. O Projeto 2050 é um projeto dele, sem empresa própria. Atualizada em 29 de novembro de 2026.'],
+  ['h2', 'O que guardamos'],
+  ['p', 'Quando você preenche um formulário do site (o simulador, a lista de espera, o Jovem 2050 ou a aplicação à Consultoria Global), guardamos o seu nome, o seu e-mail e o seu WhatsApp, que é opcional, junto com o texto do aceite que você marcou e as datas.'],
+  ['p', 'Do simulador, guardamos as respostas e o resultado da conta, como onde você mora, quanto custa a sua vida, para onde quer ir, a sua idade, quanto já investiu, quanto guarda por mês e se baixou o relatório em PDF. Na aplicação à Consultoria Global, guardamos também a faixa de patrimônio e a mensagem que você escreve.'],
+  ['p', 'Guardamos ainda de onde você chegou ao site, como o link de origem, quem indicou, a página anterior, o tipo de aparelho e se você abriu o site dentro do Instagram.'],
+  ['h2', 'Para que usamos'],
+  ['p', 'Para mandar o seu plano por e-mail, com o relatório em PDF, avisar do lançamento do Projeto 2050 e mandar conteúdos do Projeto 2050 por e-mail e WhatsApp. As respostas do simulador ficam guardadas para montar o seu Plano de Voo quando o Projeto 2050 abrir. Se você aplicou à Consultoria Global, a equipe usa os dados para falar com você sobre ela.'],
+  ['p', 'Os formulários só enviam com o aceite marcado.'],
+  ['h2', 'Onde ficam'],
+  ['p', 'Numa planilha do Google, na conta do Tiago Piassum. Uma cópia vai para o sistema interno da Rivool, plataforma de dólar e ativos digitais de que o Tiago é CEO. Quem aplica à Consultoria Global vira também um contato no sistema comercial da Rivool.'],
+  ['p', 'O seu navegador guarda o seu contato até você apagar os dados do site, e as respostas da simulação até você fechar a aba. É para você não precisar digitar de novo, e isso fica só no seu aparelho.'],
+  ['h2', 'Quem vê'],
+  ['p', 'O Tiago e a equipe dele, pela planilha e pelo aviso por e-mail que chega a cada contato novo. Quem tem acesso à área de vendas do sistema da Rivool, que vê a lista de quem se registrou, com as respostas da simulação, e fala com quem aplica à Consultoria Global.'],
+  ['p', 'Não vendemos os seus dados. Alguns serviços passam por eles para o site funcionar. O Google guarda a planilha e envia os e-mails. O GitHub hospeda o site e registra o endereço IP de quem visita, por segurança. O cdnjs, da Cloudflare, entrega duas bibliotecas de código que a página usa, a da animação das bandeiras, quando a página abre, e a que monta o relatório em PDF, quando você pede o PDF.'],
+  ['h2', 'Por quanto tempo'],
+  ['p', 'Enquanto você estiver na lista, ou até pedir para sair.'],
+  ['h2', 'Como ver, corrigir ou apagar os seus dados'],
+  ['p', 'Responda qualquer e-mail do Projeto 2050. Pelo mesmo caminho você pede para parar de receber mensagens. Quando você pede para apagar, os dados que vieram do site saem da planilha e do sistema da Rivool.'],
+  ['h2', 'Medição e cookies'],
+  ['p', 'Hoje o site não usa ferramenta de medição de visitas nem cookie de rastreamento.']
+];
+const privMain = privacidade ? (privacidade.match(/<main>[\s\S]*<\/main>/) || [''])[0] : '';
+t('A3', '5. a política tem o título, a descrição, o texto inteiro do PRD e o link "Voltar ao simulador" para /', () => {
+  if (!privacidade) return false;
+  const feitos = [...privMain.matchAll(/<(h1|h2|p)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(m => [m[1], texto(m[2])]);
+  const iguais = JSON.stringify(feitos) === JSON.stringify(POLITICA);
+  if (!iguais) console.log('      o texto da política difere do PRD');
+  const voltar = elementos(privMain, 'a')[0];
+  return iguais && (privacidade.match(/<title>([^<]*)<\/title>/) || [])[1] === 'Política de privacidade · Projeto 2050' &&
+    (privacidade.match(/<meta name="description" content="([^"]*)"/) || [])[1] === 'Como o site do Projeto 2050 guarda e usa os dados de quem preenche o simulador e os formulários, e como pedir para ver, corrigir ou apagar.' &&
+    elementos(privMain, 'a').length === 1 && voltar.txt === 'Voltar ao simulador' && atr(voltar.attrs, 'href') === '/';
+});
+t('A3', '14. a política não tem src, href ou url() relativo, nem JavaScript, nem endereço de fora do domínio, nem colchete no texto', () => {
+  if (!privacidade) return false;
+  const relativos = [...privacidade.matchAll(/(?:\bsrc|\bhref)="([^"]*)"|url\(\s*["']?([^"')]*)/g)].map(m => m[1] ?? m[2]).filter(u => !/^(\/|#|data:|https:\/\/www\.projeto2050\.com)/.test(u));
+  const fora = [...privacidade.matchAll(/https?:\/\/[^"'\s)<]+/g)].map(m => m[0]).filter(u => !u.startsWith('https://www.projeto2050.com'));
+  if (relativos.length || fora.length) console.log('      relativos: ' + JSON.stringify(relativos) + ' fora: ' + JSON.stringify(fora));
+  return relativos.length === 0 && fora.length === 0 && !/<script|\bon[a-z]+="/i.test(privacidade) && !/[\[\]]/.test(texto(privMain));
+});
+t('A3', '14. o <lastmod> da política no sitemap é a data de "Atualizada em"', () => {
+  const m = (privacidade || '').match(/Atualizada em (\d+) de novembro de (\d{4})/), lm = (sitemap.match(/<loc>https:\/\/www\.projeto2050\.com\/privacidade\/<\/loc>\s*<lastmod>([^<]*)<\/lastmod>/) || [])[1];
+  return !!m && lm === m[2] + '-11-' + m[1].padStart(2, '0');
+});
+t('A3', '3.14 TEXTO_DADOS é o da seção 3.14 e o link da política aparece no formulário com POLITICA_URL', () => {
+  const dados = (index.match(/const TEXTO_DADOS = "([^"]*)"/) || [])[1];
+  return dados === 'Usamos seu nome, e-mail e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Suas respostas ficam guardadas para montar seu Plano de Voo quando você entrar. Os dados ficam numa planilha do Google do Tiago Piassum, com uma cópia no sistema da Rivool, onde quem tem acesso à área de vendas vê a lista. Não vendemos seus dados. Para sair ou pedir a exclusão, responda qualquer e-mail do Projeto 2050.' &&
+    /CONFIG\.POLITICA_URL \? ` <a href="\$\{esc\(CONFIG\.POLITICA_URL\)\}" target="_blank" rel="noopener">Política de privacidade<\/a>\.`/.test(index);
+});
+
+// o envio leva o aceite que a pessoa marcou: a montagem do payload, extraída do index.html e rodada com contatos de exemplo
+const montar = contato => {
+  const src = (index.match(/function payload\(modo\)\{[\s\S]*?\r?\n\}/) || [])[0];
+  if (!src) throw new Error('não achei function payload(modo) no index.html');
+  const faz = new Function('contato', 'leadId', 'origem', 'urlBase', 'simulacaoCompleta', 'navigator', src + '; return payload;');
+  return faz(contato, 'S1', { utm_source: '', utm_medium: '', utm_campaign: '', utm_content: '', ref: '', indicado_por: '', referrer: '' }, () => 'https://www.projeto2050.com/', () => false, { userAgent: 'teste' });
+};
+const base = { nome: 'Teste', email: 'teste@exemplo.com', whatsapp: '' };
+t('A3', '3.15 payload: com o aceite atual guardado, consentimento "sim" e o texto atual', () => {
+  const p = montar({ ...base, aceiteTexto: TEXTO_ACEITE })('simulador');
+  return p.consentimento === 'sim' && p.consentimento_texto === TEXTO_ACEITE && p.modo === 'simulador';
+});
+t('A3', '3.15 payload: com o aceite da consultoria guardado, leva o texto da consultoria e não o do simulador', () => {
+  const p = montar({ ...base, aceiteTexto: TEXTO_ACEITE_CONS })('consultoria global');
+  return p.consentimento === 'sim' && p.consentimento_texto === TEXTO_ACEITE_CONS;
+});
+t('A3', '3.15 payload: contato guardado antes do texto (só aceite: true) não afirma aceite nenhum, nem apaga o que a planilha tem', () => {
+  const p = montar({ ...base, aceite: true })('simulador');
+  return !('consentimento' in p) && !('consentimento_texto' in p);
+});
+t('A3', '3.15 o aceite guardado: gravado com o texto do formulário, e a tela de contato volta quando o texto não é o atual', () => {
+  const ligar = [...index.matchAll(/ligarForm\("([clk])-", \{([^}]*?)(?:, extra:[^}]*)?\}, async/g)];
+  const textos = Object.fromEntries(ligar.map(m => [m[1], (m[2].match(/texto: (\w+)/) || [])[1]]));
+  const aceiteAtual = new Function('contato', 'TEXTO_ACEITE', 'return ' + (index.match(/const aceiteAtual = (\(\) => [^;\r\n]*);/) || [, '() => false'])[1])
+  const vale = c => aceiteAtual(c, TEXTO_ACEITE)();
+  return textos.c === 'TEXTO_ACEITE' && textos.l === 'TEXTO_ACEITE' && textos.k === 'TEXTO_ACEITE_CONS' &&
+    /contato = \{[^}]*aceiteTexto: o\.texto[^}]*\};/.test(index) && /gravar\("p2050_lead", \{[^}]*aceiteTexto: contato\.aceiteTexto \} \}\);/.test(index) &&
+    /plano: aceiteAtual\(\)/.test(index) && /btnSeguir\(true, aceiteAtual\(\) \? "Ver meu relatório completo" : "Receber meu relatório completo", aceiteAtual\(\) \? "plano" : "contato"\)/.test(index) &&
+    vale({ email: 'a@b.co', aceiteTexto: TEXTO_ACEITE }) === true &&
+    vale({ email: 'a@b.co', aceiteTexto: TEXTO_ACEITE_CONS }) === false &&                       // aceitou em outro formulário
+    vale({ email: 'a@b.co', aceiteTexto: 'Aceito receber meu plano e conteúdos do Projeto 2050 por e-mail e WhatsApp. Posso sair quando quiser.' }) === false &&   // o texto antigo
+    vale({ email: 'a@b.co', aceite: true }) === false && vale({}) === false;                      // contato guardado sem texto, ou sem contato
+});
+t('A3', '3.15 enviarSimulacao só envia com texto de aceite guardado, e nenhum payload() leva o texto de outro formulário por argumento', () =>
+  /async function enviarSimulacao\(\)\{\s*if \(!contato\.email \|\| !contato\.aceiteTexto \|\| !simulacaoCompleta\(\)\) return;/.test(index) && !/payload\([^)]*TEXTO_ACEITE/.test(index));
+t('A3', '7. a frase do PDF é a do PRD, só desenhada quando o botão leva à Rivool, no trecho comum e no Pdf.gs gerado', () => {
+  const FRASE = 'Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O botão ao lado é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool.';
+  const i = index.indexOf('/* PDF-INICIO */'), f = index.indexOf('/* PDF-FIM */'), pdfGs = ler('receptor/Pdf.gs') || '';
+  const regra = /if \(d\.ctaUrl !== "https:\/\/" \+ d\.site\) quebra\(transparencia, "texto", 5\.6, lf\)\.slice\(0, 2\)\.forEach\(\(l, i\) => txt\(l, M, 292\.2 \+ i \* 2\.2, \{ s:5\.6, c:C\.apoioT \}\)\);/;
+  return [index.slice(i, f), pdfGs].every(c => c.includes('const transparencia = "' + FRASE + '";') && regra.test(c) && c.includes('caber(frase, M, 282.6,') && c.includes('caber(refaz, M, 288,') && c.includes('doc.link(M, 284.7, lf, 4.6'));
+});
+
 console.log('\n' + (feitos - falhas) + ' de ' + feitos + ' passaram' + (so ? ' (só ' + so + ')' : '') + '.');
 process.exit(falhas ? 1 : 0);

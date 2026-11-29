@@ -1969,9 +1969,9 @@ const OPC_DOLAR = [[0,"Nada"],[5,"Menos de 10%"],[17.5,"10% a 25%"],[40,"Mais de
 const OPC_APORTE = [[0,"Ainda não"],[500,"R$ 500"],[1000,"R$ 1 mil"],[2000,"R$ 2 mil"],[4000,"R$ 4 mil"],[8000,"R$ 8 mil"]];
 const FAIXAS_PATRIMONIO = ["Até R$ 300 mil","De R$ 300 mil a R$ 1 milhão","De R$ 1 a 5 milhões","De R$ 5 a 20 milhões","Acima de R$ 20 milhões"];
 const ANO = new Date().getFullYear();
-const TEXTO_ACEITE = "Aceito receber meu plano e conteúdos do Projeto 2050 por e-mail e WhatsApp. Posso sair quando quiser.";
-const TEXTO_ACEITE_CONS = "Aceito ser contatado pela equipe do Tiago Piassum por e-mail e WhatsApp sobre a Consultoria Global. Posso sair quando quiser.";
-const TEXTO_DADOS = "Usamos seu nome, e-mail e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Suas respostas ficam guardadas para montar seu Plano de Voo quando você entrar. Não vendemos nem compartilhamos seus dados. Para sair ou pedir a exclusão, responda qualquer mensagem nossa.";
+const TEXTO_ACEITE = "Aceito receber meu plano e conteúdos do Projeto 2050 por e-mail e WhatsApp, e que meus dados fiquem também no sistema da Rivool, como explica a política de privacidade. Posso sair quando quiser.";
+const TEXTO_ACEITE_CONS = "Aceito ser contatado pela equipe do Tiago Piassum e pelo time da Rivool por e-mail e WhatsApp sobre a Consultoria Global. Posso sair quando quiser.";
+const TEXTO_DADOS = "Usamos seu nome, e-mail e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Suas respostas ficam guardadas para montar seu Plano de Voo quando você entrar. Os dados ficam numa planilha do Google do Tiago Piassum, com uma cópia no sistema da Rivool, onde quem tem acesso à área de vendas vê a lista. Não vendemos seus dados. Para sair ou pedir a exclusão, responda qualquer e-mail do Projeto 2050.";
 
 /* ---------- formatação ---------- */
 const $ = (q, el) => (el || document).querySelector(q);
@@ -2073,19 +2073,22 @@ async function enviar(p){
   const fila = ler("p2050_pendentes"); if (!fila || !fila.length || !CONFIG.ENDPOINT) return;
   gravar("p2050_pendentes", []); for (const p of fila) await enviar(p);
 })();
+// Aceite de quem já deixou contato: vale só o texto atual do simulador. Outro formulário, texto antigo ou nenhum texto guardado: a tela de contato volta.
+const aceiteAtual = () => !!contato.email && contato.aceiteTexto === TEXTO_ACEITE;
 function assinaturaSim(){ return JSON.stringify([s.uf, s.custo, s.chute, s.pais, s.st, s.age, s.ret, s.investido, s.dolar, s.aporte]); }
 function simulacaoCompleta(){ return !!(s.uf && s.custo && s.chute !== null && s.pais && s.investido !== null && (s.investido === 0 || s.dolar !== null) && s.aporte !== null); }
-function payload(modo, textoAceite){
+function payload(modo){
   const p = {
     id: leadId, empresa: contato.empresa || "",
     nome: contato.nome || "", email: contato.email || "", whatsapp: contato.whatsapp || "",
-    consentimento: contato.aceite ? "sim" : "não", consentimento_texto: textoAceite || TEXTO_ACEITE,
     utm_source: origem.utm_source, utm_medium: origem.utm_medium, utm_campaign: origem.utm_campaign, utm_content: origem.utm_content,
     ref: origem.ref, indicado_por: origem.indicado_por, referrer: origem.referrer, pagina: urlBase(),
     dispositivo: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "celular" : "computador",
     instagram_app: /Instagram/i.test(navigator.userAgent) ? "sim" : "não"
   };
   if (modo) p.modo = modo;
+  // o texto que a pessoa marcou no formulário em que aceitou; sem ele (contato guardado antes de o texto ser guardado) o envio não afirma aceite nenhum
+  if (contato.aceiteTexto){ p.consentimento = "sim"; p.consentimento_texto = contato.aceiteTexto; }
   if (simulacaoCompleta()){
     const k = calcular(s), op = opcoesChute();
     Object.assign(p, {
@@ -2120,7 +2123,7 @@ function faltando(passo){
   const ok = {
     custo: !!s.uf, chute: !!s.custo, resposta: s.chute !== null, destino: s.chute !== null, estrada: !!s.pais,
     partida: true, aporte: s.investido !== null && (s.investido === 0 || s.dolar !== null),
-    calculando: s.aporte !== null, vida: s.aporte !== null, contato: true, plano: !!contato.email
+    calculando: s.aporte !== null, vida: s.aporte !== null, contato: true, plano: aceiteAtual()
   };
   const destino = { custo:"onde", chute:"custo", resposta:"chute", destino:"chute", estrada:"destino", aporte:"partida", calculando:"aporte", vida:"aporte", plano:"contato" };
   for (let i = 1; i <= pos; i++){ const p = precisa[i]; if (ok[p] === false) return destino[p]; }
@@ -2642,7 +2645,7 @@ const TELAS = {
           <div><span class="olho">Se você ficar no Brasil</span><p class="num">${brasil}</p></div>
         </div>
         <p class="sim-s">Falta a segunda metade: quanto do caminho o seu ritmo de hoje já cobre, e o que fecha a conta.</p>`,
-      acao: btnSeguir(true, contato.email ? "Ver meu relatório completo" : "Receber meu relatório completo", contato.email ? "plano" : "contato"),
+      acao: btnSeguir(true, aceiteAtual() ? "Ver meu relatório completo" : "Receber meu relatório completo", aceiteAtual() ? "plano" : "contato"),
       montar(){
         if (!animarVida) return;          // só na primeira vez que o resultado aparece, logo depois do cálculo
         animarVida = false;
@@ -2667,7 +2670,7 @@ const TELAS = {
         </form>`,
       acao: `<button type="submit" form="f-contato" class="sim-btn" id="c-enviar">Ver meu relatório</button>`,
       montar(){
-        ligarForm("c-", { whatsOpcional:true }, async () => {
+        ligarForm("c-", { whatsOpcional:true, texto: TEXTO_ACEITE }, async () => {
           if (simulacaoCompleta()) ultimaSimEnviada = assinaturaSim();
           envio = await enviar(payload("simulador"));
           evento("Lead", { content_name:"Simulador vida global" });
@@ -3089,16 +3092,16 @@ function ligarForm(pre, o, depois){
     if (o.extra) o.extra(marca);
     marca(g("aceite"), g("aceite").checked ? "" : "marque o aceite para continuar.");
     if (primeiro){ primeiro.focus(); return; }
-    contato = { nome: g("nome").value.trim(), email: g("email").value.trim().toLowerCase(), whatsapp: wd, aceite: true, empresa: g("empresa").value };
+    contato = { nome: g("nome").value.trim(), email: g("email").value.trim().toLowerCase(), whatsapp: wd, aceiteTexto: o.texto, empresa: g("empresa").value };
     if (!leadId) leadId = novoId();
-    gravar("p2050_lead", { id: leadId, chave: leadChave, contato: { nome: contato.nome, email: contato.email, whatsapp: contato.whatsapp, aceite: true } });
+    gravar("p2050_lead", { id: leadId, chave: leadChave, contato: { nome: contato.nome, email: contato.email, whatsapp: contato.whatsapp, aceiteTexto: contato.aceiteTexto } });
     pintaDegraus();
     const b = document.getElementById(pre + "enviar"); if (b){ b.disabled = true; b.textContent = "Enviando…"; }
     await depois();
   });
 }
 async function enviarSimulacao(){
-  if (!contato.email || !simulacaoCompleta()) return;
+  if (!contato.email || !contato.aceiteTexto || !simulacaoCompleta()) return;
   const assinatura = assinaturaSim();
   if (assinatura === ultimaSimEnviada) return;
   ultimaSimEnviada = assinatura;
@@ -3140,7 +3143,7 @@ function abrirLista(jovem){
       ${campoAceite("l-", TEXTO_ACEITE)}
       <div class="acao-fixa"><button type="submit" class="sim-btn" id="l-enviar">${jovem ? "Quero ser avisado" : "Entrar na lista"}</button></div>
     </form>`);
-  ligarForm("l-", { whatsOpcional:true }, async () => {
+  ligarForm("l-", { whatsOpcional:true, texto: TEXTO_ACEITE }, async () => {
     const p = payload(simulacaoCompleta() ? "lista + simulador" : "lista de espera");
     if (jovem) p.interesse_jovem = "sim";
     const r = await enviar(p);
@@ -3175,8 +3178,8 @@ function abrirConsultoria(){
   const faixa = $("#k-faixa");
   faixa.addEventListener("change", () => { faixa.setAttribute("aria-invalid", "false"); $("#k-faixa-erro").textContent = ""; });
   const eraNovo = !leadId;
-  ligarForm("k-", { whatsOpcional:false, extra: marca => marca(faixa, faixa.value ? "" : "escolha a faixa de patrimônio.") }, async () => {
-    const p = payload(eraNovo ? "consultoria global" : "", TEXTO_ACEITE_CONS);
+  ligarForm("k-", { whatsOpcional:false, texto: TEXTO_ACEITE_CONS, extra: marca => marca(faixa, faixa.value ? "" : "escolha a faixa de patrimônio.") }, async () => {
+    const p = payload(eraNovo ? "consultoria global" : "");
     Object.assign(p, { interesse_consultoria:"sim", patrimonio_faixa: faixa.value, consultoria_mensagem: $("#k-msg").value.trim() });
     const r = await enviar(p);
     evento("Lead", { content_name:"Consultoria Global" });
