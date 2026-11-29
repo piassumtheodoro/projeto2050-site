@@ -555,7 +555,7 @@ section{position:relative}
 /* ---------- bloco do Tiago: links dos fatos e das redes ---------- */
 .fatos a,.sobre-redes a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .sobre-redes{margin-top:20px;font-size:var(--t-apoio);font-weight:500;color:var(--apoio)}
-.sobre-redes a{color:var(--texto)}
+.sobre-redes a{color:var(--texto);display:inline-block;padding:13px 4px;margin:-13px -4px}   /* alvo de toque de 44 px; a margem negativa devolve o espaço, a linha não cresce */
 .duo-c > .legal{margin-top:20px}
 
 /* ---------- fecho (papel) ---------- */
@@ -576,7 +576,7 @@ section{position:relative}
    Cada medida é a largura da coluna dividida pela largura da palavra, com folga. De ~1280px em diante vale o tamanho de sempre. */
 @media (min-width:980px){
   .hero-t .l.virada{font-size:min(var(--t-heroi-virada),calc((100vw - 128px) * .118))}              /* "vida global" numa linha só */
-  #consultoria .titulo .t-virada{font-size:min(90px,calc((100vw - 168px) * .08))}   /* "planejamento" e "patrimonial" em duas linhas dentro da coluna */
+  #consultoria .titulo .t-virada{font-size:min(90px,calc((100vw - 168px) * .08))}   /* "planejamento" e "patrimonial" em duas linhas dentro da coluna. .08 = metade de (100vw - 168px), a coluna, dividida por 6,1, a largura da palavra em tamanhos de fonte, com 2% de folga; 90px é o teto: a palavra mede 549px e a coluna chega a 564px */
   #sobre-titulo .t-virada{font-size:min(var(--t-virada),calc((100vw - 168px) * .1142))}            /* "com você" numa linha só */
   .fecho .titulo .t-virada.g{font-size:min(var(--t-virada-g),calc((100vw - 144px) * .148))}        /* "número?" sem entrar na colagem */
 }
@@ -1710,7 +1710,7 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
     <!-- TABELA-DESTINOS-INICIO -->
 <details class="tabela rev">
   <summary><span class="t-fechada">Ver os 65 destinos</span><span class="t-aberta">Fechar a tabela</span></summary>
-  <div class="tabela-rolo">
+  <div class="tabela-rolo" role="region" aria-label="Tabela dos 65 destinos" tabindex="0">
     <table>
       <caption>Quanto custa por mês, em dólar, a vida de quem gasta R$&nbsp;20.000 por mês no Brasil, na média nacional, e o patrimônio que paga essa vida pela regra de retirada de 0,4% ao mês. Do menor custo ao maior.</caption>
       <thead><tr><th scope="col">Destino</th><th scope="col">Nível de preços (EUA = 1)</th><th scope="col">Custo por mês, US$</th><th scope="col">Patrimônio, US$</th></tr></thead>
@@ -1921,9 +1921,9 @@ const CONFIG = {
   WHATSAPP_GRUPO: "",      // link do grupo ou comunidade do lançamento (opcional)
   CONSULTORIA_URL: "",     // se preenchido, "Quero aplicar" abre este link (formulário externo, WhatsApp ou agenda) em vez do formulário da página
   CONSULTORIA_MIN_BRL: 1000000, // a partir deste valor investido, o relatório destaca a Consultoria Global
-  LIVRO_URL: "https://www.amazon.com.br/Declare-independ%C3%AAncia-matem%C3%A1tica-vidas-Brasil/dp/6586788072",           // link do livro na Amazon. Vazio = o botão não aparece.
+  LIVRO_URL: "https://www.amazon.com.br/Declare-independ%C3%AAncia-matem%C3%A1tica-vidas-Brasil/dp/6586788072", // link do livro na Amazon. Vazio = o botão não aparece.
   NEWSLETTER_URL: "",      // link da newsletter. Vazio = a linha não aparece no rodapé.
-  POLITICA_URL: "/privacidade/",        // política de privacidade (recomendado pela LGPD)
+  POLITICA_URL: "/privacidade/", // política de privacidade (recomendado pela LGPD)
   SITE_NOME: "projeto2050.com", // endereço escrito no rodapé do relatório em PDF
   CONTA_GLOBAL_URL: "https://rivool.finance/app/link-advisor/tiago-piassum",    // para onde vai o botão "Abra sua conta global" do PDF. Vazio = leva ao site acima.
   META_PIXEL_ID: "",       // Pixel da Meta (opcional)

@@ -30,7 +30,7 @@ function montar(html, eol) {
     INICIO,
     '<details class="tabela rev">',
     `  <summary><span class="t-fechada">Ver os ${linhas.length} destinos</span><span class="t-aberta">Fechar a tabela</span></summary>`,
-    '  <div class="tabela-rolo">',
+    `  <div class="tabela-rolo" role="region" aria-label="Tabela dos ${linhas.length} destinos" tabindex="0">`,
     '    <table>',
     `      <caption>Quanto custa por mês, em dólar, a vida de quem gasta ${brl(CUSTO)} por mês no Brasil, na média nacional, e o patrimônio que paga essa vida pela regra de retirada de ${retirada}% ao mês. Do menor custo ao maior.</caption>`,
     '      <thead><tr><th scope="col">Destino</th><th scope="col">Nível de preços (EUA = 1)</th><th scope="col">Custo por mês, US$</th><th scope="col">Patrimônio, US$</th></tr></thead>',

@@ -219,6 +219,10 @@ t('A1', '9. as quatro colunas, a legenda e a nota de baixo são as da seção 4'
     /creativecommons\.org\/licenses\/by\/4\.0\/deed\.pt-br/.test(bloco);
 });
 t('A1', '9. rodar _ferramentas/gerar_tabela_destinos.js sobre o arquivo não muda nada', () => require('../_ferramentas/gerar_tabela_destinos.js').gerar(index) === index);
+t('A1', '9. o bloco que rola a tabela é uma região com nome e entra na ordem do teclado, e o foco dele aparece', () =>
+  /<div class="tabela-rolo" role="region" aria-label="Tabela dos 65 destinos" tabindex="0">/.test(bloco) && /(^|[;}\s]):focus-visible\{outline:3px/.test(index));
+t('A1', '9. os links das redes do bloco do Tiago têm 44 px de altura de toque sem mudar o espaço que ocupam', () =>
+  /\.sobre-redes a\{[^}]*display:inline-block;padding:13px 4px;margin:-13px -4px/.test(index));
 t('A1', '9. o gerador da tabela escapa & < > do nome do país, e o apóstrofo fica como está', () => {
   const html = 'const CONFIG = {\n  PPC: 2, RETIRADA_MES: 0.004, CAMBIO: 5\n};\nconst PAISES = {\n  X: ["Côte d\'Ivoire & <b>Cia</b>", "XX", 0.5]\n};\n<!-- TABELA-DESTINOS-INICIO -->\n<!-- TABELA-DESTINOS-FIM -->';
   const feito = require('../_ferramentas/gerar_tabela_destinos.js').gerar(html);
