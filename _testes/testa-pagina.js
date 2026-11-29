@@ -245,6 +245,20 @@ t('A2', '10. as perguntas trazem ' + [esperado.prt, esperado.usa, esperado.cambi
   const f = texto(secao('faq'));
   return [esperado.prt, esperado.usa, esperado.cambio, esperado.nivelPrt, esperado.aporteUsd, esperado.aporteBrl].every(x => f.includes(x)) && f.includes(esperado.abaixoDoCambio + ' dos ' + N_DESTINOS);
 });
+// Guarda dos números digitados: o texto de #dolarizar e do FAQ é escrito à mão, e a tabela é gerada. Todo valor em US$ e R$ desses textos
+// tem de ser um dos que a conta dá hoje, e as premissas citadas (câmbio, retirada, retorno, 24 anos, R$ 20.000, 1,12 milhão) têm de bater com CONFIG.
+t('A2', '10. todo US$ e R$ de #dolarizar e do FAQ é um valor que a conta de CONFIG e PAISES dá hoje, e as premissas citadas batem', () => {
+  const okUsd = ['US$ ' + esperado.prt, 'US$ ' + esperado.usa, 'US$ ' + esperado.cambio, 'US$ ' + esperado.aporteUsd, 'US$ ' + esperado.numeroPrt];
+  const okBrl = ['R$ 20.000', 'R$ ' + esperado.aporteBrl, esperado.cambioTxt];
+  const cita = x => [...x.matchAll(/(US\$|R\$) [\d.,]+(?: milhão)?/g)].map(m => m[0].replace(/[.,]$/, ''));
+  const textos = [texto(secao('dolarizar')), texto(secao('faq'))];
+  const valores = textos.flatMap(cita);
+  const desconhecidos = valores.filter(v => !(v.startsWith('US$') ? okUsd : okBrl).includes(v));
+  if (desconhecidos.length) console.log('      valores sem conta: ' + desconhecidos.join(', '));
+  return valores.length > 10 && desconhecidos.length === 0 &&
+    textos.every(x => x.includes('24 anos') && x.includes('R$ 20.000') && x.includes('retorno de ' + esperado.retorno + ' ao ano')) &&
+    textos[1].includes(esperado.cambioTxt) && textos[1].includes('por ' + esperado.retirada + ' ao mês') && textos[1].includes('US$ ' + esperado.numeroPrt) && textos[0].includes('cerca de US$ ' + esperado.numeroPrt);
+});
 
 // ========== 11: a premissa de câmbio ==========
 titulo('11. Frases repetidas');
