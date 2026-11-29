@@ -13,6 +13,7 @@ const CUSTO = 20000;   // a vida do exemplo do topo da página, em R$ por mês n
 
 const bloco = (html, nome) => new Function('return ' + html.match(new RegExp('const ' + nome + ' = (\\{[\\s\\S]*?\\n\\});'))[1])();
 const fmt = v => Math.round(v).toLocaleString('pt-BR');   // o mesmo fmt() da página
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const brl = v => 'R$&nbsp;' + fmt(v), usd = v => 'US$&nbsp;' + fmt(v);
 const link = (url, nome) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${nome}</a>`;
 const OWID = 'https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us', BM = 'https://data.worldbank.org/indicator/PA.NUS.PPPC.RF';
@@ -34,7 +35,7 @@ function montar(html, eol) {
     `      <caption>Quanto custa por mês, em dólar, a vida de quem gasta ${brl(CUSTO)} por mês no Brasil, na média nacional, e o patrimônio que paga essa vida pela regra de retirada de ${retirada}% ao mês. Do menor custo ao maior.</caption>`,
     '      <thead><tr><th scope="col">Destino</th><th scope="col">Nível de preços (EUA = 1)</th><th scope="col">Custo por mês, US$</th><th scope="col">Patrimônio, US$</th></tr></thead>',
     '      <tbody>',
-    ...linhas.map(l => `        <tr><th scope="row">${l.nome}</th><td>${l.nivel.toFixed(4).replace('.', ',')}</td><td>${fmt(l.mes)}</td><td>${fmt(l.mes / CONFIG.RETIRADA_MES)}</td></tr>`),
+    ...linhas.map(l => `        <tr><th scope="row">${esc(l.nome)}</th><td>${l.nivel.toFixed(4).replace('.', ',')}</td><td>${fmt(l.mes)}</td><td>${fmt(l.mes / CONFIG.RETIRADA_MES)}</td></tr>`),
     '      </tbody>',
     '    </table>',
     '  </div>',

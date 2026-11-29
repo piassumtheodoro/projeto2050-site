@@ -219,6 +219,11 @@ t('A1', '9. as quatro colunas, a legenda e a nota de baixo são as da seção 4'
     /creativecommons\.org\/licenses\/by\/4\.0\/deed\.pt-br/.test(bloco);
 });
 t('A1', '9. rodar _ferramentas/gerar_tabela_destinos.js sobre o arquivo não muda nada', () => require('../_ferramentas/gerar_tabela_destinos.js').gerar(index) === index);
+t('A1', '9. o gerador da tabela escapa & < > do nome do país, e o apóstrofo fica como está', () => {
+  const html = 'const CONFIG = {\n  PPC: 2, RETIRADA_MES: 0.004, CAMBIO: 5\n};\nconst PAISES = {\n  X: ["Côte d\'Ivoire & <b>Cia</b>", "XX", 0.5]\n};\n<!-- TABELA-DESTINOS-INICIO -->\n<!-- TABELA-DESTINOS-FIM -->';
+  const feito = require('../_ferramentas/gerar_tabela_destinos.js').gerar(html);
+  return feito.includes('<th scope="row">Côte d\'Ivoire &amp; &lt;b&gt;Cia&lt;/b&gt;</th>') && !feito.slice(feito.indexOf('TABELA-DESTINOS-INICIO')).includes('<b>');
+});
 
 // ========== 10: os números do texto ==========
 titulo('10. Números do texto estático');
@@ -392,6 +397,15 @@ t('A2', '6. nenhum fato do bloco que a página não mostre: a descrição e o ca
     no('WebApplication').featureList.some(f => f.includes(N_DESTINOS + ' destinos')) && no('Organization').description.includes('20 trilhas') && v.includes('20 trilhas') &&
     no('Service').description.includes('patrimônio a partir de R$ 1 milhão') && v.includes('patrimônio a partir de R$ 1 milhão') &&
     new RegExp(esperado.retirada.replace('.', ',') + ' ao mês').test(no('WebApplication').featureList.join(' ')) && v.includes('regra de retirada de ' + esperado.retirada);
+});
+t('A2', '6. o gerador dos dados estruturados decodifica entidades (&eacute;, &rsquo;, &#8212;, &amp;lt;), escapa todo < do JSON e recusa entidade que não conhece', () => {
+  const { gerar } = require('../_ferramentas/gerar_dados_estruturados.js');
+  const modelo = r => '<script type="application/ld+json">{"@graph":[{"@type":"FAQPage","mainEntity":[]}]}</script>\n<section id="faq"><details><summary>P&eacute;? &lt;b&gt;</summary><p>Voc&ecirc; d&rsquo;&#233; &#x2014; &amp;lt; &lt;/script&gt;</p>' + r + '</details></section>';
+  const feito = gerar(modelo(''));
+  const bloco = feito.slice(feito.indexOf('>') + 1, feito.indexOf('</script>'));
+  const q = JSON.parse(bloco)['@graph'][0].mainEntity[0];
+  let recusou = false; try { gerar(modelo('<p>&naoexiste;</p>')); } catch (e) { recusou = true; }
+  return q.name === 'Pé? <b>' && q.acceptedAnswer.text === 'Você d’é — &lt; </script>' && !bloco.includes('<') && recusou;
 });
 t('A2', '6. as perguntas do bloco são idênticas às do #faq, e rodar _ferramentas/gerar_dados_estruturados.js sobre o arquivo não muda nada', () => require('../_ferramentas/gerar_dados_estruturados.js').gerar(index) === index);
 

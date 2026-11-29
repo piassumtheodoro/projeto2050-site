@@ -12,8 +12,17 @@ const fs = require('fs'), path = require('path');
 const ABRE = '<script type="application/ld+json">', FECHA = '</script>';
 
 // o mesmo texto que o teste compara: tags viram espaço, entidades viram o caractere, espaços se juntam
-const ENT = { '&nbsp;': ' ', '&amp;': '&', '&quot;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>' };
-const texto = h => h.replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&amp;|&quot;|&#39;|&lt;|&gt;/g, e => ENT[e]).replace(/\s+/g, ' ').replace(/ ([.,;!?])/g, '$1').trim();
+// Decodifica as numéricas (&#233; &#xE9;), as nomeadas de NOMES e as acentuadas (&eacute; &atilde; &ccedil;); entidade que não conhece é erro, para não ir crua ao JSON.
+const NOMES = { nbsp: ' ', amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', ndash: '–', mdash: '—', hellip: '…', ordm: 'º', ordf: 'ª', copy: '©' };
+const MARCA = { acute: '́', grave: '̀', circ: '̂', tilde: '̃', uml: '̈', cedil: '̧' };
+const entidade = (e, n) => {
+  if (n[0] === '#') return String.fromCodePoint(n[1] === 'x' || n[1] === 'X' ? parseInt(n.slice(2), 16) : +n.slice(1));
+  const acento = n.match(/^([A-Za-z])(acute|grave|circ|tilde|uml|cedil)$/);
+  if (acento) return (acento[1] + MARCA[acento[2]]).normalize('NFC');
+  if (n in NOMES) return NOMES[n];
+  throw new Error('Entidade HTML que o gerador não conhece: ' + e);
+};
+const texto = h => h.replace(/<[^>]*>/g, ' ').replace(/&(#?\w+);/g, entidade).replace(/\s+/g, ' ').replace(/ ([.,;!?])/g, '$1').trim();
 
 function perguntas(html) {
   const faq = html.match(/<section[^>]*\bid="faq"[\s\S]*?<\/section>/);
@@ -33,7 +42,7 @@ function gerar(html) {
   const faq = dados['@graph'].find(n => n['@type'] === 'FAQPage');
   if (!faq) throw new Error('O bloco não tem o FAQPage.');
   faq.mainEntity = perguntas(html);
-  return html.slice(0, ini) + eol + JSON.stringify(dados, null, 2).replace(/\n/g, eol) + eol + html.slice(fim);
+  return html.slice(0, ini) + eol + JSON.stringify(dados, null, 2).replace(/</g, '\\u003c').replace(/\n/g, eol) + eol + html.slice(fim);
 }
 
 module.exports = { gerar };
