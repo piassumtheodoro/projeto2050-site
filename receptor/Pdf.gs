@@ -643,10 +643,13 @@ function desenharRelatorio(doc, d){
   /* faixa de baixo: a conclusão e o botão com área clicável */
   const bL = 66, bX = W - M - bL, bY = 279.5, bA = 13, lf = bX - M - 6;
   const frase = d.chegou ? "No ritmo de hoje, você passa da sua vida global." : "Com " + brl(d.extraBRL) + " a mais por mês, você chega a 100% aos " + d.ret + ".";
-  caber(frase, M, 284, { f:"forte", s:10.5, c:C.papel, w:lf, min:8 });
+  caber(frase, M, 282.6, { f:"forte", s:10.5, c:C.papel, w:lf, min:8 });
   const refaz = "Refaça a conta em " + d.site;
-  caber(refaz, M, 290.5, { s:8, c:C.apoioT, w:lf, min:7 });
-  doc.link(M, 287.2, lf, 4.6, { url: "https://" + d.site });
+  caber(refaz, M, 288, { s:8, c:C.apoioT, w:lf, min:7 });
+  doc.link(M, 284.7, lf, 4.6, { url: "https://" + d.site });
+  /* transparência: só quando o botão leva à Rivool (sem CONTA_GLOBAL_URL ele leva ao site e a frase não se aplica) */
+  const transparencia = "Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O botão ao lado é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool.";
+  if (d.ctaUrl !== "https://" + d.site) quebra(transparencia, "texto", 5.6, lf).slice(0, 2).forEach((l, i) => txt(l, M, 292.2 + i * 2.2, { s:5.6, c:C.apoioT }));
   fundo(C.papel); doc.roundedRect(bX, bY, bL, bA, 1.2, 1.2, "F");
   txt(d.ctaTexto, bX + 8, bY + 8, { f:"forte", s:9.5, c:C.tinta });
   const sX = bX + bL - 13, sY = bY + bA / 2;
