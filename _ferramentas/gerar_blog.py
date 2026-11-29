@@ -464,7 +464,7 @@ def html_cartao(a, link_categoria, eager=False, sizes='(min-width:980px) 373px, 
     tag = '<span class="tag">%s</span>' % (('<a href="/blog/categoria/%s/">%s</a>' % (a.categoria, CAT_NOME[a.categoria])) if link_categoria else CAT_NOME[a.categoria])
     return ('<article class="cartao clicavel"><img class="card-capa" src="/img/blog/%s-640.jpg" srcset="/img/blog/%s-640.jpg 640w, /img/blog/%s.jpg 1200w" '
             'sizes="%s" alt="" width="640" height="360"%s>'
-            '<div class="cartao-c">%s<h3><a href="/blog/%s/">%s</a></h3><p class="res">%s</p><p class="meta">%s · %s · %d min de leitura</p></div></article>'
+            '<div class="cartao-c">%s<h2><a href="/blog/%s/">%s</a></h2><p class="res">%s</p><p class="meta">%s · %s · %d min de leitura</p></div></article>'
             % (a.slug, a.slug, a.slug, sizes, '' if eager else ' loading="lazy"', tag, a.slug, esc(a.titulo), esc(a.resumo), PRIMEIRO_NOME, data_curta(a.publicado), a.minutos))
 
 

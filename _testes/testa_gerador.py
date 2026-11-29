@@ -647,7 +647,7 @@ class Quinze(Base):
         self.assertNotIn('Anterior', re.search(r'<nav[^>]*aria-label="Paginação".*?</nav>', r.le('blog/index.html'), re.S).group(0))
         self.assertNotIn('Próxima', re.search(r'<nav[^>]*aria-label="Paginação".*?</nav>', r.le('blog/pagina/3/index.html'), re.S).group(0))
         # a ordem: mais novo primeiro por publicado
-        titulos = re.findall(r'<h3><a href="/blog/([^/]*)/">', r.le('blog/index.html'))
+        titulos = re.findall(r'<h2><a href="/blog/([^/]*)/">', r.le('blog/index.html'))
         self.assertEqual(titulos[0], 'artigo-numero-19')
         self.assertEqual(titulos, ['artigo-numero-%02d' % n for n in range(19, 10, -1)])
 
@@ -913,6 +913,17 @@ class Correcoes(Base):
         self.assertRecusa(estraga(exemplo(), 'destino: PRT', 'destino: [PRT]'), self.E6 % 'conta')
 
     # --- estrutura e acabamento
+    def test_titulos_dos_cartoes_sao_h2(self):
+        r = self.repo(artigos=False)
+        for n in range(2):
+            s, t = fake(n)
+            r.artigo(s, t)
+        self.assertEqual(r.gerar().recusas, [])
+        for rel in ('blog/index.html', 'blog/artigo-numero-00/index.html'):
+            h = r.le(rel)
+            self.assertRegex(h, r'<div class="cartao-c"><span class="tag">.*?</span><h2><a href="/blog/')
+            self.assertNotIn('<h3><a href="/blog/', h)
+
     def test_aviso_quando_o_date_modified_vem_do_mapa(self):
         r = self.repo()
         self.assertTrue([a for a in r.gerar().avisos if 'dateModified' in a])
