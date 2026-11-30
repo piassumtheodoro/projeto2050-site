@@ -71,7 +71,7 @@ fonte: Simulador do Projeto 2050, com retirada de 0,4% ao mês e câmbio de refe
 fonte_url: https://www.projeto2050.com/#simulador
 ```
 
-Em reais, são cerca de R$ 3,76 milhões no Paraguai, R$ 6,06 milhões em Portugal e R$ 10,84 milhões nos Estados Unidos. O Brasil é o ponto de partida da conta, e os 65 destinos do simulador são os países para onde essa vida pode ser levada.
+Em reais, são cerca de R$ 3,76 milhões no Paraguai, R$ 6,06 milhões em Portugal e R$ 10,84 milhões nos Estados Unidos. O Brasil é o ponto de partida da conta, e os [65 destinos](/dados/) do simulador são os países para onde essa vida pode ser levada.
 
 Os níveis de preços são de 2024 e vêm do Banco Mundial. Ele usa como base o [Programa de Comparação Internacional de 2021](https://www.cepal.org/sites/default/files/2026-07/dia-1-11.20_icp-2024-cycle-global-overview_2026-06-23.pdf), e a série aberta está no [Our World in Data](https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us).
 

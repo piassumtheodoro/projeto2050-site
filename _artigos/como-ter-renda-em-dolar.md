@@ -54,7 +54,7 @@ fontes:
 
 ## Como ter renda em dólar?
 
-Ter renda em dólar é receber, em dólar, juros, dividendos ou um rendimento variável, que é o que muda de valor, de um patrimônio que está em dólar. Os textos sobre o assunto misturam duas perguntas, de onde o dinheiro sai e de que tamanho precisa ser o patrimônio, e deixam o leitor com uma taxa de rendimento e sem a conta. Este guia separa as duas, sem número de rendimento, e mostra a conta do [simulador do Projeto 2050](/#sim). Uma seção trata da renda da Rivool, plataforma de dólar e ativos digitais de que o autor, Tiago Piassum, é CEO.
+Ter renda em dólar é receber, em dólar, juros, dividendos ou um rendimento variável, que é o que muda de valor, de um [patrimônio que está em dólar](/dolarizar-patrimonio/). Os textos sobre o assunto misturam duas perguntas, de onde o dinheiro sai e de que tamanho precisa ser o patrimônio, e deixam o leitor com uma taxa de rendimento e sem a conta. Este guia separa as duas, sem número de rendimento, e mostra a conta do [simulador do Projeto 2050](/#sim). Uma seção trata da renda da Rivool, plataforma de dólar e ativos digitais de que o autor, Tiago Piassum, é CEO.
 
 ## De onde pode vir renda em dólar?
 

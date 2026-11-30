@@ -558,6 +558,9 @@ class Quinze(Base):
         for n in range(10):
             s, t = fake(n)
             r.artigo(s, t)
+        for pasta in ('dados', 'dolarizar-patrimonio'):  # o rodapé leva a elas; o que se confere aqui é que o endereço existe
+            (r.raiz / pasta).mkdir()
+            (r.raiz / pasta / 'index.html').write_text('<!doctype html>', encoding='utf-8')
         self.assertEqual(r.gerar().recusas, [])
         paginas = [p for p in (r.raiz / 'blog').rglob('index.html')]
         self.assertGreater(len(paginas), 12)
@@ -594,8 +597,8 @@ class Quinze(Base):
         for n in range(2):
             s, t = fake(n)
             r.artigo(s, t)
-        mod = '2026-11-30'
-        r.index(lambda x: estraga(x, '"dateModified": "2026-11-29"', '"dateModified": "%s"' % mod))
+        mod = '2026-12-01'
+        r.index(lambda x: estraga(x, '"dateModified": "2026-11-30"', '"dateModified": "%s"' % mod))
         self.assertEqual(r.gerar().recusas, [])
         sm = r.le('sitemap.xml')
         locs = re.findall(r'<url>\s*<loc>([^<]*)</loc>\s*<lastmod>([^<]*)</lastmod>\s*</url>', sm)
@@ -866,6 +869,12 @@ class Correcoes(Base):
         _, h = self.gerado()
         self.assertIn('© <span id="ano">2026</span> Tiago Piassum', h)
         self.assertIn('document.getElementById("ano").textContent=new Date().getFullYear()', h)
+
+    def test_links_do_fim_do_rodape_batem_com_os_da_pagina_inicial(self):
+        r, h = self.gerado()
+        fim = lambda s: re.findall(r'<a href="([^"#]*)"', re.search(r'<div class="rodape-fim">(.*?)</div>', s, re.S).group(1))
+        self.assertEqual(fim(h), fim(r.le('index.html')))
+        self.assertEqual(fim(h)[:3], ['/dados/', '/dolarizar-patrimonio/', '/blog/'])
 
     def test_link_da_newsletter_mantem_o_aria_hidden_da_seta(self):
         _, h = self.gerado(index=lambda x: estraga(x, 'NEWSLETTER_URL: "",', 'NEWSLETTER_URL: "https://news.exemplo/x",'))
