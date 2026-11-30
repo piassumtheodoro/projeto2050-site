@@ -75,7 +75,7 @@ O gerador é dono de `blog/` e do `sitemap.xml`, e das pastas das páginas só e
 
 O `index.html` manda. O `css/site.css` é extraído do `<style>` dele (menu, rodapé, títulos e o resto do que o blog usa) e o `_modelos/rodape.html` usa as mesmas classes (`rodape-t` no título do rodapé). Quando o estilo da página inicial mudar, a extração acompanha. O teste `test_15_1_03` compara os tokens e o `test_15_1_03d` confere que o corte do `@media` do menu (hoje 1.220 px, medido com sete itens) é o mesmo nos dois.
 
-O gerador lê do `index.html` o menu (`nav.menu`), os links das redes e o aviso legal do rodapé (`footer.rodape`), o ano, o `CONFIG`, o `PAISES` e o `dateModified`. Se a marcação dessas partes mudar de forma, o gerador diz qual parte não achou (recusa em `index.html`).
+O gerador lê do `index.html` o menu (`nav.menu`), os links das redes e o aviso legal do rodapé (`footer.rodape`), o ano, o `CONFIG`, o `PAISES` e o `dateModified`. Se a marcação dessas partes mudar de forma, o gerador diz qual parte não achou (recusa em `index.html`). Os links do fim do rodapé (Dados, Dolarização e Blog) ficam fixos em `rodape_html`, e um teste confere que batem com os de `.rodape-fim` do `index.html`: link novo ali pede a mesma mudança no gerador.
 
 ## Antes do merge
 
