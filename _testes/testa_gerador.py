@@ -6,6 +6,7 @@ Cada teste trabalha numa cópia do repositório numa pasta temporária. Os artig
 import hashlib
 import html
 import json
+import math
 import re
 import shutil
 import sys
@@ -1283,6 +1284,162 @@ class Paginas(Base):
         self.assertEqual(antes, tudo())
         self.assertEqual(sha(r.raiz / 'index.html'), sha_index)
         self.assertIn(PSLUG + '/index.html', antes)
+
+DADOS = estraga(PAGINA, '```acao', '```destinos\n```\n\n```destinos-frases\n```\n\n```acao')
+DESCRICAO_DADOS = ('Quanto custa em dólar, em %d destinos, a vida de quem gasta R$ 20 mil por mês no Brasil, e o patrimônio que paga essa vida. '
+                   'Com método e fontes.')
+
+
+def meio(x):
+    return math.floor(x + 0.5)   # o Math.round do JavaScript, escrito de novo aqui para a conta do teste não depender do gerador
+
+
+def milhar(x):
+    return '{:,}'.format(meio(x)).replace(',', '.')
+
+
+def dados_do_index(idx):
+    """O CONFIG e o PAISES lidos do index.html por conta própria: as três premissas e {nome: nível}."""
+    cfg = {k: float(re.search(r'\b%s:\s*([\d.]+)' % k, idx).group(1)) for k in ('CAMBIO', 'PPC', 'RETIRADA_MES')}
+    return cfg, {n: float(v) for n, v in re.findall(r'[A-Z]{3}:\["([^"]+)","[^"]+",([\d.]+),"[a-z]+"\]', idx)}
+
+
+def paises_mini(corpo):
+    return lambda t: re.sub(r'const PAISES = \{.*?\n\};', lambda _: 'const PAISES = {\n  %s\n};' % corpo, t, flags=re.S)
+
+
+def frases_de(h):
+    depois = h.split('<h2 id="o-que-a-tabela-mostra">O que a tabela mostra?</h2>')[1]
+    return [html.unescape(f).replace('\xa0', ' ') for f in re.findall(r'<p>(.*?)</p>', depois)[:5]]
+
+
+class DestinosEmPagina(Base):
+    def gerado(self, texto=DADOS, **kw):
+        r = self.repo(artigos=False, **kw)
+        r.pagina(PSLUG, texto)
+        res = r.gerar()
+        self.assertEqual(res.recusas, [], res.recusas)
+        return r, r.le(PSLUG + '/index.html')
+
+    def recusado(self, texto):
+        r = self.repo(artigos=False)
+        r.pagina(PSLUG, texto)
+        res = r.gerar()
+        self.assertFalse(res.escrito)
+        return [m for _, m in res.recusas]
+
+    def test_15_1_p07_tabela_igual_a_da_pagina_inicial(self):
+        r, h = self.gerado()
+        idx = r.le('index.html')
+        casa = idx.split('<!-- TABELA-DESTINOS-INICIO -->')[1].split('<!-- TABELA-DESTINOS-FIM -->')[0]
+        esperadas = re.findall(r'<tr><th scope="row">(.*?)</th><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', casa)
+        _, paises = dados_do_index(idx)
+        self.assertEqual(len(esperadas), len(paises))
+        tabela = re.search(r'<div class="tb" role="region" tabindex="0" aria-label="([^"]*)"><table>(.*?)</table></div>', h, re.S)
+        self.assertTrue(tabela, 'a tabela dentro da moldura que rola e tem foco')
+        self.assertIn('Tabela', tabela.group(1))
+        self.assertEqual(re.findall(r'<th scope="col">(.*?)</th>', tabela.group(2)), re.findall(r'<th scope="col">(.*?)</th>', casa))
+        linhas = re.findall(r'<tr><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', tabela.group(2))
+        self.assertEqual(linhas, esperadas, 'cada célula, na mesma ordem')
+        legenda = html.unescape(re.search(r'<caption>(.*?)</caption>', casa).group(1))
+        self.assertIn(legenda.replace('\xa0', ' '), html.unescape(h).replace('\xa0', ' '), 'a legenda da página inicial')
+
+    def test_15_1_p08_frases_batem_com_a_conta_sem_partir_do_arredondado(self):
+        r, h = self.gerado()
+        cfg, paises = dados_do_index(r.le('index.html'))
+        ppc = cfg['PPC']
+        ordem = sorted(paises, key=lambda n: (20000 / ppc * paises[n], n))
+        acima = [n for n in ordem if paises[n] > 1]
+        ref = 20000 / cfg['CAMBIO']
+        menos = sum(1 for n in paises if 20000 / ppc * paises[n] < ref)
+        pt = paises['Portugal']
+        self.assertEqual(len(acima), 2)
+        esperadas = [
+            'O destino de menor custo é %s, com US$ %s por mês, e o de maior custo é %s, com US$ %s.'
+            % (ordem[0], milhar(20000 / ppc * paises[ordem[0]]), ordem[-1], milhar(20000 / ppc * paises[ordem[-1]])),
+            'Em %d dos %d destinos, a vida custa menos em dólar do que os mesmos R$ 20.000 convertidos pelo câmbio de referência do simulador, R$ %s, que dão US$ %s. '
+            'Nos outros %d, custa mais.' % (menos, len(paises), ('%.2f' % cfg['CAMBIO']).replace('.', ','), milhar(ref), len(paises) - menos),
+            '%s e %s têm nível de preços acima do dos Estados Unidos.' % tuple(acima),
+            'Para quem gasta R$ 10.000 por mês, os valores são a metade, e para quem gasta R$ 30.000, uma vez e meia. Em Portugal, US$ %s e US$ %s por mês.'
+            % (milhar(10000 / ppc * pt), milhar(30000 / ppc * pt)),
+            'A conta é o gasto em reais dividido por %s, o fator de poder de compra do Brasil, e multiplicado pelo nível de preços do destino.'
+            % ('%g' % ppc).replace('.', ',')]
+        self.assertEqual(frases_de(h), esperadas)
+        with self.subTest('a Indonésia, o caso do PRD'):
+            idn = paises['Indonésia']
+            self.assertEqual((meio(10000 / ppc * idn), meio(20000 / ppc * idn) / 2), (1202, 1202.5), 'a metade do arredondado daria 1.203')
+        with self.subTest('nenhum, um e três acima do nível dos EUA'):
+            base = 'PRT:["Portugal","em",0.5,"europa"], EGY:["Egito","no",0.25,"africa"], USA:["Estados Unidos","nos",1,"norte"]'
+            casos = (('', 'Nenhum destino tem nível de preços acima do dos Estados Unidos.'),
+                     (', CHE:["Suíça","na",1.25,"europa"]', 'Suíça tem nível de preços acima do dos Estados Unidos.'),
+                     (', CHE:["Suíça","na",1.25,"europa"], GBR:["Reino Unido","no",1.5,"europa"], ISL:["Islândia","na",1.1,"europa"]',
+                      'Islândia, Suíça e Reino Unido têm nível de preços acima do dos Estados Unidos.'))
+            for extra, frase in casos:
+                _, h2 = self.gerado(index=paises_mini(base + extra))
+                self.assertEqual(frases_de(h2)[2], frase)
+            self.assertTrue(frases_de(h2)[1].startswith('Em 1 dos 6 destinos'), 'só o Egito custa menos que os R$ 20.000 pelo câmbio')
+        with self.subTest('sem Portugal em PAISES'):
+            r2 = self.repo(artigos=False, index=paises_mini('USA:["Estados Unidos","nos",1,"norte"]'))
+            r2.pagina(PSLUG, DADOS)
+            self.assertIn('o bloco destinos-frases dá o exemplo de Portugal, e Portugal não está em PAISES.', [m for _, m in r2.gerar().recusas])
+
+    def test_15_1_p09_valor_em_dolar_que_a_tabela_nao_gera_e_recusado(self):
+        r, _ = self.gerado()
+        cfg, paises = dados_do_index(r.le('index.html'))
+        custo_pt = meio(20000 / cfg['PPC'] * paises['Portugal'])
+        pat_pt = meio(20000 / cfg['PPC'] * paises['Portugal'] / cfg['RETIRADA_MES'])
+        idn_10 = meio(10000 / cfg['PPC'] * paises['Indonésia'])
+        ok = 'A vida custa US$ %s por mês e o patrimônio é US$ %s. Para R$ 10 mil, a Indonésia dá US$ %s.' % (milhar(custo_pt), milhar(pat_pt), milhar(idn_10))
+        self.gerado(estraga(DADOS, 'A conta parte', ok + ' A conta parte'))
+        msg = 'o valor US$ %s não é o custo nem o patrimônio de nenhum destino para R$ 10, 20 ou 30 mil. Na página de dados só entra valor em dólar que a tabela gera.'
+        with self.subTest('metade do arredondado'):
+            self.assertIn(msg % '1.203', self.recusado(estraga(DADOS, 'A conta parte', 'A Indonésia dá US$ 1.203 para R$ 10 mil. A conta parte')))
+        with self.subTest('o câmbio de referência só vive no bloco gerado'):
+            self.assertIn(msg % '3.704', self.recusado(estraga(DADOS, 'A conta parte', 'Pelo câmbio seriam US$ 3.704. A conta parte')))
+        with self.subTest('com decimal e com mil'):
+            self.assertIn(msg % '4.486,50', self.recusado(estraga(DADOS, 'A conta parte', 'São US$ 4.486,50. A conta parte')))
+            self.assertIn(msg % '2.164 mil', self.recusado(estraga(DADOS, 'A conta parte', 'São US$ 2.164 mil. A conta parte')))
+        with self.subTest('resposta, descrição e pergunta também'):
+            self.assertIn(msg % '10', self.recusado(estraga(DADOS, 'O número que sai', 'São US$ 10. O número que sai')))
+            self.assertIn(msg % '11', self.recusado(estraga(DADOS, 'Entenda como', 'Por US$ 11, entenda como')))
+            self.assertIn(msg % '12', self.recusado(estraga(DADOS, 'revisao: anual\n', 'revisao: anual\n' + PERGUNTAS.replace('Primeira resposta.', 'Custa US$ 12.'))))
+        with self.subTest('sem o bloco destinos vale o que o time escreve'):
+            self.gerado(estraga(PAGINA, 'A conta parte', 'São US$ 10. A conta parte'))
+
+    def test_15_1_p09b_numero_de_destinos_do_titulo_e_da_descricao(self):
+        r, _ = self.gerado()
+        total = len(dados_do_index(r.le('index.html'))[1])
+        titulo = 'titulo: Custo de vida em dólar em %d destinos'
+        descricao = 'descricao: ' + DESCRICAO_DADOS
+        certo = estraga(estraga(DADOS, linha(DADOS, 'titulo'), titulo % total), linha(DADOS, 'descricao'), descricao % total)
+        self.gerado(certo)
+        e = 'o campo %s diz %d destinos, e o PAISES do index.html tem %d.'
+        self.assertIn(e % ('titulo', total - 1, total), self.recusado(estraga(certo, titulo % total, titulo % (total - 1))))
+        self.assertIn(e % ('descricao', total + 1, total), self.recusado(estraga(certo, descricao % total, descricao % (total + 1))))
+
+    def test_15_1_p11_blocos_de_destinos_so_em_pagina(self):
+        for nome in ('destinos', 'destinos-frases'):
+            with self.subTest(nome):
+                texto = estraga(exemplo(), '```acao', '```%s\n```\n\n```acao' % nome)
+                self.assertIn('o bloco %s só vale em página própria, e não em artigo.' % nome, self.recusas(texto)[0])
+        with self.subTest('com campo dentro'):
+            self.assertIn('o bloco destinos está fora da regra da seção 7.2.', self.recusado(estraga(PAGINA, '```acao', '```destinos\nx: 1\n```\n\n```acao')))
+
+    def test_15_1_p12b_dataset_da_pagina_de_dados(self):
+        r, h = self.gerado()
+        grafo = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S).group(1))['@graph']
+        g = {n['@type']: n for n in grafo}
+        self.assertEqual(sorted(g), ['BreadcrumbList', 'Dataset', 'WebPage'])
+        d = g['Dataset']
+        self.assertEqual((d['name'], d['description']), (g['WebPage']['name'], g['WebPage']['description']))
+        self.assertTrue(50 <= len(d['description']) <= 5000)
+        self.assertEqual(d['creator'], g['WebPage']['author'])
+        self.assertEqual((d['temporalCoverage'], d['spatialCoverage'], d['dateModified']),
+                         ('2024', '%d destinos' % len(dados_do_index(r.le('index.html'))[1]), '2026-11-29'))
+        self.assertEqual(d['isBasedOn'], ['https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us', 'https://data.worldbank.org/indicator/PA.NUS.PPPC.RF'])
+        self.assertNotIn('license', d)
+        self.assertNotIn('license', h)
+        self.assertNotIn('Dataset', self.gerado(PAGINA)[1], 'sem o bloco destinos não há Dataset')
 
 
 if __name__ == '__main__':

@@ -34,6 +34,7 @@ MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', '
 MESES_EXTENSO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 E8 = 'o link %s não leva a uma página do site.'
 URL_BANCO_MUNDIAL = 'https://data.worldbank.org/indicator/PA.NUS.PPPC.RF'
+URL_OWID = 'https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us'
 
 # As cinco categorias, com a primeira e a segunda frase de cada página de categoria (PRD 8, 5.3).
 CATEGORIAS = [
@@ -78,6 +79,9 @@ SETA = ('<svg class="seta" viewBox="0 0 24 24" width="%d" height="%d" fill="none
 OBRIGATORIOS = ['titulo', 'slug', 'categoria', 'tipo', 'resumo', 'resposta', 'publicado', 'atualizado', 'revisao', 'capa_alt']
 ESCOLHAS = {'tipo': ('pergunta', 'guia'), 'revisao': ('trimestral', 'anual')}
 BLOCOS = ('conta', 'acao', 'tabela', 'rivool')
+BLOCOS_PAGINA = ('destinos', 'destinos-frases')   # só valem em página própria (PRD 9, 8.2); não levam campo, o gerador monta tudo do PAISES
+GASTOS_DESTINOS = (10000, 20000, 30000)   # a tabela é a de R$ 20 mil; as frases e a regra do número digitado usam os três (PRD 9, 5.2 e 5.3)
+TITULO_FRASES = 'O que a tabela mostra?'
 OBRIGATORIOS_PAGINA = ['titulo', 'slug', 'trilha', 'descricao', 'resposta', 'publicado', 'atualizado', 'revisao']
 SLUG_PAGINA = r'[a-z0-9]+(-[a-z0-9]+)*'   # sem "--": o slug vai dentro de um comentário HTML
 # a marca que o modelo pagina.html deixa na página; é ela que diz que a pasta é do gerador (PRD 9, 8.3)
@@ -326,13 +330,17 @@ def patrimonio_texto(x):
     return 'cerca de US$ %s mil' % n0(x / 1e3)
 
 
+def cambio_texto(site):
+    return ('%.2f' % site.cambio if round(site.cambio, 2) == site.cambio else repr(site.cambio)).replace('.', ',')
+
+
 def calcular_conta(site, destino, custo, anos):
     nome, prep, nivel = site.paises[destino]
     usd = custo / site.ppc * nivel
     ref = custo / site.cambio
     pat = usd / site.retirada
     r_ret, r_ano = num_pt(site.retirada * 100, 3) + '%', num_pt(site.retorno * 100, 3) + '%'
-    cambio_txt = ('%.2f' % site.cambio if round(site.cambio, 2) == site.cambio else repr(site.cambio)).replace('.', ',')
+    cambio_txt = cambio_texto(site)
     passos = [
         ('01', 'Poder de compra, não câmbio',
          'R$ %s por mês no Brasil compram %s %s o mesmo que US$ %s por mês. Pelo câmbio de referência do simulador, R$ %s, seriam US$ %s.'
@@ -413,6 +421,58 @@ def html_tabela(d):
          % (attr(d['legenda']), ''.join('<th scope="col">%s</th>' % esc(c) for c in cols),
             ''.join('<tr>%s</tr>' % ''.join('<td>%s</td>' % celula(c) for c in l) for l in linhas)))
     return t + '<p class="legal"><span>%s</span><a href="%s" target="_blank" rel="noopener">%s</a></p>' % (esc(d['legenda']), attr(d['fonte_url']), esc(d['fonte']))
+
+
+def destinos_ordenados(site, gasto=20000):
+    """(nome, nível, custo por mês em US$ sem arredondar), do menor custo ao maior: a conta e a ordem de gerar_tabela_destinos.js."""
+    return sorted(((n, niv, gasto / site.ppc * niv) for n, _, niv in site.paises.values()), key=lambda l: (l[2], sem_acento(l[0]), l[0]))
+
+
+def nivel_de(site, nome):
+    return next((niv for n, _, niv in site.paises.values() if n == nome), None)
+
+
+def usd_nb(x):
+    return 'US$\xa0' + n0(x)
+
+
+def html_destinos(site):
+    legenda = ('Quanto custa por mês, em dólar, a vida de quem gasta R$\xa020.000 por mês no Brasil, na média nacional, e o patrimônio que paga essa vida '
+               'pela regra de retirada de %s%% ao mês. Do menor custo ao maior.' % num_pt(site.retirada * 100, 3))
+    return html_tabela({
+        'colunas': ['Destino', 'Nível de preços (EUA = 1)', 'Custo por mês, US$', 'Patrimônio, US$'],
+        'linhas': [[nome, ('%.4f' % niv).replace('.', ','), n0(mes), n0(mes / site.retirada)] for nome, niv, mes in destinos_ordenados(site)],
+        'legenda': legenda, 'fonte': 'Banco Mundial, via Our World in Data', 'fonte_url': URL_OWID})
+
+
+def lista_pt(nomes):
+    return nomes[0] if len(nomes) == 1 else '%s e %s' % (', '.join(nomes[:-1]), nomes[-1])
+
+
+def html_frases_destinos(site):
+    """As cinco frases da /dados/ (PRD 9, 5.2), com os valores da conta; 10 e 30 mil saem do gasto, e não do valor já arredondado."""
+    linhas = destinos_ordenados(site)
+    ref, acima = 20000 / site.cambio, [n for n, niv, _ in linhas if niv > 1]
+    menos, pt = sum(1 for _, _, mes in linhas if mes < ref), nivel_de(site, 'Portugal')
+    frases = [
+        'O destino de menor custo é %s, com %s por mês, e o de maior custo é %s, com %s.' % (linhas[0][0], usd_nb(linhas[0][2]), linhas[-1][0], usd_nb(linhas[-1][2])),
+        'Em %d dos %d destinos, a vida custa menos em dólar do que os mesmos R$\xa020.000 convertidos pelo câmbio de referência do simulador, R$\xa0%s, que dão %s. '
+        'Nos outros %d, custa mais.' % (menos, len(linhas), cambio_texto(site), usd_nb(ref), len(linhas) - menos),
+        ('%s %s nível de preços acima do dos Estados Unidos.' % (lista_pt(acima), 'tem' if len(acima) == 1 else 'têm')) if acima
+        else 'Nenhum destino tem nível de preços acima do dos Estados Unidos.',
+        'Para quem gasta R$\xa010.000 por mês, os valores são a metade, e para quem gasta R$\xa030.000, uma vez e meia. Em Portugal, %s e %s por mês.'
+        % (usd_nb(10000 / site.ppc * pt), usd_nb(30000 / site.ppc * pt)),
+        'A conta é o gasto em reais dividido por %s, o fator de poder de compra do Brasil, e multiplicado pelo nível de preços do destino.' % num_pt(site.ppc)]
+    return '\n'.join('<p>%s</p>' % esc(f) for f in frases)
+
+
+def valores_da_tabela(site):
+    """Os custos e patrimônios inteiros que a tabela gera para R$ 10, 20 e 30 mil."""
+    v = set()
+    for g in GASTOS_DESTINOS:
+        for _, _, mes in destinos_ordenados(site, g):
+            v |= {meio_cima(mes), meio_cima(mes / site.retirada)}
+    return v
 
 
 def html_resposta(a):
@@ -692,6 +752,15 @@ def ler_corpo(a, corpo):
     prosa, i = [], 0
     ids = {'conteudo'} | ({'perguntas-frequentes'} if a.perguntas else set())   # os ids que o modelo e o bloco de perguntas já usam
 
+    def abre_h2(t):
+        id_ = sem_acento(t) or 'secao'
+        base, n = id_, 2
+        while id_ in ids:
+            id_ = '%s-%d' % (base, n); n += 1
+        ids.add(id_)
+        a.h2s.append((t, id_))
+        a.nodes.append(('h2', t, id_))
+
     def fecha_prosa():
         if any(l.strip() for l in prosa):
             md = '\n'.join(prosa).strip('\n')
@@ -715,15 +784,22 @@ def ler_corpo(a, corpo):
                 buf.append(linhas[j]); j += 1
             if j >= len(linhas):
                 a.recusa(E5); break
-            if nome not in BLOCOS:
+            if nome not in BLOCOS + BLOCOS_PAGINA:
                 a.recusa(E5)
+            elif nome in BLOCOS_PAGINA and not a.eh_pagina:
+                a.recusa('o bloco %s só vale em página própria, e não em artigo.' % nome)
             else:
-                try:
-                    d = yaml.load('\n'.join(buf), Loader=Carregador)
-                    if not isinstance(d, dict):
-                        raise yaml.YAMLError('não é uma lista de campos')
-                except yaml.YAMLError:
-                    d = None
+                if nome in BLOCOS_PAGINA:
+                    d = {} if not any(l.strip() for l in buf) else None   # sem campo: o gerador monta tudo dos dados do index.html
+                else:
+                    try:
+                        d = yaml.load('\n'.join(buf), Loader=Carregador)
+                        if not isinstance(d, dict):
+                            raise yaml.YAMLError('não é uma lista de campos')
+                    except yaml.YAMLError:
+                        d = None
+                if nome == 'destinos-frases':
+                    abre_h2(TITULO_FRASES)
                 a.nodes.append(('bloco', nome, d, len(a.nodes)))
             i = j + 1
             continue
@@ -734,13 +810,7 @@ def ler_corpo(a, corpo):
             t = (h2 or h3).group(1)
             a.textos.append((t, True))
             if h2:
-                id_ = sem_acento(t) or 'secao'
-                base, n = id_, 2
-                while id_ in ids:
-                    id_ = '%s-%d' % (base, n); n += 1
-                ids.add(id_)
-                a.h2s.append((t, id_))
-                a.nodes.append(('h2', t, id_))
+                abre_h2(t)
             else:
                 a.nodes.append(('h3', t))
         else:
@@ -818,6 +888,22 @@ def confere_destinos(a, site):
     for n in a.nodes:
         if n[0] == 'bloco' and n[1] == 'conta' and isinstance(n[2], dict) and (not isinstance(n[2].get('destino'), str) or n[2]['destino'] not in site.paises):
             a.recusa('o bloco conta está fora da regra da seção 7.2.')
+    blocos = {n[1] for n in a.nodes if n[0] == 'bloco'}
+    if 'destinos-frases' in blocos and nivel_de(site, 'Portugal') is None:
+        a.recusa('o bloco destinos-frases dá o exemplo de Portugal, e Portugal não está em PAISES.')
+    if 'destinos' not in blocos:
+        return
+    total = len(site.paises)
+    for campo in ('titulo', 'descricao'):   # PRD 9, 5.1: o número de destinos da página é o da contagem de PAISES
+        for m in re.finditer(r'(?<!\w)(\d+) (?:destinos|países)(?!\w)', getattr(a, campo)):
+            if int(m.group(1)) != total:
+                a.recusa('o campo %s diz %s destinos, e o PAISES do index.html tem %d.' % (campo, m.group(1), total))
+    valores = valores_da_tabela(site)   # PRD 9, 5.3: todo valor em dólar escrito pelo time é um valor que a tabela gera
+    for texto, _ in a.textos:
+        for m in re.finditer(r'US\$\s*(\d+(?:\.\d{3})*(?:,\d+)?)(\s+(?:mil|milhão|milhões)(?!\w))?', texto):
+            if m.group(2) or ',' in m.group(1) or int(m.group(1).replace('.', '')) not in valores:
+                a.recusa('o valor US$ %s%s não é o custo nem o patrimônio de nenhum destino para R$ 10, 20 ou 30 mil. Na página de dados só entra valor em dólar que a tabela gera.'
+                         % (m.group(1), m.group(2) or ''))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -982,12 +1068,17 @@ def dados_estruturados(a, site, tem_cat):
     return json_ld(grafo)
 
 
-def dados_pagina(p):
+def dados_pagina(p, site):
     """WebPage, BreadcrumbList (Início e a página) e FAQPage, com o nó do Tiago igual ao do artigo (PRD 9, seção 9)."""
     url = '%s/%s/' % (SITE, p.slug)
     pagina = {'@type': 'WebPage', '@id': url + '#pagina', 'url': url, 'name': p.titulo, 'description': p.descricao,
               'datePublished': p.publicado.isoformat(), 'dateModified': p.atualizado.isoformat(), 'inLanguage': 'pt-BR', 'author': nos_do_site()[0]}
-    grafo = [pagina, no_migalhas([('Início', SITE + '/'), (p.trilha, None)])]
+    grafo = [pagina]
+    if any(n[0] == 'bloco' and n[1] == 'destinos' for n in p.nodes):   # PRD 9, seção 9: sem license, a CC BY 4.0 é dos dados de origem e vai no texto
+        grafo.append({'@type': 'Dataset', '@id': url + '#dados', 'name': p.titulo, 'description': p.descricao, 'creator': nos_do_site()[0],
+                      'temporalCoverage': '2024', 'spatialCoverage': '%d destinos' % len(site.paises), 'isBasedOn': [URL_OWID, URL_BANCO_MUNDIAL],
+                      'dateModified': p.atualizado.isoformat()})
+    grafo.append(no_migalhas([('Início', SITE + '/'), (p.trilha, None)]))
     if p.perguntas:
         grafo.append(no_faq(p.perguntas))
     return json_ld(grafo)
@@ -1043,6 +1134,10 @@ def corpo_e_fim(site, a, colagem):
             partes.append(html_acao(n[2]['frase'], utm, colagem))
         elif n[1] == 'tabela':
             partes.append(html_tabela(n[2]))
+        elif n[1] == 'destinos':
+            partes.append(html_destinos(site))
+        elif n[1] == 'destinos-frases':
+            partes.append(html_frases_destinos(site))
         elif n[1] == 'rivool':
             tem_rivool = True
             partes.append(html_rivool(site, n[2]['texto']))
@@ -1090,7 +1185,7 @@ def pagina_propria(m, site, p, artigos, tem_cat, colagem, previa):
     corpo, fim = corpo_e_fim(site, p, colagem)
     por_slug = {a.slug: a for a in artigos}
     return m('pagina', slug=p.slug, titulo_pagina=esc(titulo_da_pagina(p.titulo)), descricao=attr(p.descricao), url='%s/%s/' % (SITE, p.slug), titulo=attr(p.titulo),
-             og_imagem=SITE + '/img/previa.jpg', og_largura=previa[0], og_altura=previa[1], og_alt=attr(site.og_alt), dados_estruturados=dados_pagina(p),
+             og_imagem=SITE + '/img/previa.jpg', og_largura=previa[0], og_altura=previa[1], og_alt=attr(site.og_alt), dados_estruturados=dados_pagina(p, site),
              cabecalho=cabecalho_html(m, site, p.utm, atual=False), topo=topo, corpo=corpo, fim=fim,
              continue_lendo=html_continue([por_slug[s] for s in p.continue_], tem_cat), rodape=rodape_html(m, site))
 
