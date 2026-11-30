@@ -91,6 +91,10 @@ class Repo:
             for suf in ('.jpg', '-640.jpg'):
                 shutil.copy(EXEMPLO / (SLUG + suf), self.raiz / 'img' / 'blog' / (slug + suf))
 
+    def pagina(self, slug, texto):
+        (self.raiz / '_paginas').mkdir(exist_ok=True)
+        (self.raiz / '_paginas' / (slug + '.md')).write_text(texto, encoding='utf-8', newline='\n')
+
     def gerar(self, hoje=date(2026, 11, 29)):
         return gerar_blog.gerar(self.raiz, hoje=hoje)
 
@@ -754,7 +758,16 @@ class Quinze(Base):
         shutil.copy(RAIZ / 'sitemap.xml', r.raiz / 'sitemap.xml')
         if (RAIZ / 'blog').exists():
             shutil.copytree(RAIZ / 'blog', r.raiz / 'blog')
+        paginas = sorted(p.stem for p in (RAIZ / '_paginas').glob('*.md')) if (RAIZ / '_paginas').is_dir() else []   # com zero páginas a pasta pode nem existir
+        if paginas:
+            shutil.copytree(RAIZ / '_paginas', r.raiz / '_paginas')
+        for slug in paginas:
+            if (RAIZ / slug).is_dir():
+                shutil.copytree(RAIZ / slug, r.raiz / slug)
         self.assertEqual(r.gerar().recusas, [])
+        for slug in paginas:   # a pasta de cada página existe no repositório e é a que o gerador faz agora
+            self.assertTrue((RAIZ / slug / 'index.html').is_file(), 'falta a página gerada /%s/' % slug)
+            self.assertEqual(sha(r.raiz / slug / 'index.html'), sha(RAIZ / slug / 'index.html'), 'desatualizado: %s/index.html' % slug)
         feitos = {p.relative_to(r.raiz).as_posix() for p in (r.raiz / 'blog').rglob('*') if p.is_file()}
         existentes = {p.relative_to(RAIZ).as_posix() for p in (RAIZ / 'blog').rglob('*') if p.is_file()} if (RAIZ / 'blog').exists() else set()
         self.assertEqual(feitos, existentes)
@@ -1005,6 +1018,271 @@ class Avisos(Base):
                          [a for a in res.avisos if a.startswith('A conta')])
         self.assertIn('data-premissas="5.5|2.49|0.04|0.004|0.5585"', r.le('blog/%s/index.html' % SLUG))
         self.assertEqual([a for a in r.gerar().avisos if a.startswith('A conta')], [], 'na geração seguinte as premissas já são as novas')
+
+
+# ------------------------------------------------------------------------------------------------------------
+# PRD 9, 13.1: as páginas próprias (testes 1 a 6, 10, 12 e 13)
+# ------------------------------------------------------------------------------------------------------------
+PSLUG = 'pagina-teste'
+UTM_PAG = '/?utm_source=site&amp;utm_medium=pagina&amp;utm_campaign=%s#sim'
+PAGINA = """---
+titulo: Como a conta do simulador é feita, passo a passo
+slug: pagina-teste
+trilha: Teste
+descricao: Entenda como o simulador do Projeto 2050 faz a conta do patrimônio em dólar, com as hipóteses à vista e a regra de retirada explicada em palavras simples.
+resposta: O simulador do Projeto 2050 parte da vida que você quer pagar, converte o gasto pelo poder de compra do destino e divide o resultado pela retirada mensal. O número que sai é o patrimônio em dólar que paga essa vida, e ele muda com o gasto, com o país e com o prazo escolhidos.
+publicado: 2026-11-29
+atualizado: 2026-11-29
+revisao: anual
+---
+
+## De onde vem a conta?
+
+A conta parte da vida que você quer pagar. Veja o [simulador](/#sim) e a [política](/privacidade/).
+
+```acao
+frase: Sete perguntas para saber a sua conta.
+```
+"""
+FONTES = """fontes:
+  - nome: Banco Mundial, nível de preços pela paridade de poder de compra
+    url: https://data.worldbank.org/indicator/PA.NUS.PPPC.RF
+    lido_em: 2026-11-29
+"""
+PERGUNTAS = """perguntas:
+  - pergunta: Primeira pergunta?
+    resposta: Primeira resposta.
+  - pergunta: Segunda pergunta?
+    resposta: Segunda resposta.
+  - pergunta: Terceira pergunta?
+    resposta: Terceira resposta.
+"""
+E_RAIZ = 'o slug %s é o nome de uma pasta ou arquivo que já existe na raiz do site e que não é uma página do gerador.'
+E_ARTIGO = 'o slug %s é o de um artigo.'
+E_INICIO = 'o slug %s não pode começar com _ nem com ponto.'
+E_ORFA = 'a página /%s/ não tem mais arquivo em _paginas; apague a pasta à mão ou devolva o arquivo'
+E_FAIXA = 'o campo %s precisa ter de %d a %d %s, e tem %d.'
+LINK_ARTIGO = 'Quanto muda com o prazo?\n\n'
+
+
+def pagina_com(slug, texto=PAGINA):
+    return texto.replace('pagina-teste', slug)
+
+
+def linha(texto, campo):
+    return [l for l in texto.split('\n') if l.startswith(campo + ':')][0]
+
+
+class Paginas(Base):
+    def gerado(self, texto=PAGINA, slug=PSLUG, artigos=False, **kw):
+        r = self.repo(artigos=artigos, **kw)
+        r.pagina(slug, texto)
+        res = r.gerar()
+        self.assertEqual(res.recusas, [], res.recusas)
+        return r, r.le('%s/index.html' % slug)
+
+    def recusado(self, texto=PAGINA, slug=PSLUG, r=None):
+        r = r or self.repo(artigos=False)
+        r.pagina(slug, texto)
+        antes = (r.raiz / slug / 'index.html').read_bytes() if r.existe(slug + '/index.html') else None
+        res = r.gerar()
+        self.assertFalse(res.escrito, 'com recusa nada pode ser escrito')
+        depois = (r.raiz / slug / 'index.html').read_bytes() if r.existe(slug + '/index.html') else None
+        self.assertEqual(antes, depois, 'com recusa a pasta não nasce nem muda')
+        for arq, _ in res.recusas:
+            self.assertEqual(arq, '_paginas/%s.md' % slug)
+        return [m for _, m in res.recusas]
+
+    def test_15_1_p01_pagina_minima(self):
+        r, h = self.gerado()
+        self.assertEqual(h.count('<h1>'), 1)
+        self.assertIn('<h1>Como a conta do simulador é feita, passo a passo</h1>', h)
+        self.assertIn('<title>Como a conta do simulador é feita, passo a passo</title>', h, 'o título passa de 60 com o sufixo: sem ele (PRD 8, 4.19)')
+        self.assertIn('<meta name="description" content="Entenda como o simulador do Projeto 2050 faz a conta', h)
+        self.assertIn('<link rel="canonical" href="%s/%s/">' % (SITE, PSLUG), h)
+        self.assertIn('<p class="rotulo"><span>Teste</span></p>', h)
+        self.assertIn('<!-- gerado-por: _ferramentas/gerar_blog.py, pagina: %s.' % PSLUG, h)
+        self.assertNotIn('class="trilha"', h, 'a trilha da página não tem link')
+        for fora in ('min de leitura', 'class="capa"', 'class="sumario"', 'aria-current', 'class="faixa"', 'Atualizado em', 'article:published_time'):
+            self.assertNotIn(fora, h, fora)
+        self.assertIn('<meta property="og:type" content="website">', h)
+        self.assertIn('<meta property="og:image" content="%s/img/previa.jpg">' % SITE, h)
+        self.assertEqual(h.count('href="%s"' % (UTM_PAG % PSLUG)), 3, 'o botão do cabeçalho, o da ação e o link de texto')
+        self.assertFalse(r.existe('blog'), 'sem artigo não há blog/')
+
+    def test_15_1_p01b_titulo_data_escape_e_yaml(self):
+        with self.subTest('título curto leva o sufixo'):
+            _, h = self.gerado(PAGINA.replace('Como a conta do simulador é feita, passo a passo', 'Como a conta é feita'))
+            self.assertIn('<title>Como a conta é feita | Projeto 2050</title>', h)
+        with self.subTest('atualizada mostra a data'):
+            _, h = self.gerado(estraga(PAGINA, 'atualizado: 2026-11-29\n', 'atualizado: 2026-12-15\nmudanca: Passou a usar o câmbio novo.\n'))
+            self.assertIn('<span>Atualizado em <time datetime="2026-12-15">15 dez 2026</time></span>', h)
+        with self.subTest('menor no título é escapado'):
+            _, h = self.gerado(PAGINA.replace('Como a conta do simulador é feita, passo a passo', 'Como a conta do <b> simulador é feita'))
+            self.assertIn('<h1>Como a conta do &lt;b&gt; simulador é feita</h1>', h)
+            self.assertIn('<title>Como a conta do &lt;b&gt; simulador é feita | Projeto 2050</title>', h)
+        with self.subTest('YAML não converte número'):
+            _, h = self.gerado(estraga(PAGINA, 'trilha: Teste', 'trilha: 2050'))
+            self.assertIn('<p class="rotulo"><span>2050</span></p>', h)
+
+    def test_15_1_p01c_campos_faixas_e_recusas_de_texto(self):
+        msg = 'falta o campo %s, ou a data %s não está em AAAA-MM-DD.'
+        for campo in ('titulo', 'slug', 'trilha', 'descricao', 'resposta', 'publicado', 'atualizado', 'revisao'):
+            with self.subTest('sem ' + campo):
+                self.assertIn(msg % (campo, campo), self.recusado(PAGINA.replace(linha(PAGINA, campo) + '\n', '', 1)))
+        with self.subTest('mudanca'):
+            self.assertIn(msg % ('mudanca', 'mudanca'), self.recusado(estraga(PAGINA, 'atualizado: 2026-11-29', 'atualizado: 2026-12-15')))
+        with self.subTest('revisao fora da lista'):
+            self.assertIn(msg % ('revisao', 'revisao'), self.recusado(estraga(PAGINA, 'revisao: anual', 'revisao: mensal')))
+        for campo, valor, esperado in (('titulo', 'Conta curta', E_FAIXA % ('titulo', 20, 60, 'caracteres', 11)),
+                                       ('trilha', 'Um', E_FAIXA % ('trilha', 3, 30, 'caracteres', 2)),
+                                       ('descricao', 'Curta demais.', E_FAIXA % ('descricao', 120, 160, 'caracteres', 13)),
+                                       ('resposta', 'Só três palavras.', E_FAIXA % ('resposta', 40, 60, 'palavras', 3))):
+            with self.subTest('faixa de ' + campo):
+                self.assertIn(esperado, self.recusado(PAGINA.replace(linha(PAGINA, campo), '%s: %s' % (campo, valor), 1)))
+        with self.subTest('duas perguntas'):
+            duas = PERGUNTAS.rsplit('  - pergunta', 1)[0]
+            self.assertIn('a página precisa de nenhuma pergunta ou de 3 a 6, e tem 2.', self.recusado(estraga(PAGINA, 'revisao: anual\n', 'revisao: anual\n' + duas)))
+        acao = '```acao\nfrase: Sete perguntas para saber a sua conta.\n```'
+        for nome, texto in (('nenhum', PAGINA.replace(acao, '')), ('dois', PAGINA.replace(acao, acao + '\n\n' + acao))):
+            with self.subTest(nome + ' bloco acao'):
+                self.assertIn('o bloco acao está fora da regra da seção 7.2.', self.recusado(texto))
+        with self.subTest('T1 no corpo'):
+            self.assertTrue(any(m.startswith('troque o travessão') for m in self.recusado(estraga(PAGINA, 'A conta parte', 'A conta — parte'))))
+        with self.subTest('T2 no corpo'):
+            self.assertTrue(any(m.startswith('o texto tem dois-pontos') for m in self.recusado(estraga(PAGINA, 'A conta parte', 'A conta parte assim: ok.'))))
+        with self.subTest('continue com artigo que não existe'):
+            self.assertIn('o campo continue leva a nao-existe, que não é um artigo.', self.recusado(estraga(PAGINA, 'revisao: anual\n', 'revisao: anual\ncontinue: [nao-existe]\n')))
+        with self.subTest('link da Rivool fora do bloco'):
+            self.assertIn('o link para a Rivool só entra pelo bloco rivool, que leva a frase de transparência.',
+                          self.recusado(estraga(PAGINA, 'Veja o', 'Veja [a Rivool](https://rivool.finance/x) e o')))
+
+    def test_15_1_p02_pagina_fica_fora_do_blog(self):
+        r = self.repo(artigos=False)
+        for n in range(9):   # nove artigos: o índice ganha as categorias
+            r.artigo(*fake(n))
+        r.pagina(PSLUG, PAGINA)
+        res = r.gerar()
+        self.assertEqual(res.recusas, [], res.recusas)
+        self.assertTrue(r.existe('blog/categoria') and r.existe(PSLUG + '/index.html'))
+        for p in sorted((r.raiz / 'blog').rglob('*.html')):
+            h = p.read_text(encoding='utf-8')
+            self.assertNotIn('"/%s/"' % PSLUG, h, p.as_posix())
+            self.assertNotIn('Como a conta do simulador é feita', h, p.as_posix())
+        self.assertEqual(r.le('blog/index.html').count('<article class="cartao'), 9)
+
+    def test_15_1_p03_mapa_do_site(self):
+        r = self.repo()
+        r.pagina('dados', pagina_com('dados'))
+        r.pagina('alfa', estraga(pagina_com('alfa'), 'atualizado: 2026-11-29\n', 'atualizado: 2026-12-15\nmudanca: Texto novo.\n'))
+        self.assertEqual(r.gerar().recusas, [])
+        sm = r.le('sitemap.xml')
+        self.assertEqual(re.findall(r'<loc>([^<]*)</loc>', sm),
+                         [SITE + '/', SITE + '/privacidade/', SITE + '/alfa/', SITE + '/dados/', SITE + '/blog/', '%s/blog/%s/' % (SITE, SLUG)])
+        self.assertIn('<loc>%s/alfa/</loc>\n    <lastmod>2026-12-15</lastmod>' % SITE, sm)
+        self.assertIn('<loc>%s/dados/</loc>\n    <lastmod>2026-11-29</lastmod>' % SITE, sm)
+
+    def test_15_1_p04_slug_recusado(self):
+        for slug, esperado in (('privacidade', E_RAIZ % 'privacidade'), ('css', E_RAIZ % 'css'), ('arquivo-solto', E_RAIZ % 'arquivo-solto'),
+                               ('_x', E_INICIO % '_x'), ('.x', E_INICIO % '.x'), (SLUG, E_ARTIGO % SLUG)):
+            with self.subTest(slug):
+                r = self.repo()
+                (r.raiz / 'arquivo-solto').write_text('x', encoding='utf-8')
+                self.assertIn(esperado, self.recusado(pagina_com(slug), slug, r=r))
+
+    def test_15_1_p05_pasta_com_marca_sem_arquivo_para_sem_apagar(self):
+        r, _ = self.gerado(artigos=True)
+        antes = {p.relative_to(r.raiz).as_posix(): sha(p) for p in r.raiz.rglob('*') if p.is_file()}
+        (r.raiz / '_paginas' / (PSLUG + '.md')).unlink()
+        res = r.gerar()
+        self.assertFalse(res.escrito)
+        self.assertEqual(res.recusas, [('_paginas/%s.md' % PSLUG, E_ORFA % PSLUG)])
+        depois = {p.relative_to(r.raiz).as_posix(): sha(p) for p in r.raiz.rglob('*') if p.is_file()}
+        self.assertEqual(depois, {k: v for k, v in antes.items() if k != '_paginas/%s.md' % PSLUG}, 'o gerador não apaga nem muda nada')
+        with self.subTest('pasta sem a marca não é do gerador'):
+            (r.raiz / PSLUG / 'index.html').write_text('<p>à mão</p>', encoding='utf-8')
+            self.assertEqual(r.gerar().recusas, [])
+
+    def test_15_1_p06_links_para_paginas(self):
+        def com_link(href, **kw):
+            r = self.repo(artigos=False)
+            r.artigo(SLUG, estraga(exemplo(), LINK_ARTIGO, LINK_ARTIGO + 'Veja a [página](%s) agora. ' % href))
+            return r
+        r = com_link('/%s/#de-onde-vem-a-conta' % PSLUG)
+        r.pagina(PSLUG, estraga(PAGINA, 'Veja o', 'Veja a [outra](/outra/), o [artigo](/blog/%s/) e o' % SLUG))
+        r.pagina('outra', pagina_com('outra'))
+        self.assertEqual(r.gerar().recusas, [], 'artigo para página e página para página, na mesma rodada')
+        self.assertIn('href="/outra/"', r.le(PSLUG + '/index.html'))
+        self.assertIn('href="/blog/%s/"' % SLUG, r.le(PSLUG + '/index.html'))
+        with self.subTest('página que não existe'):
+            self.assertIn(Correcoes.E8 % '/nao-existe/', [m for _, m in com_link('/nao-existe/').gerar().recusas])
+        with self.subTest('âncora que não existe na página'):
+            r = com_link('/%s/#nada' % PSLUG)
+            r.pagina(PSLUG, PAGINA)
+            self.assertIn(Correcoes.E8 % ('/%s/#nada' % PSLUG), [m for _, m in r.gerar().recusas])
+        with self.subTest('a página linka uma página que não existe'):
+            self.assertIn(Correcoes.E8 % '/outra/', self.recusado(estraga(PAGINA, 'Veja o', 'Veja a [outra](/outra/) e o')))
+
+    def test_15_1_p06b_continue_lendo_e_a_lista_fixa(self):
+        r = self.repo(artigos=False)
+        for n in (1, 2, 3):
+            r.artigo(*fake(n))
+        r.pagina(PSLUG, estraga(PAGINA, 'revisao: anual\n', 'revisao: anual\ncontinue: [artigo-numero-03, artigo-numero-01]\n'))
+        self.assertEqual(r.gerar().recusas, [])
+        h = r.le(PSLUG + '/index.html')
+        self.assertEqual(re.findall(r'<h2><a href="/blog/([^/]+)/">', h), ['artigo-numero-03', 'artigo-numero-01'])
+        self.assertIn('<p class="rotulo"><span>Continue lendo</span></p>', h)
+        self.assertNotIn('Continue lendo', self.gerado(artigos=True)[1])
+
+    def test_15_1_p10_sem_fontes_nao_ha_bloco_nem_aviso(self):
+        _, h = self.gerado(artigos=True)
+        for fora in ('class="fontes"', 'Como este texto foi feito', 'As contas deste texto são simulações'):
+            self.assertNotIn(fora, h, fora)
+        self.assertIn('class="autor-b"', h)
+        _, h = self.gerado(estraga(PAGINA, 'revisao: anual\n', 'revisao: anual\n' + FONTES))
+        for dentro in ('class="fontes"', 'lido em 29 nov 2026', '<b>Como este texto foi feito.</b>', 'As contas deste texto são simulações'):
+            self.assertIn(dentro, h, dentro)
+
+    def test_15_1_p12_dados_estruturados(self):
+        r, h = self.gerado(estraga(PAGINA, 'revisao: anual\n', 'revisao: anual\n' + PERGUNTAS), artigos=True)
+
+        def grafo(pagina_html):
+            bruto = re.search(r'<script type="application/ld\+json">(.*?)</script>', pagina_html, re.S).group(1)
+            self.assertNotIn('<', bruto)
+            return json.loads(bruto)['@graph']
+        g = {n['@type']: n for n in grafo(h)}
+        self.assertEqual(sorted(g), ['BreadcrumbList', 'FAQPage', 'WebPage'])
+        w = g['WebPage']
+        self.assertEqual((w['name'], w['url'], w['datePublished'], w['dateModified']),
+                         ('Como a conta do simulador é feita, passo a passo', '%s/%s/' % (SITE, PSLUG), '2026-11-29', '2026-11-29'))
+        self.assertTrue(w['description'].startswith('Entenda como'))
+        self.assertEqual([(i['position'], i['name'], i.get('item')) for i in g['BreadcrumbList']['itemListElement']],
+                         [(1, 'Início', SITE + '/'), (2, 'Teste', None)])
+        self.assertEqual([q['name'] for q in g['FAQPage']['mainEntity']], ['Primeira pergunta?', 'Segunda pergunta?', 'Terceira pergunta?'])
+        artigo = {n['@type']: n for n in grafo(r.le('blog/%s/index.html' % SLUG))}['BlogPosting']
+        self.assertEqual(w['author']['@type'], 'Person')
+        self.assertEqual(w['author'], artigo['author'], 'o Person do Tiago é o mesmo do artigo')
+        self.assertNotIn('Dataset', json.dumps(g))
+        self.assertEqual(sorted(n['@type'] for n in grafo(self.gerado()[1])), ['BreadcrumbList', 'WebPage'], 'sem perguntas não há FAQPage')
+
+    def test_15_1_p14_revisao_vencida_da_pagina_avisa(self):
+        r, _ = self.gerado(estraga(PAGINA, 'revisao: anual', 'revisao: trimestral'))
+        res = r.gerar(hoje=date(2027, 3, 2))
+        self.assertEqual(res.recusas, [])
+        self.assertEqual(len(res.avisos), 1)
+        self.assertTrue(res.avisos[0].startswith('_paginas/%s.md: a revisão trimestral venceu' % PSLUG), res.avisos)
+
+    def test_15_1_p13_duas_geracoes_mesmos_bytes_e_o_index_fica(self):
+        r, _ = self.gerado(artigos=True)
+        sha_index = sha(r.raiz / 'index.html')
+
+        def tudo():
+            return {p.relative_to(r.raiz).as_posix(): p.read_bytes() for p in r.raiz.rglob('*') if p.is_file()}
+        antes = tudo()
+        self.assertEqual(r.gerar().recusas, [])
+        self.assertEqual(antes, tudo())
+        self.assertEqual(sha(r.raiz / 'index.html'), sha_index)
+        self.assertIn(PSLUG + '/index.html', antes)
 
 
 if __name__ == '__main__':

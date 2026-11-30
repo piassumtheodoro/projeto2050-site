@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Gerador do blog do Projeto 2050 (PRD 8).
 
-Lê _artigos/*.md, os modelos de _modelos/ e, do index.html, o menu, o rodapé, o CONFIG, o PAISES e o dateModified.
-Escreve a pasta blog/ (dona dela: apaga e escreve de novo) e o sitemap.xml. Nunca escreve no index.html, robots.txt,
-404.html, css/, img/ nem _artigos/.
+Lê _artigos/*.md, _paginas/*.md (as páginas próprias do PRD 9, que podem não existir), os modelos de _modelos/ e, do
+index.html, o menu, o rodapé, o CONFIG, o PAISES e o dateModified.
+Escreve a pasta blog/ (dona dela: apaga e escreve de novo), /<slug>/index.html de cada página (só escreve, nunca apaga) e o
+sitemap.xml. Nunca escreve no index.html, robots.txt, 404.html, css/, img/, _artigos/ nem _paginas/.
 
 Uso: python -X utf8 _ferramentas/gerar_blog.py          (de qualquer pasta; a raiz é a do repositório)
 Sai com código 1 e escreve nada quando há recusa (PRD 8, seção 8.4).
@@ -77,6 +78,10 @@ SETA = ('<svg class="seta" viewBox="0 0 24 24" width="%d" height="%d" fill="none
 OBRIGATORIOS = ['titulo', 'slug', 'categoria', 'tipo', 'resumo', 'resposta', 'publicado', 'atualizado', 'revisao', 'capa_alt']
 ESCOLHAS = {'tipo': ('pergunta', 'guia'), 'revisao': ('trimestral', 'anual')}
 BLOCOS = ('conta', 'acao', 'tabela', 'rivool')
+OBRIGATORIOS_PAGINA = ['titulo', 'slug', 'trilha', 'descricao', 'resposta', 'publicado', 'atualizado', 'revisao']
+SLUG_PAGINA = r'[a-z0-9]+(-[a-z0-9]+)*'   # sem "--": o slug vai dentro de um comentário HTML
+# a marca que o modelo pagina.html deixa na página; é ela que diz que a pasta é do gerador (PRD 9, 8.3)
+MARCA = re.compile(r'<!-- gerado-por: _ferramentas/gerar_blog\.py, pagina: (%s)\.' % SLUG_PAGINA)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -441,6 +446,8 @@ def html_faq(a):
 
 
 def html_fontes(a):
+    if not a.fontes:   # PRD 9, 4.1: sem fontes, sem o bloco, sem "Como este texto foi feito" e sem o aviso das contas
+        return ''
     its = ''.join('<li><a href="%s" target="_blank" rel="noopener">%s</a><span>lido em %s</span></li>' % (attr(f['url']), esc(f['nome']), data_curta(f['lido_em_d']))
                   for f in a.fontes)
     feito = '<b>Como este texto foi feito.</b> ' + COMO_FOI_FEITO
@@ -515,6 +522,14 @@ class Artigo:
     imagens: list = field(default_factory=list)  # o src de cada imagem do corpo
     capa: tuple = (1200, 675)
     minutos: int = 1
+    eh_pagina: bool = False                    # página própria (PRD 9): _paginas/<slug>.md, sem capa, sem categoria
+    trilha: str = ''
+    descricao: str = ''
+    continue_: list = field(default_factory=list)   # os slugs de artigo do "Continue lendo" fixo da página
+
+    @property
+    def utm(self):
+        return utm_pagina(self.slug) if self.eh_pagina else utm_artigo(self.slug)
 
     def recusa(self, msg):
         if msg not in self.recusas:
@@ -553,8 +568,8 @@ def cabecalho_e_corpo(texto):
     return (m.group(1), m.group(2) or '') if m else (None, texto)
 
 
-def ler_artigo(caminho, raiz):
-    a = Artigo(stem=caminho.stem)
+def ler_artigo(caminho, raiz, pagina=False):
+    a = Artigo(stem=caminho.stem, eh_pagina=pagina)
     texto = caminho.read_text(encoding='utf-8-sig').replace('\r\n', '\n')
     cab, corpo = cabecalho_e_corpo(texto)
     if cab is None:
@@ -571,7 +586,7 @@ def ler_artigo(caminho, raiz):
     def campo(nome):
         a.recusa('falta o campo %s, ou a data %s não está em AAAA-MM-DD.' % (nome, nome))
 
-    for nome in OBRIGATORIOS:
+    for nome in (OBRIGATORIOS_PAGINA if pagina else OBRIGATORIOS):
         v = h.get(nome)
         if nome in ('publicado', 'atualizado'):
             d = para_a_data(v)
@@ -582,7 +597,7 @@ def ler_artigo(caminho, raiz):
             campo(nome)
         else:
             setattr(a, nome, str(v).strip())
-    a.numero = str(h.get('numero') or '').strip()
+    a.numero = '' if pagina else str(h.get('numero') or '').strip()
     a.mudanca = str(h.get('mudanca') or '').strip()
     if a.publicado and a.atualizado and a.atualizado > a.publicado and not a.mudanca:
         campo('mudanca')
@@ -590,7 +605,9 @@ def ler_artigo(caminho, raiz):
         campo('atualizado')
 
     fontes = h.get('fontes')
-    if not isinstance(fontes, list) or not fontes:
+    if pagina and fontes in (None, '', []):
+        pass   # PRD 9, 4.1: a página pode não ter fontes
+    elif not isinstance(fontes, list) or not fontes:
         campo('fontes')
     else:
         for i, f in enumerate(fontes, 1):
@@ -618,13 +635,17 @@ def ler_artigo(caminho, raiz):
                 if all(str(p.get(k) or '').strip() for k in ('pergunta', 'resposta')):
                     a.perguntas.append({'pergunta': str(p['pergunta']).strip(), 'resposta': str(p['resposta']).strip()})
 
-    if a.slug and (a.slug != a.stem or not re.fullmatch(r'[a-z0-9-]+', a.slug)):
+    if a.slug and pagina and a.slug[0] in '_.':
+        a.recusa('o slug %s não pode começar com _ nem com ponto.' % a.slug)
+    elif a.slug and (a.slug != a.stem or not re.fullmatch(SLUG_PAGINA if pagina else r'[a-z0-9-]+', a.slug)):
         a.recusa('o slug precisa ser igual ao nome do arquivo e não pode repetir outro artigo.')
     if a.categoria and a.categoria not in CAT_NOME:
         a.recusa('a categoria %s não existe.' % a.categoria)
+    if pagina:
+        valida_pagina(a, h.get('continue'), campo)
 
     # os textos que as regras T1 a T7 leem: cabeçalho e corpo, sem endereço
-    for nome in ('resumo', 'resposta', 'numero', 'mudanca', 'capa_alt'):
+    for nome in (('descricao', 'trilha', 'resposta', 'mudanca') if pagina else ('resumo', 'resposta', 'numero', 'mudanca', 'capa_alt')):
         a.textos.append((getattr(a, nome), False))
     a.textos.append((a.titulo, True))
     for p in a.perguntas:
@@ -634,7 +655,9 @@ def ler_artigo(caminho, raiz):
 
     ler_corpo(a, corpo)
     capa = [raiz / 'img' / 'blog' / (a.stem + s) for s in ('.jpg', '-640.jpg')]
-    if not all(c.is_file() for c in capa):
+    if pagina:
+        pass   # a página não tem capa: a prévia de link é a imagem padrão do site
+    elif not all(c.is_file() for c in capa):
         a.recusa('falta a capa img/blog/%s.jpg ou a de 640 px.' % a.stem)
     else:
         a.capa = tamanho(capa[0])
@@ -642,6 +665,25 @@ def ler_artigo(caminho, raiz):
         a.recusa('o link para a Rivool só entra pelo bloco rivool, que leva a frase de transparência.')
     regras_de_texto(a)
     return a
+
+
+def valida_pagina(a, continue_, campo):
+    """As faixas de tamanho e o "continue" da página (PRD 9, 8.1). O conferidor da skill só lê _artigos/, e por isso o gerador confere aqui."""
+    for nome, lo, hi in (('titulo', 20, 60), ('trilha', 3, 30), ('descricao', 120, 160)):
+        n = len(getattr(a, nome))
+        if getattr(a, nome) and not lo <= n <= hi:
+            a.recusa('o campo %s precisa ter de %d a %d caracteres, e tem %d.' % (nome, lo, hi, n))
+    n = palavras(a.resposta)
+    if a.resposta and not 40 <= n <= 60:
+        a.recusa('o campo resposta precisa ter de 40 a 60 palavras, e tem %d.' % n)
+    if a.perguntas and not 3 <= len(a.perguntas) <= 6:
+        a.recusa('a página precisa de nenhuma pergunta ou de 3 a 6, e tem %d.' % len(a.perguntas))
+    if continue_ in (None, '', []):
+        return
+    if isinstance(continue_, list) and all(isinstance(s, str) and s.strip() for s in continue_):
+        a.continue_ = [s.strip() for s in continue_]
+    else:
+        campo('continue')
 
 
 def ler_corpo(a, corpo):
@@ -784,9 +826,11 @@ def confere_destinos(a, site):
 class Mapa:
     """Os endereços que existem depois desta geração."""
 
-    def __init__(self, raiz, site, artigos):
+    def __init__(self, raiz, site, artigos, paginas=()):
         self.raiz, self.site = raiz, site
-        self.ids = {a.slug: {i for _, i in a.h2s} | ({'perguntas-frequentes'} if a.perguntas else set()) for a in artigos if a.slug}
+        ids_de = lambda a: {i for _, i in a.h2s} | ({'perguntas-frequentes'} if a.perguntas else set())
+        self.ids = {a.slug: ids_de(a) for a in artigos if a.slug}
+        self.pags = {p.slug: ids_de(p) for p in paginas if p.slug}   # as páginas de _paginas/ desta rodada ainda não estão em disco
         self.categorias = categorias_com_pagina(artigos)
         self.paginas = max(1, math.ceil(len(artigos) / POR_PAGINA)) if artigos else 0
         self.cache = {}
@@ -800,7 +844,7 @@ class Mapa:
         if href.startswith('https://'):
             return True
         if href.startswith('#'):
-            return href[1:] in self.ids.get(slug, set())
+            return href[1:] in (self.ids.get(slug) or self.pags.get(slug) or set())
         if not href.startswith('/'):
             return False
         caminho, _, ancora = href.partition('#')
@@ -810,6 +854,9 @@ class Mapa:
         m = re.fullmatch(r'/blog/([a-z0-9-]+)/', caminho)
         if m and m.group(1) in self.ids:
             return not ancora or ancora in self.ids[m.group(1)]
+        m = re.fullmatch(r'/([a-z0-9-]+)/', caminho)
+        if m and m.group(1) in self.pags:
+            return not ancora or ancora in self.pags[m.group(1)]
         if caminho == '/blog/':
             return bool(self.ids)
         m = re.fullmatch(r'/blog/pagina/(\d+)/', caminho)
@@ -851,22 +898,22 @@ def confere_links(a, mapa):
 
 class Modelos:
     def __init__(self, raiz):
-        self.d = {n: Template((raiz / '_modelos' / (n + '.html')).read_text(encoding='utf-8')) for n in ('artigo', 'indice', 'categoria', 'cabecalho', 'rodape')}
+        self.d = {n: Template((raiz / '_modelos' / (n + '.html')).read_text(encoding='utf-8')) for n in ('artigo', 'pagina', 'indice', 'categoria', 'cabecalho', 'rodape')}
 
     def __call__(self, _modelo, **v):
         return self.d[_modelo].substitute(**v)
 
 
-def menu_html(site):
+def menu_html(site, atual=True):
     itens = [(h, r, n) for h, r, n in site.menu]
     if not any(h == '/blog/' for h, _, _ in itens):
         itens.append(('/blog/', 'Blog', '%02d' % (len(itens) + 1)))
-    return '\n'.join('    <a href="%s"%s><span>%s</span>%s</a>' % (attr(h), ' aria-current="page"' if h == '/blog/' else '', r, '<sup>%s</sup>' % n if n else '')
+    return '\n'.join('    <a href="%s"%s><span>%s</span>%s</a>' % (attr(h), ' aria-current="page"' if atual and h == '/blog/' else '', r, '<sup>%s</sup>' % n if n else '')
                      for h, r, n in itens)
 
 
-def cabecalho_html(m, site, botao):
-    return m('cabecalho', menu=menu_html(site), botao=attr(botao))
+def cabecalho_html(m, site, botao, atual=True):
+    return m('cabecalho', menu=menu_html(site, atual), botao=attr(botao))
 
 
 def rodape_html(m, site):
@@ -879,8 +926,8 @@ def rodape_html(m, site):
     return m('rodape', redes='\n'.join('      ' + r for r in site.redes), ano=site.ano, fim='\n    '.join(fim), aviso_legal=site.aviso_legal)
 
 
-def dados_estruturados(a, site, tem_cat):
-    url = '%s/blog/%s/' % (SITE, a.slug)
+def nos_do_site():
+    """Os nós do Tiago e da Rivool, iguais em todo artigo e em toda página (a página usa só o do Tiago)."""
     pessoa = {
         '@type': 'Person', '@id': SITE + '/#tiago', 'name': 'Tiago Piassum Theodoro', 'alternateName': 'Tiago Piassum', 'url': SITE + '/#sobre',
         'jobTitle': 'CEO da Rivool',
@@ -889,6 +936,35 @@ def dados_estruturados(a, site, tem_cat):
         'worksFor': {'@id': SITE + '/#rivool'},
         'knowsAbout': ['Dolarização de patrimônio', 'Investimentos globais', 'Ativos digitais', 'Tokenização', 'Autocustódia', 'Planejamento patrimonial'],
         'sameAs': ['https://www.instagram.com/tiagopiassum/', 'https://www.linkedin.com/in/tiagopiassum/', 'https://www.youtube.com/@TiagoPiassumCanal']}
+    rivool = {'@type': 'Organization', '@id': SITE + '/#rivool', 'name': 'Rivool', 'url': 'https://rivool.finance/',
+              'description': 'Plataforma de dólar e ativos digitais. Numa conta só, no nome do cliente, reúne conta em dólar digital que recebe por Pix, renda em dólar, '
+                             'mais de 400 ações e ETFs americanos tokenizados e, em breve, cartão internacional, com o patrimônio em autocustódia.'}
+    return pessoa, rivool
+
+
+def no_migalhas(trilha):
+    """A BreadcrumbList de uma lista de (nome, endereço); o último item, a própria página, vai sem endereço."""
+    cr = []
+    for n, (nome, item) in enumerate(trilha, 1):
+        e = {'@type': 'ListItem', 'position': n, 'name': nome}
+        if item:
+            e['item'] = item
+        cr.append(e)
+    return {'@type': 'BreadcrumbList', 'itemListElement': cr}
+
+
+def no_faq(perguntas):
+    return {'@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': p['pergunta'], 'acceptedAnswer': {'@type': 'Answer', 'text': p['resposta']}} for p in perguntas]}
+
+
+def json_ld(grafo):
+    return json.dumps({'@context': 'https://schema.org', '@graph': grafo}, ensure_ascii=False, indent=2).replace('<', '\\u003c')
+
+
+def dados_estruturados(a, site, tem_cat):
+    url = '%s/blog/%s/' % (SITE, a.slug)
+    pessoa, rivool = nos_do_site()
     artigo = {
         '@type': 'BlogPosting', '@id': url + '#artigo', 'mainEntityOfPage': url, 'headline': a.titulo, 'description': a.resumo,
         'image': {'@type': 'ImageObject', 'url': '%s/img/blog/%s.jpg' % (SITE, a.slug), 'width': a.capa[0], 'height': a.capa[1]},
@@ -896,24 +972,25 @@ def dados_estruturados(a, site, tem_cat):
         'author': pessoa,
         'publisher': {'@type': 'Organization', '@id': SITE + '/#projeto2050', 'name': 'Projeto 2050', 'url': SITE + '/',
                       'logo': {'@type': 'ImageObject', 'url': SITE + '/img/icone-180.png', 'width': 180, 'height': 180}}}
-    rivool = {'@type': 'Organization', '@id': SITE + '/#rivool', 'name': 'Rivool', 'url': 'https://rivool.finance/',
-              'description': 'Plataforma de dólar e ativos digitais. Numa conta só, no nome do cliente, reúne conta em dólar digital que recebe por Pix, renda em dólar, '
-                             'mais de 400 ações e ETFs americanos tokenizados e, em breve, cartão internacional, com o patrimônio em autocustódia.'}
     trilha = [('Início', SITE + '/'), ('Blog', SITE + '/blog/')]
     if tem_cat:
         trilha.append((CAT_NOME[a.categoria], '%s/blog/categoria/%s/' % (SITE, a.categoria)))
     trilha.append((a.titulo, None))
-    cr = []
-    for n, (nome, item) in enumerate(trilha, 1):
-        e = {'@type': 'ListItem', 'position': n, 'name': nome}
-        if item:
-            e['item'] = item
-        cr.append(e)
-    grafo = [artigo, rivool, {'@type': 'BreadcrumbList', 'itemListElement': cr}]
+    grafo = [artigo, rivool, no_migalhas(trilha)]
     if a.perguntas:
-        grafo.append({'@type': 'FAQPage', 'mainEntity': [
-            {'@type': 'Question', 'name': p['pergunta'], 'acceptedAnswer': {'@type': 'Answer', 'text': p['resposta']}} for p in a.perguntas]})
-    return json.dumps({'@context': 'https://schema.org', '@graph': grafo}, ensure_ascii=False, indent=2).replace('<', '\\u003c')
+        grafo.append(no_faq(a.perguntas))
+    return json_ld(grafo)
+
+
+def dados_pagina(p):
+    """WebPage, BreadcrumbList (Início e a página) e FAQPage, com o nó do Tiago igual ao do artigo (PRD 9, seção 9)."""
+    url = '%s/%s/' % (SITE, p.slug)
+    pagina = {'@type': 'WebPage', '@id': url + '#pagina', 'url': url, 'name': p.titulo, 'description': p.descricao,
+              'datePublished': p.publicado.isoformat(), 'dateModified': p.atualizado.isoformat(), 'inLanguage': 'pt-BR', 'author': nos_do_site()[0]}
+    grafo = [pagina, no_migalhas([('Início', SITE + '/'), (p.trilha, None)])]
+    if p.perguntas:
+        grafo.append(no_faq(p.perguntas))
+    return json_ld(grafo)
 
 
 def corpo_inline(site, a, md):
@@ -926,7 +1003,7 @@ def corpo_inline(site, a, md):
         w, hh = tamanho(arq)
         return '<figure class="corpo-img"><img src="%s" alt="%s" width="%d" height="%d" loading="lazy"></figure>' % (at['src'], at.get('alt', ''), w, hh)
     h = re.sub(r'<p><img ([^>]*?)/?></p>', figura, h)
-    h = re.sub(r'href="(?:%s)?/#sim"' % re.escape(SITE), lambda _: 'href="%s"' % attr(utm_artigo(a.slug)), h)
+    h = re.sub(r'href="(?:%s)?/#sim"' % re.escape(SITE), lambda _: 'href="%s"' % attr(a.utm), h)
     def citacao(m):
         ps = re.findall(r'<p>.*?</p>', m.group(1), re.S)
         if len(ps) > 1 and re.fullmatch(r'<p><a [^>]*>[^<]*</a></p>', ps[-1]):
@@ -942,18 +1019,16 @@ def utm_artigo(slug):
     return '/?utm_source=blog&utm_medium=artigo&utm_campaign=%s#sim' % slug
 
 
+def utm_pagina(slug):
+    return '/?utm_source=site&utm_medium=pagina&utm_campaign=%s#sim' % slug
+
+
 UTM_INDICE = '/?utm_source=blog&utm_medium=indice#sim'
 
 
-def pagina_artigo(m, site, a, artigos, tem_cat, colagem):
-    utm = utm_artigo(a.slug)
-    rotulo_cat = '<a href="/blog/categoria/%s/">%s</a>' % (a.categoria, CAT_NOME[a.categoria]) if tem_cat else CAT_NOME[a.categoria]
-    capa = ('<figure class="capa"><img src="/img/blog/%s.jpg" srcset="/img/blog/%s-640.jpg 640w, /img/blog/%s.jpg 1200w" sizes="(min-width:920px) 880px, 100vw" '
-            'alt="%s" width="%d" height="%d" fetchpriority="high"></figure>' % (a.slug, a.slug, a.slug, attr(a.capa_alt), a.capa[0], a.capa[1]))
-    topo = '\n'.join([
-        '<a class="trilha" href="/blog/">Blog</a>',
-        '<p class="rotulo"><span>%s</span><span>%d min de leitura</span></p>' % (rotulo_cat, a.minutos),
-        '<h1>%s</h1>' % esc(a.titulo), html_linha_autor(a), html_resposta(a), capa, html_sumario(a)])
+def corpo_e_fim(site, a, colagem):
+    """O corpo e o fim (faixa, perguntas, fontes e autor) de um artigo ou de uma página própria."""
+    utm = a.utm
     partes, tem_rivool = [], False
     for n in a.nodes:
         if n[0] == 'h2':
@@ -975,17 +1050,49 @@ def pagina_artigo(m, site, a, artigos, tem_cat, colagem):
     # o corpo que termina no bloco de ação já tem o botão, e a faixa repetiria o mesmo convite logo abaixo
     faixa = '' if partes and partes[-1].startswith('<div class="acao-bloco"') else html_faixa(utm)
     fim = '<div class="fim">\n%s\n</div>' % '\n'.join(p for p in (faixa, html_faq(a), html_fontes(a), html_autor(site, not tem_rivool)) if p)
+    return corpo, fim
+
+
+def html_continue(artigos, tem_cat):
+    if not artigos:
+        return ''
+    return ('<div class="rel"><p class="rotulo"><span>Continue lendo</span></p><div class="cards">\n%s\n</div></div>'
+            % '\n'.join(html_cartao(x, tem_cat) for x in artigos))
+
+
+def titulo_da_pagina(titulo):
+    """O <title>: o título com o sufixo do site, e sem ele quando passa de 60 caracteres (PRD 8, 4.19)."""
+    t = titulo + ' | Projeto 2050'
+    return t if len(t) <= 60 else titulo
+
+
+def pagina_artigo(m, site, a, artigos, tem_cat, colagem):
+    utm = a.utm
+    rotulo_cat = '<a href="/blog/categoria/%s/">%s</a>' % (a.categoria, CAT_NOME[a.categoria]) if tem_cat else CAT_NOME[a.categoria]
+    capa = ('<figure class="capa"><img src="/img/blog/%s.jpg" srcset="/img/blog/%s-640.jpg 640w, /img/blog/%s.jpg 1200w" sizes="(min-width:920px) 880px, 100vw" '
+            'alt="%s" width="%d" height="%d" fetchpriority="high"></figure>' % (a.slug, a.slug, a.slug, attr(a.capa_alt), a.capa[0], a.capa[1]))
+    topo = '\n'.join([
+        '<a class="trilha" href="/blog/">Blog</a>',
+        '<p class="rotulo"><span>%s</span><span>%d min de leitura</span></p>' % (rotulo_cat, a.minutos),
+        '<h1>%s</h1>' % esc(a.titulo), html_linha_autor(a), html_resposta(a), capa, html_sumario(a)])
+    corpo, fim = corpo_e_fim(site, a, colagem)
     irmaos = sorted((x for x in artigos if x is not a), key=lambda x: (x.categoria != a.categoria,) + chave_ordem(x))[:3]
-    continue_ = ('<div class="rel"><p class="rotulo"><span>Continue lendo</span></p><div class="cards">\n%s\n</div></div>'
-                 % '\n'.join(html_cartao(x, tem_cat) for x in irmaos)) if irmaos else ''
-    titulo_pag = a.titulo + ' | Projeto 2050'
-    if len(titulo_pag) > 60:
-        titulo_pag = a.titulo
     url = '%s/blog/%s/' % (SITE, a.slug)
-    return m('artigo', titulo_pagina=esc(titulo_pag), descricao=attr(a.resumo), url=url, titulo=attr(a.titulo), og_imagem='%s/img/blog/%s.jpg' % (SITE, a.slug),
+    return m('artigo', titulo_pagina=esc(titulo_da_pagina(a.titulo)), descricao=attr(a.resumo), url=url, titulo=attr(a.titulo), og_imagem='%s/img/blog/%s.jpg' % (SITE, a.slug),
              og_largura=a.capa[0], og_altura=a.capa[1], og_alt=attr(a.capa_alt), publicado_iso=a.publicado.isoformat(), atualizado_iso=a.atualizado.isoformat(),
              dados_estruturados=dados_estruturados(a, site, tem_cat), cabecalho=cabecalho_html(m, site, utm), topo=topo, corpo=corpo, fim=fim,
-             continue_lendo=continue_, rodape=rodape_html(m, site))
+             continue_lendo=html_continue(irmaos, tem_cat), rodape=rodape_html(m, site))
+
+
+def pagina_propria(m, site, p, artigos, tem_cat, colagem, previa):
+    """A página de _paginas/ (PRD 9, seção 4): sem capa, sem sumário, trilha sem link, prévia de link padrão."""
+    topo = '\n'.join(['<p class="rotulo"><span>%s</span></p>' % esc(p.trilha), '<h1>%s</h1>' % esc(p.titulo), html_linha_autor(p), html_resposta(p)])
+    corpo, fim = corpo_e_fim(site, p, colagem)
+    por_slug = {a.slug: a for a in artigos}
+    return m('pagina', slug=p.slug, titulo_pagina=esc(titulo_da_pagina(p.titulo)), descricao=attr(p.descricao), url='%s/%s/' % (SITE, p.slug), titulo=attr(p.titulo),
+             og_imagem=SITE + '/img/previa.jpg', og_largura=previa[0], og_altura=previa[1], og_alt=attr(site.og_alt), dados_estruturados=dados_pagina(p),
+             cabecalho=cabecalho_html(m, site, p.utm, atual=False), topo=topo, corpo=corpo, fim=fim,
+             continue_lendo=html_continue([por_slug[s] for s in p.continue_], tem_cat), rodape=rodape_html(m, site))
 
 
 def chave_ordem(a):
@@ -1023,11 +1130,12 @@ def data_politica(raiz, url):
     return date(int(m.group(3)), MESES_EXTENSO.index(m.group(2)) + 1, int(m.group(1))).isoformat()
 
 
-def montar_sitemap(raiz, site, artigos, tem_cat_lista):
+def montar_sitemap(raiz, site, artigos, tem_cat_lista, paginas=()):
     ent = [(SITE + '/', site.date_modified)]
     pol = site.config.get('POLITICA_URL')
     if pol and pol.startswith('/'):
         ent.append((SITE + pol, data_politica(raiz, pol)))
+    ent += [('%s/%s/' % (SITE, p.slug), p.atualizado.isoformat()) for p in sorted(paginas, key=lambda p: p.slug)]
     if artigos:
         ordem = sorted(artigos, key=chave_ordem)
         ent.append((SITE + '/blog/', max(a.atualizado for a in artigos).isoformat()))
@@ -1052,26 +1160,66 @@ def gerar(raiz, hoje=None):
         modelos = Modelos(raiz)
         arquivos = sorted((raiz / '_artigos').glob('*.md')) if (raiz / '_artigos').is_dir() else []
         artigos = [ler_artigo(f, raiz) for f in arquivos]
-        mapa = Mapa(raiz, site, artigos)
-        for a in artigos:
+        paginas = [ler_artigo(f, raiz, True) for f in sorted((raiz / '_paginas').glob('*.md'))] if (raiz / '_paginas').is_dir() else []
+        mapa = Mapa(raiz, site, artigos, paginas)
+        for a in artigos + paginas:
             confere_destinos(a, site)
             confere_links(a, mapa)
+        res.recusas += confere_paginas(raiz, paginas, artigos)
         slugs = {a.stem for a in artigos}
         for s in re.findall(r'<loc>%s/blog/([^/<]+)/</loc>' % re.escape(SITE), sitemap_atual):
             if s not in slugs:
                 res.recusas.append(('_artigos/%s.md' % s, 'o endereço /blog/%s/ já foi publicado e sumiu. Endereço publicado não muda.' % s))
         for a in artigos:
             res.recusas += [('_artigos/%s.md' % a.stem, m) for m in a.recusas]
+        for p in paginas:
+            res.recusas += [('_paginas/%s.md' % p.stem, m) for m in p.recusas]
         if res.recusas:
             return res
 
-        saida = montar_blog(raiz, site, modelos, artigos)
-        res.avisos += avisos_de(raiz, site, artigos, hoje)
-        escrever(raiz, saida, montar_sitemap(raiz, site, artigos, categorias_com_pagina(artigos)), sitemap_arq)
+        saida = {**montar_blog(raiz, site, modelos, artigos), **montar_paginas(raiz, site, modelos, paginas, artigos)}
+        res.avisos += avisos_de(raiz, site, artigos + paginas, hoje)
+        escrever(raiz, saida, montar_sitemap(raiz, site, artigos, categorias_com_pagina(artigos), paginas), sitemap_arq)
         res.escrito = True
     except ErroSite as e:
         res.recusas.append(('index.html', str(e)))
     return res
+
+
+def marca_da_pasta(pasta):
+    """O slug que a marca do gerador diz que a pasta tem, ou None se a pasta não é uma página do gerador."""
+    arq = pasta / 'index.html'
+    m = arq.is_file() and MARCA.search(arq.read_text(encoding='utf-8', errors='replace'))
+    return m.group(1) if m else None
+
+
+def confere_paginas(raiz, paginas, artigos):
+    """As recusas da seção 8.3 que dependem do resto do repositório. Devolve a lista (arquivo, mensagem)."""
+    recusas, slugs_artigo, existentes = [], {a.stem for a in artigos}, {x.name for x in raiz.iterdir()}
+    for p in paginas:
+        if p.stem in slugs_artigo:
+            p.recusa('o slug %s é o de um artigo.' % p.stem)
+        elif p.stem in existentes and marca_da_pasta(raiz / p.stem) != p.stem:
+            p.recusa('o slug %s é o nome de uma pasta ou arquivo que já existe na raiz do site e que não é uma página do gerador.' % p.stem)
+        for s in p.continue_:
+            if s not in slugs_artigo:
+                p.recusa('o campo continue leva a %s, que não é um artigo.' % s)
+    donos = {p.stem for p in paginas}
+    for d in sorted(raiz.iterdir()):   # pasta do gerador cujo arquivo saiu de _paginas/: endereço publicado não some sozinho
+        if d.is_dir() and not d.name.startswith(('_', '.')) and d.name not in donos and marca_da_pasta(d) == d.name:
+            recusas.append(('_paginas/%s.md' % d.name, 'a página /%s/ não tem mais arquivo em _paginas; apague a pasta à mão ou devolva o arquivo' % d.name))
+    return recusas
+
+
+def colagem_de(raiz):
+    return (tamanho(raiz / 'img' / 'col-calculadora.webp'), tamanho(raiz / 'img' / 'papel-pardo-a.webp'))
+
+
+def montar_paginas(raiz, site, modelos, paginas, artigos):
+    if not paginas:
+        return {}
+    tem_cat, previa, colagem = bool(categorias_com_pagina(artigos)), tamanho(raiz / 'img' / 'previa.jpg'), colagem_de(raiz)
+    return {'%s/index.html' % p.slug: pagina_propria(modelos, site, p, artigos, tem_cat, colagem, previa) for p in paginas}
 
 
 def montar_blog(raiz, site, modelos, artigos):
@@ -1082,7 +1230,7 @@ def montar_blog(raiz, site, modelos, artigos):
     cats = categorias_com_pagina(artigos)
     tem_cat = bool(cats)
     previa = tamanho(raiz / 'img' / 'previa.jpg')
-    colagem = (tamanho(raiz / 'img' / 'col-calculadora.webp'), tamanho(raiz / 'img' / 'papel-pardo-a.webp'))
+    colagem = colagem_de(raiz)
     for a in artigos:
         saida['blog/%s/index.html' % a.slug] = pagina_artigo(modelos, site, a, artigos, tem_cat, colagem)
     total = math.ceil(len(artigos) / POR_PAGINA)
@@ -1096,14 +1244,15 @@ def montar_blog(raiz, site, modelos, artigos):
 
 
 def avisos_de(raiz, site, artigos, hoje):
+    """Artigos e páginas."""
     avisos = []
-    for a in sorted(artigos, key=lambda x: x.slug):
+    for a in sorted(artigos, key=lambda x: (x.eh_pagina, x.slug)):
         limite = 92 if a.revisao == 'trimestral' else 365
         dias = (hoje - a.atualizado).days
         if dias > limite:
-            avisos.append('_artigos/%s.md: a revisão %s venceu, o texto foi atualizado há %d dias. Revise os números e atualize os campos atualizado e mudanca.'
-                          % (a.stem, a.revisao, dias))
-        velho = raiz / 'blog' / a.slug / 'index.html'
+            avisos.append('%s/%s.md: a revisão %s venceu, o texto foi atualizado há %d dias. Revise os números e atualize os campos atualizado e mudanca.'
+                          % ('_paginas' if a.eh_pagina else '_artigos', a.stem, a.revisao, dias))
+        velho = raiz / ('' if a.eh_pagina else 'blog') / a.slug / 'index.html'
         if velho.is_file():
             antes = re.findall(r'data-premissas="([^"]*)"', velho.read_text(encoding='utf-8'))
             agora = [calcular_conta(site, n[2]['destino'], n[2]['custo'], n[2].get('anos'))[3] for n in a.nodes if n[0] == 'bloco' and n[1] == 'conta']
@@ -1121,7 +1270,7 @@ def escrever(raiz, saida, sitemap, sitemap_arq):
         for d in sorted((d for d in blog.rglob('*') if d.is_dir()), key=lambda d: len(d.parts), reverse=True):
             if not any(d.iterdir()):
                 d.rmdir()
-        if not novos:
+        if not any(blog in p.parents for p in novos):
             shutil.rmtree(blog, ignore_errors=True)
     for p, dados in novos.items():
         if not p.is_file() or p.read_bytes() != dados:

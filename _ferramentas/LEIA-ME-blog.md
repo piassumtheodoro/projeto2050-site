@@ -1,6 +1,6 @@
 # O gerador do blog do Projeto 2050
 
-Transforma cada artigo em Markdown (`_artigos/<slug>.md`) numa página pronta em `blog/`, e escreve o `sitemap.xml`. Este arquivo registra o contrato do gerador: o formato do artigo, o que ele recusa e o que ele escreve.
+Transforma cada artigo em Markdown (`_artigos/<slug>.md`) numa página pronta em `blog/`, cada página própria (`_paginas/<slug>.md`) numa página em `/<slug>/`, e escreve o `sitemap.xml`. Este arquivo registra o contrato do gerador: o formato do artigo e da página, o que ele recusa e o que ele escreve.
 
 ## Como rodar
 
@@ -21,6 +21,18 @@ As bibliotecas são Markdown, PyYAML e Pillow, nas versões de `requisitos.txt`.
 2. Pôr a capa em `img/blog/<slug>.jpg` (1.200 por 675) e `img/blog/<slug>-640.jpg`, que chegam prontas. Imagens do corpo vão em `img/blog/<slug>/<nome>.jpg`.
 3. Rodar o gerador e os testes. Se houver recusa, ela diz o arquivo e o motivo, e quem escreveu corrige.
 4. Commitar o artigo, as capas e o gerado (`blog/` e `sitemap.xml`) juntos.
+
+## Como entra uma página própria
+
+Página própria (PRD 9) é texto fora do blog, como `/dados/` e `/dolarizar-patrimonio/`. Não entra no índice, nas categorias nem no "Continue lendo" automático dos artigos.
+
+1. Escrever `_paginas/<slug>.md`, com o cabeçalho de `titulo` (20 a 60 caracteres), `slug` (igual ao nome do arquivo, só `a-z`, `0-9` e hífen), `trilha` (3 a 30), `descricao` (120 a 160), `resposta` (40 a 60 palavras), `publicado`, `atualizado`, `mudanca` (obrigatória quando `atualizado` é depois de `publicado`), `revisao`, `perguntas` (nenhuma, ou de 3 a 6), `fontes` (vazio, ou nome, endereço e data de leitura) e `continue` (slugs de artigos que existem, ou vazio). Não tem `categoria`, `tipo`, `resumo` nem capa. O corpo é o do artigo, com exatamente um bloco `acao`.
+2. Rodar o gerador. Ele escreve `/<slug>/index.html` com um comentário de marca (`gerado-por: _ferramentas/gerar_blog.py, pagina: <slug>`) e põe a página no `sitemap.xml`, depois de `/privacidade/` e antes de `/blog/`, em ordem de slug, com `lastmod` igual a `atualizado`.
+3. Commitar o arquivo e o gerado juntos.
+
+A página com `fontes` vazio não desenha o bloco de fontes, "Como este texto foi feito" nem o aviso das contas. O botão do bloco `acao` leva a `/?utm_source=site&utm_medium=pagina&utm_campaign=<slug>#sim`. Como o corpo termina no bloco `acao`, a faixa do fim não aparece. O menu não marca item atual. Os dados estruturados são `WebPage`, `BreadcrumbList` (Início e a página), `FAQPage` quando há perguntas e o `Person` do Tiago.
+
+**O gerador não apaga nada fora de `blog/`.** Tirar uma página é à mão: apagar o arquivo de `_paginas/`, apagar a pasta `/<slug>/` e tirar os links para ela. Se o arquivo sai e a pasta com a marca fica, o gerador para com "a página /<slug>/ não tem mais arquivo em _paginas; apague a pasta à mão ou devolva o arquivo". Ele recusa também o slug que é o nome de uma pasta ou arquivo da raiz sem a marca, que começa com `_` ou ponto, ou que repete o de um artigo, e o `continue` que leva a um slug que não é de artigo. Um link de artigo ou de página para uma página de `_paginas/` da mesma rodada é aceito.
 
 O bloco `conta` não leva número escrito: o gerador calcula o bloco inteiro a partir de `destino`, `custo` e `anos`, com as constantes que lê do `index.html` (`CONFIG.CAMBIO`, `PPC`, `RETORNO_REAL_ANO`, `RETIRADA_MES` e o nível de preços de `PAISES`). O número escrito à mão no texto é do redator e se revê pelo aviso de premissa (abaixo).
 
@@ -43,15 +55,16 @@ Cada recusa sai como `_artigos/<slug>.md: <mensagem>`, com a mensagem fixa de ca
 
 Tamanhos e formas (caracteres do título, palavras da resposta, número de perguntas) ficam com o conferidor do texto, fora do gerador.
 
-Os avisos não barram e saem no fim da geração: **revisão vencida** (`atualizado` há mais de 92 dias com `revisao: trimestral`, ou 365 com `anual`) e **premissa do simulador mudou** (o `data-premissas` da página já gerada difere do atual).
+Os avisos não barram e saem no fim da geração, para artigos e páginas: **revisão vencida** (`atualizado` há mais de 92 dias com `revisao: trimestral`, ou 365 com `anual`) e **premissa do simulador mudou** (o `data-premissas` da página já gerada difere do atual).
 
 ## O que é gerado e vai para o repositório
 
 - `blog/index.html`, `blog/<slug>/index.html`, e, quando há mais de nove artigos, `blog/pagina/<n>/index.html`;
 - `blog/categoria/<slug>/index.html`, a partir do nono artigo (os filtros do índice nascem junto);
-- `sitemap.xml`, com a página inicial (`lastmod` igual ao `dateModified` do `index.html`), a política (quando `CONFIG.POLITICA_URL` tem valor), o índice, as categorias e cada artigo (`lastmod` igual a `atualizado`).
+- `<slug>/index.html` de cada arquivo de `_paginas/` (o gerador escreve e atualiza; não apaga);
+- `sitemap.xml`, com a página inicial (`lastmod` igual ao `dateModified` do `index.html`), a política (quando `CONFIG.POLITICA_URL` tem valor), as páginas próprias, o índice, as categorias e cada artigo (`lastmod` igual a `atualizado`).
 
-O gerador é dono de `blog/` e do `sitemap.xml`. Ele recusa o `index.html` sem o `dateModified` no bloco de dados estruturados. A página inicial tem o item "Blog" no menu (o sétimo) e no rodapé, e o blog usa o menu dela. Nunca escreve o `index.html`, o `robots.txt`, o `404.html`, `css/`, `img/` nem `_artigos/`. Com zero artigos não há `blog/`.
+O gerador é dono de `blog/` e do `sitemap.xml`, e das pastas das páginas só enquanto o arquivo delas existe em `_paginas/`. Ele recusa o `index.html` sem o `dateModified` no bloco de dados estruturados. A página inicial tem o item "Blog" no menu (o sétimo) e no rodapé, e o blog usa o menu dela. Nunca escreve o `index.html`, o `robots.txt`, o `404.html`, `css/`, `img/`, `_artigos/` nem `_paginas/`. Com zero artigos não há `blog/`.
 
 `css/site.css` é o estilo comum, extraído do `<style>` do `index.html` em 29/11/2026. `css/blog.css` tem só o que o blog tem de novo, com os dois tokens novos (`--t-h1` e `--t-h2`). O teste `test_15_1_03` compara os tokens do `:root` (e o de `@media (min-width:760px)`) do `index.html` com os do `css/site.css` e diz qual mudou e de que lado.
 
