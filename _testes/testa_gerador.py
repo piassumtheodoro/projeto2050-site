@@ -1415,12 +1415,13 @@ class DestinosEmPagina(Base):
         menos = sum(1 for n in paises if 20000 / ppc * paises[n] < ref)
         pt = paises['Portugal']
         self.assertEqual(len(acima), 2)
+        self.assertEqual((ordem[0], ordem[-1], acima), ('Egito', 'Suíça', ['Islândia', 'Suíça']), 'o artigo da frase vale para estes nomes')
         esperadas = [
-            'O destino de menor custo é %s, com US$ %s por mês, e o de maior custo é %s, com US$ %s.'
+            'O destino de menor custo é o %s, com US$ %s por mês, e o de maior custo é a %s, com US$ %s.'
             % (ordem[0], milhar(20000 / ppc * paises[ordem[0]]), ordem[-1], milhar(20000 / ppc * paises[ordem[-1]])),
             'Em %d dos %d destinos, a vida custa menos em dólar do que os mesmos R$ 20.000 convertidos pelo câmbio de referência do simulador, R$ %s, que dão US$ %s. '
             'Nos outros %d, custa mais.' % (menos, len(paises), ('%.2f' % cfg['CAMBIO']).replace('.', ','), milhar(ref), len(paises) - menos),
-            '%s e %s têm nível de preços acima do dos Estados Unidos.' % tuple(acima),
+            'A %s e a %s têm nível de preços acima do dos Estados Unidos.' % tuple(acima),
             'Para quem gasta R$ 10.000 por mês, os valores são a metade, e para quem gasta R$ 30.000, uma vez e meia. Em Portugal, US$ %s e US$ %s por mês.'
             % (milhar(10000 / ppc * pt), milhar(30000 / ppc * pt)),
             'A conta é o gasto em reais dividido por %s, o fator de poder de compra do Brasil, e multiplicado pelo nível de preços do destino.'
@@ -1432,13 +1433,23 @@ class DestinosEmPagina(Base):
         with self.subTest('nenhum, um e três acima do nível dos EUA'):
             base = 'PRT:["Portugal","em",0.5,"europa"], EGY:["Egito","no",0.25,"africa"], USA:["Estados Unidos","nos",1,"norte"]'
             casos = (('', 'Nenhum destino tem nível de preços acima do dos Estados Unidos.'),
-                     (', CHE:["Suíça","na",1.25,"europa"]', 'Suíça tem nível de preços acima do dos Estados Unidos.'),
+                     (', CHE:["Suíça","na",1.25,"europa"]', 'A Suíça tem nível de preços acima do dos Estados Unidos.'),
                      (', CHE:["Suíça","na",1.25,"europa"], GBR:["Reino Unido","no",1.5,"europa"], ISL:["Islândia","na",1.1,"europa"]',
-                      'Islândia, Suíça e Reino Unido têm nível de preços acima do dos Estados Unidos.'))
+                      'A Islândia, a Suíça e o Reino Unido têm nível de preços acima do dos Estados Unidos.'))
             for extra, frase in casos:
                 _, h2 = self.gerado(index=paises_mini(base + extra))
                 self.assertEqual(frases_de(h2)[2], frase)
             self.assertTrue(frases_de(h2)[1].startswith('Em 1 dos 6 destinos'), 'só o Egito custa menos que os R$ 20.000 pelo câmbio')
+        with self.subTest('nome sem artigo (em) e preposição que o gerador não conhece'):
+            _, h3 = self.gerado(index=paises_mini('PRT:["Portugal","em",1.5,"europa"], EGY:["Egito","no",0.25,"africa"], USA:["Estados Unidos","nos",1,"norte"]'))
+            self.assertEqual(frases_de(h3)[0], 'O destino de menor custo é o Egito, com US$ %s por mês, e o de maior custo é Portugal, com US$ %s.'
+                             % (milhar(20000 / ppc * 0.25), milhar(20000 / ppc * 1.5)))
+            self.assertEqual(frases_de(h3)[2], 'Portugal tem nível de preços acima do dos Estados Unidos.')
+            r3 = self.repo(artigos=False, index=paises_mini('PRT:["Portugal","de",0.5,"europa"], USA:["Estados Unidos","nos",1,"norte"]'))
+            r3.pagina(PSLUG, DADOS)
+            res = r3.gerar()
+            self.assertEqual([a for a, _ in res.recusas], ['index.html'])
+            self.assertIn('o país Portugal em PAISES tem a preposição "de"', res.recusas[0][1])
         with self.subTest('sem Portugal em PAISES'):
             r2 = self.repo(artigos=False, index=paises_mini('USA:["Estados Unidos","nos",1,"norte"]'))
             r2.pagina(PSLUG, DADOS)

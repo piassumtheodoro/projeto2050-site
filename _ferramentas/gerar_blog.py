@@ -219,6 +219,10 @@ def ler_config(idx):
     return cfg
 
 
+# A preposição de PAISES já diz se o nome leva artigo; "em" é o nome sem artigo (Portugal, Singapura, Israel).
+ARTIGO_DA_PREP = {'na': 'a', 'no': 'o', 'nas': 'as', 'nos': 'os', 'em': ''}
+
+
 def ler_paises(idx):
     m = re.search(r'const PAISES = \{(.*?)\n\};', idx, re.S)
     if not m:
@@ -228,6 +232,9 @@ def ler_paises(idx):
         raise ErroSite('index.html: PAISES sem nenhum país.')
     if len(p) != len(re.findall(r'\b[A-Z]{3}:\[', m.group(1))):
         raise ErroSite('index.html: há país em PAISES que o gerador não lê (a forma é CODIGO:["Nome","prep",nivel,"regiao"]).')
+    for n, prep, _ in p.values():
+        if prep not in ARTIGO_DA_PREP:
+            raise ErroSite('index.html: o país %s em PAISES tem a preposição "%s", e o gerador não sabe o artigo dele (vale na, no, nas, nos e em).' % (n, prep))
     return p
 
 
@@ -439,6 +446,11 @@ def nivel_de(site, nome):
     return next((niv for n, _, niv in site.paises.values() if n == nome), None)
 
 
+def com_artigo(site, nome):
+    a = ARTIGO_DA_PREP[next(p for n, p, _ in site.paises.values() if n == nome)]
+    return '%s %s' % (a, nome) if a else nome
+
+
 def usd_nb(x):
     return 'US$\xa0' + n0(x)
 
@@ -452,6 +464,10 @@ def html_destinos(site):
         'legenda': legenda, 'fonte': 'Banco Mundial, via Our World in Data', 'fonte_url': URL_OWID}, como_a_inicial=True)
 
 
+def primeira_maiuscula(s):
+    return s[:1].upper() + s[1:]
+
+
 def lista_pt(nomes):
     return nomes[0] if len(nomes) == 1 else '%s e %s' % (', '.join(nomes[:-1]), nomes[-1])
 
@@ -463,10 +479,11 @@ def html_frases_destinos(site):
     ref, acima = medio / site.cambio, [n for n, niv, _ in linhas if niv > 1]
     menos, pt = sum(1 for _, _, mes in linhas if mes < ref), nivel_de(site, 'Portugal')
     frases = [
-        'O destino de menor custo é %s, com %s por mês, e o de maior custo é %s, com %s.' % (linhas[0][0], usd_nb(linhas[0][2]), linhas[-1][0], usd_nb(linhas[-1][2])),
+        'O destino de menor custo é %s, com %s por mês, e o de maior custo é %s, com %s.'
+        % (com_artigo(site, linhas[0][0]), usd_nb(linhas[0][2]), com_artigo(site, linhas[-1][0]), usd_nb(linhas[-1][2])),
         'Em %d dos %d destinos, a vida custa menos em dólar do que os mesmos R$\xa020.000 convertidos pelo câmbio de referência do simulador, R$\xa0%s, que dão %s. '
         'Nos outros %d, custa mais.' % (menos, len(linhas), cambio_texto(site), usd_nb(ref), len(linhas) - menos),
-        ('%s %s nível de preços acima do dos Estados Unidos.' % (lista_pt(acima), 'tem' if len(acima) == 1 else 'têm')) if acima
+        ('%s %s nível de preços acima do dos Estados Unidos.' % (primeira_maiuscula(lista_pt([com_artigo(site, n) for n in acima])), 'tem' if len(acima) == 1 else 'têm')) if acima
         else 'Nenhum destino tem nível de preços acima do dos Estados Unidos.',
         'Para quem gasta R$\xa010.000 por mês, os valores são a metade, e para quem gasta R$\xa030.000, uma vez e meia. Em Portugal, %s e %s por mês.'
         % (usd_nb(baixo / site.ppc * pt), usd_nb(alto / site.ppc * pt)),
