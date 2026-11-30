@@ -75,7 +75,7 @@ fonte: BIS (2023), Parecer 40 e Resolução 249 da CVM, lidos em 30/11/2026
 fonte_url: https://conteudo.cvm.gov.br/export/sites/cvm/legislacao/pareceres-orientacao/anexos/Pare040.pdf
 ```
 
-Estar na tabela não é poder ser negociado, e a Resolução 249 fala só em teste.
+Estar na tabela não é poder ser negociado, e a Resolução 249 fala só em teste. As ações americanas tokenizadas (tokens ligados a ações dos EUA) têm [artigo próprio](/blog/acoes-americanas-tokenizadas/).
 
 ## O que a CVM diz em 2026, e que riscos continuam?
 
