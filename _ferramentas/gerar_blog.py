@@ -972,7 +972,9 @@ def pagina_artigo(m, site, a, artigos, tem_cat, colagem):
             tem_rivool = True
             partes.append(html_rivool(site, n[2]['texto']))
     corpo = '<div class="corpo">\n%s\n</div>' % '\n'.join(partes)
-    fim = '<div class="fim">\n%s\n</div>' % '\n'.join(p for p in (html_faixa(utm), html_faq(a), html_fontes(a), html_autor(site, not tem_rivool)) if p)
+    # o corpo que termina no bloco de ação já tem o botão, e a faixa repetiria o mesmo convite logo abaixo
+    faixa = '' if partes and partes[-1].startswith('<div class="acao-bloco"') else html_faixa(utm)
+    fim = '<div class="fim">\n%s\n</div>' % '\n'.join(p for p in (faixa, html_faq(a), html_fontes(a), html_autor(site, not tem_rivool)) if p)
     irmaos = sorted((x for x in artigos if x is not a), key=lambda x: (x.categoria != a.categoria,) + chave_ordem(x))[:3]
     continue_ = ('<div class="rel"><p class="rotulo"><span>Continue lendo</span></p><div class="cards">\n%s\n</div></div>'
                  % '\n'.join(html_cartao(x, tem_cat) for x in irmaos)) if irmaos else ''

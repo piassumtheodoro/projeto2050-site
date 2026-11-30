@@ -806,6 +806,14 @@ class Correcoes(Base):
         self.assertIn('<td>US$&nbsp;7.645</td>', h)
         self.assertNotIn('<td>US$ 7.645</td>', h)
 
+    def test_corpo_que_termina_no_bloco_de_acao_nao_repete_a_faixa(self):
+        t = exemplo()
+        acao = re.search(r'```acao\n.*?\n```\n', t, re.S).group(0)
+        _, h = self.gerado(t.replace(acao, '').rstrip('\n') + '\n\n' + acao)
+        self.assertEqual(h.count('<p class="ac-t">Faça a sua conta</p>'), 1)
+        self.assertNotIn('class="faixa"', h)
+        self.assertIn('class="faixa"', self.gerado()[1])
+
     def test_config_que_nao_e_numero_simples_recusa(self):
         for nome, antigo, novo in (('notação científica', 'RETIRADA_MES: 0.004,', 'RETIRADA_MES: 4e-3,'),
                                    ('expressão', 'RETIRADA_MES: 0.004,', 'RETIRADA_MES: 0.4 / 100,'),
