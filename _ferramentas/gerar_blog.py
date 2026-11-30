@@ -462,10 +462,14 @@ def usd_nb(x):
 def html_destinos(site):
     legenda = ('Quanto custa por mês, em dólar, a vida de quem gasta R$\xa020.000 por mês no Brasil, na média nacional, e o patrimônio que paga essa vida '
                'pela regra de retirada de %s%% ao mês. Do menor custo ao maior.' % num_pt(site.retirada * 100, 3))
-    return html_tabela({
-        'colunas': ['Destino', 'Nível de preços (EUA = 1)', 'Custo por mês, US$', 'Patrimônio, US$'],
-        'linhas': [[nome, ('%.4f' % niv).replace('.', ','), n0(mes), n0(mes / site.retirada)] for nome, niv, mes in destinos_ordenados(site)],
-        'legenda': legenda, 'fonte': 'Banco Mundial, via Our World in Data', 'fonte_url': URL_OWID}, como_a_inicial=True)
+    linhas = destinos_ordenados(site)
+    # fechada como na página inicial: 65 linhas abertas empurram o texto para longe (pedido do Leonardo, 30/11/2026)
+    return ('<details class="tabela"><summary><span class="t-fechada">Ver os %d destinos</span><span class="t-aberta">Fechar a tabela</span></summary>' % len(linhas)
+            + html_tabela({
+                'colunas': ['Destino', 'Nível de preços (EUA = 1)', 'Custo por mês, US$', 'Patrimônio, US$'],
+                'linhas': [[nome, ('%.4f' % niv).replace('.', ','), n0(mes), n0(mes / site.retirada)] for nome, niv, mes in linhas],
+                'legenda': legenda, 'fonte': 'Banco Mundial, via Our World in Data', 'fonte_url': URL_OWID}, como_a_inicial=True)
+            + '</details>')
 
 
 def primeira_maiuscula(s):
