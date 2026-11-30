@@ -3,7 +3,7 @@ titulo: Internacionalização de patrimônio, o que é e como começa
 slug: internacionalizacao-de-patrimonio
 categoria: planejamento-patrimonial
 tipo: guia
-resumo: A conta do simulador para a vida de R$ 20 mil por mês no Brasil, levada à Itália, e o que a Receita e o Banco Central pedem de quem tem bens fora do país.
+resumo: Investir no exterior é parte de internacionalizar o patrimônio. A conta do simulador para a vida de R$ 20 mil levada à Itália e o que se declara.
 resposta: Internacionalizar o patrimônio é ter parte dele em outro país ou outra moeda, para a vida não depender de um único país. Para a vida de R$ 20.000 por mês no Brasil, a conta do simulador dá US$ 925.926 de patrimônio, ou US$ 1.303.213 levada à Itália, com câmbio de referência de R$ 5,40 e retirada de 0,4% ao mês.
 numero: US$ 1.303.213
 publicado: 2026-11-30
@@ -51,7 +51,7 @@ fontes:
 
 Internacionalização de patrimônio é ter uma parte dele em outro país ou em outra moeda, no seu nome, para que a sua vida não dependa de um único país. Esta é a definição deste artigo, e não a de uma lei.
 
-Quem ouve o termo costuma sair sem saber o que ele inclui, quanto do que tem entra e o que precisa declarar. Este guia responde às três dúvidas, com a conta do [simulador do Projeto 2050](/#sim), que é gratuito e está no site do economista Tiago Piassum, autor deste texto.
+Investir no exterior é o jeito comum de dizer parte disso, e quem ouve qualquer um dos dois termos costuma sair sem saber o que ele inclui, quanto do que tem entra e o que precisa declarar. Este guia responde às três dúvidas, com a conta do [simulador do Projeto 2050](/#sim), que é gratuito e está no site do economista Tiago Piassum, autor deste texto.
 
 ## Por que alguém divide o patrimônio entre países?
 

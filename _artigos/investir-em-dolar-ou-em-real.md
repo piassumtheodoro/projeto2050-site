@@ -11,6 +11,8 @@ atualizado: 2026-11-30
 revisao: anual
 capa_alt: Dois carrinhos de mercado cheios, em preto e branco sobre papel pardo, com a palavra Gasto, ilustrando a moeda do gasto
 perguntas:
+  - pergunta: Vale a pena investir em dólar?
+    resposta: Depende da moeda em que você vai gastar. A conta não diz qual moeda rende mais.
   - pergunta: É melhor investir em dólar ou em real?
     resposta: A conta do simulador não diz qual moeda rende mais. Na conta deste texto, o patrimônio na moeda do gasto não oscila contra a meta, o valor que paga essa vida, por causa do câmbio, mas o investimento ainda pode cair.
   - pergunta: Quanto patrimônio paga nos Estados Unidos a vida que custa R$ 20 mil por mês no Brasil?
@@ -77,7 +79,7 @@ Para chegar a essa meta partindo do zero, em 20 anos, de 2026 a 2046, a conta pe
 
 ## E se o seu gasto for em reais?
 
-Quem gasta R$ 20.000 por mês e fica no Brasil tem uma meta de R$ 5 milhões, ou cerca de US$ 925.926 no câmbio de referência, como mostra o texto sobre [quanto preciso para viver de renda](/blog/quanto-preciso-para-viver-de-renda/). Aqui é o inverso da tabela anterior, com a meta em reais e o patrimônio em dólar.
+Quem gasta R$ 20.000 por mês e fica no Brasil tem uma meta de R$ 5 milhões, ou cerca de US$ 925.926 no câmbio de referência, como mostra o texto sobre [quanto preciso para viver de renda](/blog/quanto-preciso-para-viver-de-renda/).
 
 ```tabela
 legenda: Quanto cobre da meta de R$ 5 milhões quem tem US$ 925.926, com o dólar a R$ 4,50, R$ 5,40 e R$ 6,30 no exemplo

@@ -1,9 +1,9 @@
 ---
-titulo: Quanto custa viver em Portugal e o patrimônio que isso exige
+titulo: Custo de vida em Portugal e o patrimônio que ele exige
 slug: quanto-custa-viver-em-portugal
 categoria: viver-fora-e-custo-de-vida
 tipo: guia
-resumo: A conta do simulador dá US$ 4.486 por mês e US$ 1.121.486 de patrimônio para a vida que custa R$ 20 mil no Brasil, levada a Portugal, pela média nacional.
+resumo: Custo de vida em Portugal pela conta do simulador, US$ 4.486 por mês e US$ 1.121.486 de patrimônio para a vida de R$ 20 mil no Brasil, na média nacional.
 resposta: A vida que custa R$ 20.000 por mês no Brasil, levada a Portugal, custa cerca de US$ 4.486 por mês na conta do simulador, pela média nacional. Isso é 21% mais do que os US$ 3.704 que esses R$ 20.000 valem no câmbio de referência, R$ 5,40. O patrimônio que a paga, retirando 0,4% ao mês, é de US$ 1.121.486.
 numero: US$ 4.486 por mês
 publicado: 2026-11-29
@@ -38,7 +38,7 @@ fontes:
 
 ## Quanto custa viver em Portugal?
 
-Quanto custa viver em Portugal depende de uma pergunta que vem antes, quanto custa a sua vida hoje no Brasil. Os guias de imigração dão aluguel e supermercado em euros, e o leitor fica sem saber o que esses valores querem dizer para o padrão de vida que ele tem.
+O custo de vida em Portugal depende de uma pergunta que vem antes, quanto custa a sua vida hoje no Brasil. Os guias de imigração dão aluguel e supermercado em euros, e o leitor fica sem saber o que esses valores querem dizer para o padrão de vida que ele tem.
 
 A conta do [simulador do Projeto 2050](/#sim), o site do Tiago Piassum, parte desse padrão. No Brasil, a vida que custa R$ 20.000 por mês custa US$ 3.704 no câmbio de referência do simulador, um valor fixo de R$ 5,40 por dólar. Levada a Portugal, essa mesma vida custa cerca de US$ 4.486 por mês, pela média nacional, a de Portugal inteiro, sem separar Lisboa do interior. A diferença é de US$ 782, ou 21% a mais.
 

@@ -67,7 +67,7 @@ Este texto não descreve o que cada banco oferece. Algumas ofertas vendidas no B
 
 ## O que muda na conta no exterior, a conta global?
 
-A conta no exterior, que este artigo chama de conta global, é a mantida no nome do cliente numa instituição de fora do Brasil. O dinheiro sai do País por uma remessa, o envio ao exterior.
+A conta no exterior, que este artigo chama de conta global e que também se ouve como conta internacional, é a mantida no nome do cliente numa instituição de fora do Brasil. O dinheiro sai do País por uma remessa, o envio ao exterior.
 
 ### Quanto custa entrar?
 
