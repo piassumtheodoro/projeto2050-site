@@ -415,15 +415,19 @@ def celula(c):
     return re.sub(r'(US\$|R\$) (?=\d)', r'\1&nbsp;', esc(c))
 
 
-def html_tabela(d):
+def html_tabela(d, como_a_inicial=False):
+    """como_a_inicial: a marcação da tabela da página inicial (legenda em caption, destino em th de linha), e a legenda sai só uma vez."""
     cols, linhas = d['colunas'], d['linhas']
-    t = ('<div class="tb" role="region" tabindex="0" aria-label="Tabela, %s"><table><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
-         % (attr(d['legenda']), ''.join('<th scope="col">%s</th>' % esc(c) for c in cols),
-            ''.join('<tr>%s</tr>' % ''.join('<td>%s</td>' % celula(c) for c in l) for l in linhas)))
-    return t + '<p class="legal"><span>%s</span><a href="%s" target="_blank" rel="noopener">%s</a></p>' % (esc(d['legenda']), attr(d['fonte_url']), esc(d['fonte']))
+    cel = lambda i, c: ('<th scope="row">%s</th>' if como_a_inicial and i == 0 else '<td>%s</td>') % celula(c)
+    t = ('<div class="tb" role="region" tabindex="0" aria-label="Tabela, %s"><table>%s<thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
+         % (attr(d['legenda']), '<caption>%s</caption>' % esc(d['legenda']) if como_a_inicial else '',
+            ''.join('<th scope="col">%s</th>' % esc(c) for c in cols),
+            ''.join('<tr>%s</tr>' % ''.join(cel(i, c) for i, c in enumerate(l)) for l in linhas)))
+    legenda = '' if como_a_inicial else '<span>%s</span>' % esc(d['legenda'])
+    return t + '<p class="legal">%s<a href="%s" target="_blank" rel="noopener">%s</a></p>' % (legenda, attr(d['fonte_url']), esc(d['fonte']))
 
 
-def destinos_ordenados(site, gasto=20000):
+def destinos_ordenados(site, gasto=GASTOS_DESTINOS[1]):
     """(nome, nível, custo por mês em US$ sem arredondar), do menor custo ao maior: a conta e a ordem de gerar_tabela_destinos.js."""
     return sorted(((n, niv, gasto / site.ppc * niv) for n, _, niv in site.paises.values()), key=lambda l: (l[2], sem_acento(l[0]), l[0]))
 
@@ -442,7 +446,7 @@ def html_destinos(site):
     return html_tabela({
         'colunas': ['Destino', 'Nível de preços (EUA = 1)', 'Custo por mês, US$', 'Patrimônio, US$'],
         'linhas': [[nome, ('%.4f' % niv).replace('.', ','), n0(mes), n0(mes / site.retirada)] for nome, niv, mes in destinos_ordenados(site)],
-        'legenda': legenda, 'fonte': 'Banco Mundial, via Our World in Data', 'fonte_url': URL_OWID})
+        'legenda': legenda, 'fonte': 'Banco Mundial, via Our World in Data', 'fonte_url': URL_OWID}, como_a_inicial=True)
 
 
 def lista_pt(nomes):
@@ -452,7 +456,8 @@ def lista_pt(nomes):
 def html_frases_destinos(site):
     """As cinco frases da /dados/ (PRD 9, 5.2), com os valores da conta; 10 e 30 mil saem do gasto, e não do valor já arredondado."""
     linhas = destinos_ordenados(site)
-    ref, acima = 20000 / site.cambio, [n for n, niv, _ in linhas if niv > 1]
+    baixo, medio, alto = GASTOS_DESTINOS
+    ref, acima = medio / site.cambio, [n for n, niv, _ in linhas if niv > 1]
     menos, pt = sum(1 for _, _, mes in linhas if mes < ref), nivel_de(site, 'Portugal')
     frases = [
         'O destino de menor custo é %s, com %s por mês, e o de maior custo é %s, com %s.' % (linhas[0][0], usd_nb(linhas[0][2]), linhas[-1][0], usd_nb(linhas[-1][2])),
@@ -461,7 +466,7 @@ def html_frases_destinos(site):
         ('%s %s nível de preços acima do dos Estados Unidos.' % (lista_pt(acima), 'tem' if len(acima) == 1 else 'têm')) if acima
         else 'Nenhum destino tem nível de preços acima do dos Estados Unidos.',
         'Para quem gasta R$\xa010.000 por mês, os valores são a metade, e para quem gasta R$\xa030.000, uma vez e meia. Em Portugal, %s e %s por mês.'
-        % (usd_nb(10000 / site.ppc * pt), usd_nb(30000 / site.ppc * pt)),
+        % (usd_nb(baixo / site.ppc * pt), usd_nb(alto / site.ppc * pt)),
         'A conta é o gasto em reais dividido por %s, o fator de poder de compra do Brasil, e multiplicado pelo nível de preços do destino.' % num_pt(site.ppc)]
     return '\n'.join('<p>%s</p>' % esc(f) for f in frases)
 
@@ -697,12 +702,14 @@ def ler_artigo(caminho, raiz, pagina=False):
 
     if a.slug and pagina and a.slug[0] in '_.':
         a.recusa('o slug %s não pode começar com _ nem com ponto.' % a.slug)
+    elif a.slug and pagina and a.slug != a.stem:
+        a.recusa('o slug %s não é o nome do arquivo.' % a.slug)
     elif a.slug and (a.slug != a.stem or not re.fullmatch(SLUG_PAGINA if pagina else r'[a-z0-9-]+', a.slug)):
         a.recusa('o slug precisa ser igual ao nome do arquivo e não pode repetir outro artigo.')
     if a.categoria and a.categoria not in CAT_NOME:
         a.recusa('a categoria %s não existe.' % a.categoria)
     if pagina:
-        valida_pagina(a, h.get('continue'), campo)
+        valida_pagina(a, h.get('continue'))
 
     # os textos que as regras T1 a T7 leem: cabeçalho e corpo, sem endereço
     for nome in (('descricao', 'trilha', 'resposta', 'mudanca') if pagina else ('resumo', 'resposta', 'numero', 'mudanca', 'capa_alt')):
@@ -727,7 +734,7 @@ def ler_artigo(caminho, raiz, pagina=False):
     return a
 
 
-def valida_pagina(a, continue_, campo):
+def valida_pagina(a, continue_):
     """As faixas de tamanho e o "continue" da página (PRD 9, 8.1). O conferidor da skill só lê _artigos/, e por isso o gerador confere aqui."""
     for nome, lo, hi in (('titulo', 20, 60), ('trilha', 3, 30), ('descricao', 120, 160)):
         n = len(getattr(a, nome))
@@ -740,10 +747,13 @@ def valida_pagina(a, continue_, campo):
         a.recusa('a página precisa de nenhuma pergunta ou de 3 a 6, e tem %d.' % len(a.perguntas))
     if continue_ in (None, '', []):
         return
-    if isinstance(continue_, list) and all(isinstance(s, str) and s.strip() for s in continue_):
-        a.continue_ = [s.strip() for s in continue_]
-    else:
-        campo('continue')
+    if not (isinstance(continue_, list) and all(isinstance(s, str) and s.strip() for s in continue_)):
+        a.recusa('o campo continue está fora da forma: precisa ser uma lista de slugs de artigo.')
+        return
+    a.continue_ = [s.strip() for s in continue_]
+    for s in dict.fromkeys(a.continue_):
+        if a.continue_.count(s) > 1:
+            a.recusa('o campo continue repete %s.' % s)
 
 
 def ler_corpo(a, corpo):
@@ -841,7 +851,7 @@ def validar_blocos(a):
     """As regras de forma dos blocos (E6 e E7). Os destinos são conferidos depois, com o PAISES na mão (confere_destinos)."""
     blocos = [n for n in a.nodes if n[0] == 'bloco']
     cont = {b: [n for n in blocos if n[1] == b] for b in BLOCOS}
-    def fora(b): a.recusa('o bloco %s está fora da regra da seção 7.2.' % b)
+    def fora(b): a.recusa('o bloco %s está fora da regra da seção %s.' % (b, '8.2 do PRD 9' if b in BLOCOS_PAGINA else '7.2'))
     if len(cont['conta']) > 2:
         fora('conta')
     if len(cont['acao']) != 1:
@@ -900,10 +910,11 @@ def confere_destinos(a, site):
                 a.recusa('o campo %s diz %s destinos, e o PAISES do index.html tem %d.' % (campo, m.group(1), total))
     valores = valores_da_tabela(site)   # PRD 9, 5.3: todo valor em dólar escrito pelo time é um valor que a tabela gera
     for texto, _ in a.textos:
-        for m in re.finditer(r'US\$\s*(\d+(?:\.\d{3})*(?:,\d+)?)(\s+(?:mil|milhão|milhões)(?!\w))?', texto):
-            if m.group(2) or ',' in m.group(1) or int(m.group(1).replace('.', '')) not in valores:
-                a.recusa('o valor US$ %s%s não é o custo nem o patrimônio de nenhum destino para R$ 10, 20 ou 30 mil. Na página de dados só entra valor em dólar que a tabela gera.'
-                         % (m.group(1), m.group(2) or ''))
+        for m in re.finditer(r'US\$\s*(\d+(?:\.\d{3})*(?:,\d+)?)(\s+(?:mil|milhão|milhões)(?!\w))?|(?<![\w.,])(\d+(?:\.\d{3})*(?:,\d+)?)(\s+(?:mil|milhão|milhões))?\s+dólar(?:es)?(?!\w)', texto):
+            num, mil = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+            if mil or ',' in num or int(num.replace('.', '')) not in valores:
+                valor = 'US$ %s%s' % (num, mil or '') if m.group(1) else m.group(0)
+                a.recusa('o valor %s não é o custo nem o patrimônio de nenhum destino para R$ 10, 20 ou 30 mil. Na página de dados só entra valor em dólar que a tabela gera.' % valor)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -916,7 +927,7 @@ class Mapa:
         self.raiz, self.site = raiz, site
         ids_de = lambda a: {i for _, i in a.h2s} | ({'perguntas-frequentes'} if a.perguntas else set())
         self.ids = {a.slug: ids_de(a) for a in artigos if a.slug}
-        self.pags = {p.slug: ids_de(p) for p in paginas if p.slug}   # as páginas de _paginas/ desta rodada ainda não estão em disco
+        self.proprias = {p.slug: ids_de(p) for p in paginas if p.slug}   # as páginas de _paginas/ desta rodada ainda não estão em disco
         self.categorias = categorias_com_pagina(artigos)
         self.paginas = max(1, math.ceil(len(artigos) / POR_PAGINA)) if artigos else 0
         self.cache = {}
@@ -930,7 +941,7 @@ class Mapa:
         if href.startswith('https://'):
             return True
         if href.startswith('#'):
-            return href[1:] in (self.ids.get(slug) or self.pags.get(slug) or set())
+            return href[1:] in (self.ids.get(slug) or self.proprias.get(slug) or set())
         if not href.startswith('/'):
             return False
         caminho, _, ancora = href.partition('#')
@@ -941,8 +952,8 @@ class Mapa:
         if m and m.group(1) in self.ids:
             return not ancora or ancora in self.ids[m.group(1)]
         m = re.fullmatch(r'/([a-z0-9-]+)/', caminho)
-        if m and m.group(1) in self.pags:
-            return not ancora or ancora in self.pags[m.group(1)]
+        if m and m.group(1) in self.proprias:
+            return not ancora or ancora in self.proprias[m.group(1)]
         if caminho == '/blog/':
             return bool(self.ids)
         m = re.fullmatch(r'/blog/pagina/(\d+)/', caminho)

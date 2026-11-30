@@ -1191,6 +1191,23 @@ class Paginas(Base):
                 (r.raiz / 'arquivo-solto').write_text('x', encoding='utf-8')
                 self.assertIn(esperado, self.recusado(pagina_com(slug), slug, r=r))
 
+    def test_15_1_p04b_slug_continue_e_mensagens_de_pagina(self):
+        with self.subTest('slug diferente do nome do arquivo'):
+            r = self.repo(artigos=False)
+            r.pagina(PSLUG, estraga(PAGINA, 'slug: pagina-teste', 'slug: outra-pagina'))
+            self.assertIn('o slug outra-pagina não é o nome do arquivo.', [m for _, m in r.gerar().recusas])
+        forma = 'o campo continue está fora da forma: precisa ser uma lista de slugs de artigo.'
+        for nome, valor, esperado in (('lista fora da forma', 'continue: artigo-numero-01', forma),
+                                      ('item que não é texto', 'continue: [[artigo-numero-01]]', forma),
+                                      ('slug repetido', 'continue: [artigo-numero-01, artigo-numero-02, artigo-numero-01]', 'o campo continue repete artigo-numero-01.')):
+            with self.subTest(nome):
+                r = self.repo(artigos=False)
+                for n in (1, 2):
+                    r.artigo(*fake(n))
+                msgs = self.recusado(estraga(PAGINA, 'revisao: anual\n', 'revisao: anual\n%s\n' % valor), r=r)
+                self.assertIn(esperado, msgs)
+                self.assertFalse([m for m in msgs if m.startswith('falta o campo')], msgs)
+
     def test_15_1_p05_pasta_com_marca_sem_arquivo_para_sem_apagar(self):
         r, _ = self.gerado(artigos=True)
         antes = {p.relative_to(r.raiz).as_posix(): sha(p) for p in r.raiz.rglob('*') if p.is_file()}
@@ -1339,10 +1356,13 @@ class DestinosEmPagina(Base):
         self.assertTrue(tabela, 'a tabela dentro da moldura que rola e tem foco')
         self.assertIn('Tabela', tabela.group(1))
         self.assertEqual(re.findall(r'<th scope="col">(.*?)</th>', tabela.group(2)), re.findall(r'<th scope="col">(.*?)</th>', casa))
-        linhas = re.findall(r'<tr><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', tabela.group(2))
-        self.assertEqual(linhas, esperadas, 'cada célula, na mesma ordem')
-        legenda = html.unescape(re.search(r'<caption>(.*?)</caption>', casa).group(1))
-        self.assertIn(legenda.replace('\xa0', ' '), html.unescape(h).replace('\xa0', ' '), 'a legenda da página inicial')
+        linhas = re.findall(r'<tr><th scope="row">(.*?)</th><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', tabela.group(2))
+        self.assertEqual(linhas, esperadas, 'cada célula, na mesma ordem, com o destino em th de linha')
+        self.assertEqual(tabela.group(2).count('<td>'), 3 * len(paises), 'só as três células de número são td')
+        norm = lambda t: html.unescape(t).replace('\xa0', ' ')
+        legenda = norm(re.search(r'<caption>(.*?)</caption>', casa).group(1))
+        self.assertEqual(norm(re.search(r'<caption>(.*?)</caption>', tabela.group(2)).group(1)), legenda, 'a legenda da página inicial, em caption')
+        self.assertEqual(norm(h).count('>' + legenda + '<'), 1, 'a legenda não se repete no parágrafo da fonte')
 
     def test_15_1_p08_frases_batem_com_a_conta_sem_partir_do_arredondado(self):
         r, h = self.gerado()
@@ -1403,8 +1423,14 @@ class DestinosEmPagina(Base):
             self.assertIn(msg % '10', self.recusado(estraga(DADOS, 'O número que sai', 'São US$ 10. O número que sai')))
             self.assertIn(msg % '11', self.recusado(estraga(DADOS, 'Entenda como', 'Por US$ 11, entenda como')))
             self.assertIn(msg % '12', self.recusado(estraga(DADOS, 'revisao: anual\n', 'revisao: anual\n' + PERGUNTAS.replace('Primeira resposta.', 'Custa US$ 12.'))))
+        with self.subTest('por extenso, em dólares'):
+            self.gerado(estraga(DADOS, 'A conta parte', 'A Indonésia dá 2.243 dólares. A conta parte'))
+            msg2 = msg.replace('US$ %s', '%s')
+            for texto in ('1.203 dólares', '1.203 dólar', '2 mil dólares'):
+                self.assertIn(msg2 % texto, self.recusado(estraga(DADOS, 'A conta parte', 'A Indonésia dá %s. A conta parte' % texto)))
         with self.subTest('sem o bloco destinos vale o que o time escreve'):
             self.gerado(estraga(PAGINA, 'A conta parte', 'São US$ 10. A conta parte'))
+            self.gerado(estraga(PAGINA, 'A conta parte', 'São 10 dólares. A conta parte'))
 
     def test_15_1_p09b_numero_de_destinos_do_titulo_e_da_descricao(self):
         r, _ = self.gerado()
@@ -1423,7 +1449,8 @@ class DestinosEmPagina(Base):
                 texto = estraga(exemplo(), '```acao', '```%s\n```\n\n```acao' % nome)
                 self.assertIn('o bloco %s só vale em página própria, e não em artigo.' % nome, self.recusas(texto)[0])
         with self.subTest('com campo dentro'):
-            self.assertIn('o bloco destinos está fora da regra da seção 7.2.', self.recusado(estraga(PAGINA, '```acao', '```destinos\nx: 1\n```\n\n```acao')))
+            for nome in ('destinos', 'destinos-frases'):
+                self.assertIn('o bloco %s está fora da regra da seção 8.2 do PRD 9.' % nome, self.recusado(estraga(PAGINA, '```acao', '```%s\nx: 1\n```\n\n```acao' % nome)))
 
     def test_15_1_p12b_dataset_da_pagina_de_dados(self):
         r, h = self.gerado()

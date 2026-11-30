@@ -40,7 +40,7 @@ O bloco `conta` não leva número escrito: o gerador calcula o bloco inteiro a p
 
 ## O que o gerador recusa
 
-Cada recusa sai como `_artigos/<slug>.md: <mensagem>`, com a mensagem fixa de cada código.
+Cada recusa sai como `_artigos/<slug>.md: <mensagem>` (ou `_paginas/<slug>.md: <mensagem>`, para página própria), com a mensagem fixa de cada código. Para página valem E1, E2 (o slug que não é o nome do arquivo sai como "o slug <slug> não é o nome do arquivo"), E5, E6 (o bloco `destinos` ou `destinos-frases` com campo aponta para a seção 8.2 do PRD 9), E7, E8, T1 a T7 e P1; E3, E4 e E9 só valem para artigo (a página não tem categoria nem capa, e o endereço dela é guardado pela trava da pasta com marca sem arquivo).
 
 | # | O que recusa |
 |---|---|
@@ -53,9 +53,10 @@ Cada recusa sai como `_artigos/<slug>.md: <mensagem>`, com a mensagem fixa de ca
 | E7 | Mais de um bloco `rivool`, ou `rivool.finance` fora dele |
 | E8 | Link, imagem ou fonte que não leva a uma página do site: relativo, para página ou âncora que não existe, para pasta que o site não publica (nome com `_`), para o próprio site com endereço absoluto, fonte fora de `https://`, imagem fora de `/img/blog/` |
 | E9 | Capa ausente |
+| P1 | Só página: título, trilha, descrição ou resposta fora da faixa; perguntas fora de nenhuma ou de 3 a 6; `continue` fora da forma de lista de slugs, com slug repetido ou que não é um artigo; slug de artigo, de pasta ou arquivo da raiz, ou começando com `_` ou ponto; valor em dólar (`US$ N` ou `N dólares`) que a tabela de destinos não gera, na página que tem `destinos` |
 | T1 a T7 | Travessão; dois-pontos; promessa; "para sempre"; "66 países"; "tu" e afins; primeira pessoa fora de título de seção, pergunta e citação |
 
-Tamanhos e formas (caracteres do título, palavras da resposta, número de perguntas) ficam com o conferidor do texto, fora do gerador.
+Tamanhos e formas (caracteres do título, palavras da resposta, número de perguntas) ficam com o conferidor do texto, fora do gerador. A exceção são as páginas próprias: o conferidor da skill só lê `_artigos/`, e por isso o gerador confere as faixas da página (P1, abaixo).
 
 Os avisos não barram e saem no fim da geração, para artigos e páginas: **revisão vencida** (`atualizado` há mais de 92 dias com `revisao: trimestral`, ou 365 com `anual`) e **premissa do simulador mudou** (o `data-premissas` da página já gerada difere do atual).
 

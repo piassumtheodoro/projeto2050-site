@@ -66,11 +66,14 @@
 .tb td{padding:12px 16px;border-top:1px solid var(--filete);text-align:left;font-size:16px;font-weight:500;line-height:1.4}
 .tb td:first-child{font-weight:700}
 .tb th:first-child,.tb td:first-child{padding-left:0}
+.tb caption{caption-side:top;text-align:left;max-width:70ch;padding:0 0 16px;font-size:var(--t-apoio);font-weight:500;line-height:1.45;color:var(--apoio)}
+.tb th[scope=row]{border-bottom:0;border-top:1px solid var(--filete);font-size:16px;font-weight:700;line-height:1.4;white-space:normal}   /* o destino da tabela de destinos: th de linha com a cara da célula comum */
 .tb + .legal{display:grid;gap:2px;margin-top:var(--e2)}
 /* no celular, três colunas cabem sem rolar: célula mais justa e cabeçalho que quebra de linha */
 @media (max-width:520px){
   .tb th,.tb td{padding:10px 8px;font-size:14px}
   .tb th{white-space:normal}
+  .tb th[scope=row]{font-size:14px}
   .tb th:first-child,.tb td:first-child{padding-left:0}
   .tb th:last-child,.tb td:last-child{padding-right:0}
 }
