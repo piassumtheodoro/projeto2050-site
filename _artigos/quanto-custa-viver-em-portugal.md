@@ -8,7 +8,7 @@ resposta: A vida que custa R$ 20.000 por mês no Brasil, levada a Portugal, cust
 numero: US$ 4.486 por mês
 publicado: 2026-11-29
 atualizado: 2026-11-29
-revisao: anual
+revisao: trimestral
 capa_alt: Passaporte com bússola e cartão de embarque, em preto e branco sobre papel pardo, com a palavra Viver, ilustrando morar fora
 perguntas:
   - pergunta: Quanto custa em Portugal a vida que custa R$ 10 mil por mês no Brasil?
