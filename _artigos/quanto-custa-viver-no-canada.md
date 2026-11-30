@@ -44,7 +44,7 @@ Quem paga essa vida no Canadá só com o patrimônio, tirando dele 0,4% a cada m
 
 ## De onde vem esse número, e por que a conta é em dólar americano?
 
-O simulador faz a conta em dólar dos Estados Unidos, a moeda comum aos 65 destinos que ele cobre, e devolve o resultado em reais. O gasto no Canadá é pago em dólar canadense, que a conta não calcula. O câmbio de referência de R$ 5,40, a retirada de 0,4% ao mês e a hipótese de 4% ao ano acima da inflação, ou seja, 4% além da alta dos preços, são escolhas do simulador, e não dados de mercado.
+O simulador faz a conta em dólar dos Estados Unidos, a moeda comum aos [65 destinos](/dados/) que ele cobre, e devolve o resultado em reais. O gasto no Canadá é pago em dólar canadense, que a conta não calcula. O câmbio de referência de R$ 5,40, a retirada de 0,4% ao mês e a hipótese de 4% ao ano acima da inflação, ou seja, 4% além da alta dos preços, são escolhas do simulador, e não dados de mercado.
 
 Imagine o mesmo conjunto de compras nos dois países. O dólar vale o mesmo em toda parte, mas o conjunto custa mais dólares em um lugar e menos em outro. O nível de preços de um país mede essa diferença, com os Estados Unidos como base, igual a 1. Abaixo de 1, o país é mais barato que eles, e acima de 1, mais caro.
 
@@ -123,4 +123,4 @@ Aluguel e supermercado em dólar canadense, cidade por cidade, são o que os gui
 
 ## Como fazer a conta da sua vida?
 
-O seu número depende de três valores, o custo mensal da vida que você leva hoje, o destino e o prazo. Com eles, o simulador dá o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até o fim do prazo. A decisão de morar fora é de cada pessoa, e a conta mede só o custo. Cada hipótese está explicada em [como a conta é feita](/#conta).
+O seu número depende de três valores, o custo mensal da vida que você leva hoje, o destino e o prazo. Com eles, o simulador dá o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até o fim do prazo. A decisão de morar fora é de cada pessoa, e a conta mede só o custo. Cada hipótese está explicada em como a conta é feita.

@@ -45,7 +45,7 @@ Quem paga essa vida só com o patrimônio, retirando 0,4% dele a cada mês, prec
 
 ## De onde vem esse número, e por que a conta é em dólar?
 
-O simulador usa o dólar porque ele é a moeda comum aos 65 destinos que cobre, e devolve o resultado em reais pelo câmbio de referência, os R$ 5,40 por dólar. Esse câmbio e a retirada de 0,4% ao mês são hipóteses do simulador, escolhidas para a conta, e não dados de mercado.
+O simulador usa o dólar porque ele é a moeda comum aos [65 destinos](/dados/) que cobre, e devolve o resultado em reais pelo câmbio de referência, os R$ 5,40 por dólar. Esse câmbio e a retirada de 0,4% ao mês são hipóteses do simulador, escolhidas para a conta, e não dados de mercado.
 
 Pense numa refeição igual servida no Brasil e no Paraguai. O dólar vale o mesmo nos dois lugares, mas a refeição custa números diferentes de dólares. O câmbio diz quantos reais valem um dólar, e o poder de compra diz o que cada moeda compra em cada país. O nível de preços mede essa diferença com os Estados Unidos como régua, valendo 1, porque o [Banco Mundial](https://databank.worldbank.org/metadataglossary/world-development-indicators/series/PA.NUS.PPPC.RF) mede todos os países contra eles. Abaixo de 1, o país custa menos que os Estados Unidos pelos mesmos bens e serviços, e acima de 1, mais.
 
@@ -126,4 +126,4 @@ A conta está em dólar e em reais. O simulador não converte para guarani, a mo
 
 ## Como fazer a conta da sua vida?
 
-O seu número depende sobretudo de três valores, o custo mensal da vida que você leva hoje, o destino e o prazo. Com eles no simulador, o resultado é o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese está em [como a conta é feita](/#conta), e as dúvidas mais comuns estão nas [perguntas da página inicial](/#faq).
+O seu número depende sobretudo de três valores, o custo mensal da vida que você leva hoje, o destino e o prazo. Com eles no simulador, o resultado é o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese está em [como a conta é feita](/#conta), e as dúvidas mais comuns estão nas perguntas da página inicial.

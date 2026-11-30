@@ -55,7 +55,7 @@ Em reais, no câmbio de referência, a vida que custa R$ 20.000 por mês no Bras
 
 ## Como o simulador chega a esse número, e por que a conta é em dólar?
 
-O simulador usa o dólar porque ele é a moeda comum aos 65 destinos que cobre, e devolve o resultado em reais pelo câmbio de referência, os R$ 5,40 por dólar. Esse câmbio e a retirada de 0,4% ao mês são hipóteses do simulador, escolhidas para a conta, e não dados de mercado.
+O simulador usa o dólar porque ele é a moeda comum aos [65 destinos](/dados/) que cobre, e devolve o resultado em reais pelo câmbio de referência, os R$ 5,40 por dólar. Esse câmbio e a retirada de 0,4% ao mês são hipóteses do simulador, escolhidas para a conta, e não dados de mercado.
 
 Para o Uruguai, a conta tem dois passos antes de chegar ao patrimônio.
 
@@ -128,4 +128,4 @@ Visto, residência e imposto ficam fora desse número, e são assunto de advogad
 
 ## Como fazer a conta da sua vida?
 
-O seu número depende sobretudo do custo mensal da vida que você leva hoje, do destino, do prazo e do que você já tem guardado, que o simulador projeta junto com o que você guarda por mês. Com esses valores, o resultado é o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese está em [como a conta é feita](/#conta), e as dúvidas mais comuns estão nas [perguntas da página inicial](/#faq).
+O seu número depende sobretudo do custo mensal da vida que você leva hoje, do destino, do prazo e do que você já tem guardado, que o simulador projeta junto com o que você guarda por mês. Com esses valores, o resultado é o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese está em como a conta é feita, e as dúvidas mais comuns estão nas [perguntas da página inicial](/#faq).

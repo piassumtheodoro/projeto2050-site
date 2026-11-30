@@ -50,7 +50,7 @@ Quem paga essa vida só com o patrimônio, sem salário, tira dele 0,4% a cada m
 
 ## De onde vem esse número, e por que a conta é em dólar?
 
-O simulador faz a conta em dólar dos Estados Unidos porque é a moeda comum aos 65 destinos que ele cobre, e devolve o resultado em reais. O gasto na Irlanda se paga em euro, que a conta não calcula, e este texto também não. O câmbio de referência, a retirada de 0,4% ao mês e a hipótese de que o dinheiro guardado cresceria 4% ao ano acima da inflação, em dólar, são escolhas do simulador para a conta, e não dados de mercado.
+O simulador faz a conta em dólar dos Estados Unidos porque é a moeda comum aos [65 destinos](/dados/) que ele cobre, e devolve o resultado em reais. O gasto na Irlanda se paga em euro, que a conta não calcula, e este texto também não. O câmbio de referência, a retirada de 0,4% ao mês e a hipótese de que o dinheiro guardado cresceria 4% ao ano acima da inflação, em dólar, são escolhas do simulador para a conta, e não dados de mercado.
 
 Imagine o mesmo carrinho de supermercado em dois países, custando mais dólares num deles. O nível de preços de um país mede essa diferença, com os Estados Unidos valendo 1. Abaixo de 1, o país é mais barato que eles, e acima de 1, mais caro.
 
