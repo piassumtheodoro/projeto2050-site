@@ -801,6 +801,11 @@ class Correcoes(Base):
         for esperado in ('<td>10.000</td><td>1.500</td>', '<td>No</td><td>yes</td>', '<td>1.10</td><td>0.50</td>', '<span class="numero">1.500</span>'):
             self.assertIn(esperado, h)
 
+    def test_na_tabela_a_moeda_nao_se_separa_do_numero(self):
+        _, h = self.gerado(exemplo())
+        self.assertIn('<td>US$&nbsp;7.645</td>', h)
+        self.assertNotIn('<td>US$ 7.645</td>', h)
+
     def test_config_que_nao_e_numero_simples_recusa(self):
         for nome, antigo, novo in (('notação científica', 'RETIRADA_MES: 0.004,', 'RETIRADA_MES: 4e-3,'),
                                    ('expressão', 'RETIRADA_MES: 0.004,', 'RETIRADA_MES: 0.4 / 100,'),

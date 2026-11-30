@@ -397,11 +397,16 @@ def html_rivool(site, texto):
     return '<div class="rivool"><p>%s</p>%s<p class="legal">%s</p></div>' % (esc(texto), link, esc(transparencia(site)))
 
 
+def celula(c):
+    # na célula, a moeda não se separa do número quando a coluna aperta no celular
+    return re.sub(r'(US\$|R\$) (?=\d)', r'\1&nbsp;', esc(c))
+
+
 def html_tabela(d):
     cols, linhas = d['colunas'], d['linhas']
     t = ('<div class="tb" role="region" tabindex="0" aria-label="Tabela, %s"><table><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
          % (attr(d['legenda']), ''.join('<th scope="col">%s</th>' % esc(c) for c in cols),
-            ''.join('<tr>%s</tr>' % ''.join('<td>%s</td>' % esc(c) for c in l) for l in linhas)))
+            ''.join('<tr>%s</tr>' % ''.join('<td>%s</td>' % celula(c) for c in l) for l in linhas)))
     return t + '<p class="legal"><span>%s</span><a href="%s" target="_blank" rel="noopener">%s</a></p>' % (esc(d['legenda']), attr(d['fonte_url']), esc(d['fonte']))
 
 
