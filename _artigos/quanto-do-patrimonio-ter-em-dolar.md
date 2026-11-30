@@ -114,7 +114,7 @@ Se a vida que custa R$ 5.000 por mês no Brasil for levada à Espanha, o patrim�
 
 ## O que o Tiago considera o mínimo?
 
-Para o Tiago, [20% do patrimônio em dólar](/dolarizar-patrimonio/) é o mínimo como ponto de partida. O seu número depende da sua vida, e o simulador calcula quanto patrimônio a sua vida exige.
+Para o Tiago, 20% do patrimônio em dólar é o mínimo como ponto de partida. [O seu número depende da sua vida](/dolarizar-patrimonio/), e o simulador calcula quanto patrimônio a sua vida exige.
 
 É uma posição dele, de caráter geral, e não sai da conta do simulador. Este texto não traz a base desse número. A conta e a posição não se misturam. A conta mede o que uma vida em dólar pede, e o ponto de partida do Tiago vale mesmo quando a conta dá menos. No exemplo de R$ 30 milhões, a vida que custa R$ 20.000 por mês no Brasil ocupa cerca de 16,7%, e o mínimo do Tiago continua sendo 20%.
 

@@ -451,6 +451,10 @@ def com_artigo(site, nome):
     return '%s %s' % (a, nome) if a else nome
 
 
+def no_plural(site, nome):
+    return next(p for n, p, _ in site.paises.values() if n == nome) in ('nos', 'nas')
+
+
 def usd_nb(x):
     return 'US$\xa0' + n0(x)
 
@@ -479,11 +483,12 @@ def html_frases_destinos(site):
     ref, acima = medio / site.cambio, [n for n, niv, _ in linhas if niv > 1]
     menos, pt = sum(1 for _, _, mes in linhas if mes < ref), nivel_de(site, 'Portugal')
     frases = [
-        'O destino de menor custo é %s, com %s por mês, e o de maior custo é %s, com %s.'
-        % (com_artigo(site, linhas[0][0]), usd_nb(linhas[0][2]), com_artigo(site, linhas[-1][0]), usd_nb(linhas[-1][2])),
+        'O destino de menor custo %s %s, com %s por mês, e o de maior custo %s %s, com %s.'
+        % ('são' if no_plural(site, linhas[0][0]) else 'é', com_artigo(site, linhas[0][0]), usd_nb(linhas[0][2]),
+           'são' if no_plural(site, linhas[-1][0]) else 'é', com_artigo(site, linhas[-1][0]), usd_nb(linhas[-1][2])),
         'Em %d dos %d destinos, a vida custa menos em dólar do que os mesmos R$\xa020.000 convertidos pelo câmbio de referência do simulador, R$\xa0%s, que dão %s. '
         'Nos outros %d, custa mais.' % (menos, len(linhas), cambio_texto(site), usd_nb(ref), len(linhas) - menos),
-        ('%s %s nível de preços acima do dos Estados Unidos.' % (primeira_maiuscula(lista_pt([com_artigo(site, n) for n in acima])), 'tem' if len(acima) == 1 else 'têm')) if acima
+        ('%s %s nível de preços acima do dos Estados Unidos.' % (primeira_maiuscula(lista_pt([com_artigo(site, n) for n in acima])), 'têm' if len(acima) > 1 or no_plural(site, acima[0]) else 'tem')) if acima
         else 'Nenhum destino tem nível de preços acima do dos Estados Unidos.',
         'Para quem gasta R$\xa010.000 por mês, os valores são a metade, e para quem gasta R$\xa030.000, uma vez e meia. Em Portugal, %s e %s por mês.'
         % (usd_nb(baixo / site.ppc * pt), usd_nb(alto / site.ppc * pt)),

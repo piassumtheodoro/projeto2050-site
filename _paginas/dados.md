@@ -15,8 +15,8 @@ perguntas:
   - pergunta: Quando os dados da tabela são atualizados?
     resposta: A tabela é revisada uma vez por ano, quando o Banco Mundial passa a um dado novo. Os níveis de hoje são de 2024 e se apoiam na medição mais recente do Programa de Comparação Internacional, a de 2021.
 fontes:
-  - nome: Banco Mundial, Indicadores de Desenvolvimento Mundial, nível de preços
-    url: https://databank.worldbank.org/metadataglossary/world-development-indicators/series/PA.NUS.PPPC.RF
+  - nome: Banco Mundial, razão do nível de preços do fator de conversão da PPC (PIB) para a taxa de câmbio de mercado (PA.NUS.PPPC.RF)
+    url: https://data.worldbank.org/indicator/PA.NUS.PPPC.RF
     lido_em: 2026-11-30
   - nome: Our World in Data, nível de preços do PIB relativo aos Estados Unidos
     url: https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us

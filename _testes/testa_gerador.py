@@ -598,7 +598,8 @@ class Quinze(Base):
             s, t = fake(n)
             r.artigo(s, t)
         mod = '2026-12-01'
-        r.index(lambda x: estraga(x, '"dateModified": "2026-11-30"', '"dateModified": "%s"' % mod))
+        atual = re.search(r'"dateModified": "([^"]*)"', r.le('index.html')).group(1)
+        r.index(lambda x: estraga(x, '"dateModified": "%s"' % atual, '"dateModified": "%s"' % mod))
         self.assertEqual(r.gerar().recusas, [])
         sm = r.le('sitemap.xml')
         locs = re.findall(r'<url>\s*<loc>([^<]*)</loc>\s*<lastmod>([^<]*)</lastmod>\s*</url>', sm)
@@ -1459,6 +1460,11 @@ class DestinosEmPagina(Base):
             res = r3.gerar()
             self.assertEqual([a for a, _ in res.recusas], ['index.html'])
             self.assertIn('o país Portugal em PAISES tem a preposição "de"', res.recusas[0][1])
+        with self.subTest('país no plural sozinho: têm e são'):
+            _, h4 = self.gerado(index=paises_mini('PRT:["Portugal","em",0.5,"europa"], EGY:["Egito","no",0.25,"africa"], USA:["Estados Unidos","nos",1,"norte"], NLD:["Países Baixos","nos",1.5,"europa"]'))
+            self.assertEqual(frases_de(h4)[0], 'O destino de menor custo é o Egito, com US$ %s por mês, e o de maior custo são os Países Baixos, com US$ %s.'
+                             % (milhar(20000 / ppc * 0.25), milhar(20000 / ppc * 1.5)))
+            self.assertEqual(frases_de(h4)[2], 'Os Países Baixos têm nível de preços acima do dos Estados Unidos.')
         with self.subTest('sem Portugal em PAISES'):
             r2 = self.repo(artigos=False, index=paises_mini('USA:["Estados Unidos","nos",1,"norte"]'))
             r2.pagina(PSLUG, DADOS)

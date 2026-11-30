@@ -51,7 +51,7 @@ O nome "conta em dólar" junta três estruturas.
 - A conta no exterior, chamada aqui de conta global, é mantida no nome do cliente numa instituição de fora do Brasil.
 - O dólar digital é um ativo digital que acompanha o valor do dólar.
 
-Pelas definições usadas aqui, que não são de lei, elas se separam por onde o dinheiro fica, quem o guarda e o que se declara, e esta página não escolhe uma delas. O artigo [conta em dólar, conta global e dólar digital](/blog/conta-em-dolar-conta-global-e-dolar-digital/) compara as três lado a lado. A dúvida do imposto fica com o texto sobre [IOF e dólar digital](/blog/dolar-digital-paga-iof/), que explica quando esse imposto, que incide, entre outras operações, sobre o câmbio, entra na compra de dólar digital.
+Pelas definições usadas aqui, que não são de lei, elas se separam por onde o dinheiro fica, quem o guarda e o que se declara, e esta página não escolhe uma delas. O artigo [conta em dólar, conta global e dólar digital](/blog/conta-em-dolar-conta-global-e-dolar-digital/) compara as três lado a lado. A dúvida do imposto fica com o texto sobre [IOF e dólar digital](/blog/dolar-digital-paga-iof/), que explica quando esse imposto entra na compra de dólar digital.
 
 ## E a renda em dólar?
 
