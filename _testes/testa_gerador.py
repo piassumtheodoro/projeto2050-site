@@ -1060,6 +1060,9 @@ PERGUNTAS = """perguntas:
 """
 E_RAIZ = 'o slug %s é o nome de uma pasta ou arquivo que já existe na raiz do site e que não é uma página do gerador.'
 E_ARTIGO = 'o slug %s é o de um artigo.'
+E_RESERVADO = 'o slug %s é um nome que o site usa na raiz, e a página não pode ter esse nome.'
+E_FORMA = 'o slug %s só pode ter letras minúsculas, números e hífen simples.'
+E_ACAO = 'o bloco acao precisa ser o último elemento do corpo da página.'
 E_INICIO = 'o slug %s não pode começar com _ nem com ponto.'
 E_ORFA = 'a página /%s/ não tem mais arquivo em _paginas; apague a pasta à mão ou devolva o arquivo'
 E_FAIXA = 'o campo %s precisa ter de %d a %d %s, e tem %d.'
@@ -1191,6 +1194,41 @@ class Paginas(Base):
                 (r.raiz / 'arquivo-solto').write_text('x', encoding='utf-8')
                 self.assertIn(esperado, self.recusado(pagina_com(slug), slug, r=r))
 
+    def test_15_1_p04c_slug_reservado_e_caixa_do_nome(self):
+        for slug in ('blog', 'sitemap', 'receptor', '404', 'robots', 'cname', 'index'):
+            with self.subTest(slug):
+                self.assertIn(E_RESERVADO % slug, self.recusado(pagina_com(slug), slug, r=self.repo()))
+        with self.subTest('nome da raiz com outra caixa'):
+            r = self.repo()
+            self.assertEqual(r.gerar().recusas, [])
+            (r.raiz / 'Arquivo-Solto').write_text('x', encoding='utf-8')
+            antes = {p.relative_to(r.raiz).as_posix(): p.read_bytes() for p in r.raiz.rglob('*') if p.is_file()}
+            self.assertIn(E_RAIZ % 'arquivo-solto', self.recusado(pagina_com('arquivo-solto'), 'arquivo-solto', r=r))
+            depois = {p.relative_to(r.raiz).as_posix(): p.read_bytes() for p in r.raiz.rglob('*') if p.is_file()}
+            self.assertEqual(depois, {**antes, '_paginas/arquivo-solto.md': depois['_paginas/arquivo-solto.md']}, 'nada é escrito com recusa')
+
+    def test_15_1_p04d_slug_com_forma_invalida(self):
+        for slug in ('pagina--teste', 'Pagina-Teste', 'pagina-', '-pagina'):
+            with self.subTest(slug):
+                self.assertIn(E_FORMA % slug, self.recusado(pagina_com(slug), slug))
+
+    def test_15_1_p04e_acao_e_o_ultimo_elemento(self):
+        for nome, texto in (('prosa depois', PAGINA + '\nUm parágrafo depois do botão.\n'),
+                            ('título depois', PAGINA + '\n## Depois\n\nTexto.\n')):
+            with self.subTest(nome):
+                self.assertIn(E_ACAO, self.recusado(texto))
+        self.gerado()
+
+    def test_15_1_p04f_mensagem_de_sucesso_conta_as_paginas_proprias(self):
+        import contextlib
+        import io
+        r = self.repo()
+        r.pagina(PSLUG, PAGINA)
+        saida = io.StringIO()
+        with contextlib.redirect_stdout(saida):
+            self.assertEqual(gerar_blog.main(['gerar_blog.py', str(r.raiz)]), 0)
+        self.assertEqual(saida.getvalue().strip(), 'gerado: 2 página(s) do blog e 1 página(s) própria(s), sitemap.xml.')
+
     def test_15_1_p04b_slug_continue_e_mensagens_de_pagina(self):
         with self.subTest('slug diferente do nome do arquivo'):
             r = self.repo(artigos=False)
@@ -1219,6 +1257,9 @@ class Paginas(Base):
         self.assertEqual(depois, {k: v for k, v in antes.items() if k != '_paginas/%s.md' % PSLUG}, 'o gerador não apaga nem muda nada')
         with self.subTest('pasta sem a marca não é do gerador'):
             (r.raiz / PSLUG / 'index.html').write_text('<p>à mão</p>', encoding='utf-8')
+            self.assertEqual(r.gerar().recusas, [])
+        with self.subTest('a marca só vale no começo do arquivo'):
+            (r.raiz / PSLUG / 'index.html').write_text('<!doctype html>\n<p>à mão</p>\n<!-- gerado-por: _ferramentas/gerar_blog.py, pagina: %s. -->' % PSLUG, encoding='utf-8')
             self.assertEqual(r.gerar().recusas, [])
 
     def test_15_1_p06_links_para_paginas(self):
@@ -1354,7 +1395,7 @@ class DestinosEmPagina(Base):
         self.assertEqual(len(esperadas), len(paises))
         tabela = re.search(r'<div class="tb" role="region" tabindex="0" aria-label="([^"]*)"><table>(.*?)</table></div>', h, re.S)
         self.assertTrue(tabela, 'a tabela dentro da moldura que rola e tem foco')
-        self.assertIn('Tabela', tabela.group(1))
+        self.assertEqual(tabela.group(1), 'Tabela dos %d destinos' % len(paises), 'a legenda já está no caption')
         self.assertEqual(re.findall(r'<th scope="col">(.*?)</th>', tabela.group(2)), re.findall(r'<th scope="col">(.*?)</th>', casa))
         linhas = re.findall(r'<tr><th scope="row">(.*?)</th><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', tabela.group(2))
         self.assertEqual(linhas, esperadas, 'cada célula, na mesma ordem, com o destino em th de linha')
@@ -1431,6 +1472,26 @@ class DestinosEmPagina(Base):
         with self.subTest('sem o bloco destinos vale o que o time escreve'):
             self.gerado(estraga(PAGINA, 'A conta parte', 'São US$ 10. A conta parte'))
             self.gerado(estraga(PAGINA, 'A conta parte', 'São 10 dólares. A conta parte'))
+
+    def test_15_1_p09c_so_destinos_frases_tambem_confere(self):
+        frases = estraga(PAGINA, '```acao', '```destinos-frases\n```\n\n```acao')
+        r, _ = self.gerado(frases)
+        total = len(dados_do_index(r.le('index.html'))[1])
+        titulo = 'titulo: Custo de vida em dólar em %d destinos'
+        e = 'o campo %s diz %d destinos, e o PAISES do index.html tem %d.'
+        self.assertIn(e % ('titulo', total + 1, total), self.recusado(estraga(frases, linha(frases, 'titulo'), titulo % (total + 1))))
+        with self.subTest('espaço não separável e quebra de linha entre o número e a palavra'):
+            for sep in ('\xa0', '  '):
+                texto = estraga(DADOS, linha(DADOS, 'titulo'), (titulo % (total + 1)).replace(' destinos', sep + 'destinos'))
+                self.assertIn(e % ('titulo', total + 1, total), self.recusado(texto))
+        msg = 'o valor %s não é o custo nem o patrimônio de nenhum destino para R$ 10, 20 ou 30 mil. Na página de dados só entra valor em dólar que a tabela gera.'
+        with self.subTest('valor digitado'):
+            self.assertIn(msg % 'US$ 10', self.recusado(estraga(frases, 'A conta parte', 'São US$ 10. A conta parte')))
+        with self.subTest('USD e cifrão sozinho, antes e depois do número'):
+            for texto, visto in (('USD 1.203', 'US$ 1.203'), ('$ 1.203', 'US$ 1.203'), ('1.203 USD', '1.203 USD')):
+                self.assertIn(msg % visto, self.recusado(estraga(DADOS, 'A conta parte', 'A Indonésia dá %s. A conta parte' % texto)))
+        with self.subTest('real não é dólar'):
+            self.gerado(estraga(DADOS, 'A conta parte', 'São R$ 1.203. A conta parte'))
 
     def test_15_1_p09b_numero_de_destinos_do_titulo_e_da_descricao(self):
         r, _ = self.gerado()

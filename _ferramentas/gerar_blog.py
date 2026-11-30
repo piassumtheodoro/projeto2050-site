@@ -85,7 +85,9 @@ TITULO_FRASES = 'O que a tabela mostra?'
 OBRIGATORIOS_PAGINA = ['titulo', 'slug', 'trilha', 'descricao', 'resposta', 'publicado', 'atualizado', 'revisao']
 SLUG_PAGINA = r'[a-z0-9]+(-[a-z0-9]+)*'   # sem "--": o slug vai dentro de um comentário HTML
 # a marca que o modelo pagina.html deixa na página; é ela que diz que a pasta é do gerador (PRD 9, 8.3)
-MARCA = re.compile(r'<!-- gerado-por: _ferramentas/gerar_blog\.py, pagina: (%s)\.' % SLUG_PAGINA)
+MARCA = re.compile(r'﻿?<!doctype html>\r?\n<!-- gerado-por: _ferramentas/gerar_blog\.py, pagina: (%s)\.' % SLUG_PAGINA)   # só vale na linha logo depois do doctype
+# o que o gerador escreve na raiz ou o site tem lá por contrato: nenhuma página leva esses nomes, existam ou não na pasta de agora
+SLUGS_RESERVADOS = frozenset(('blog', 'sitemap', 'img', 'css', 'fontes', 'privacidade', 'receptor', '404', 'index', 'robots', 'cname'))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -419,8 +421,9 @@ def html_tabela(d, como_a_inicial=False):
     """como_a_inicial: a marcação da tabela da página inicial (legenda em caption, destino em th de linha), e a legenda sai só uma vez."""
     cols, linhas = d['colunas'], d['linhas']
     cel = lambda i, c: ('<th scope="row">%s</th>' if como_a_inicial and i == 0 else '<td>%s</td>') % celula(c)
-    t = ('<div class="tb" role="region" tabindex="0" aria-label="Tabela, %s"><table>%s<thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
-         % (attr(d['legenda']), '<caption>%s</caption>' % esc(d['legenda']) if como_a_inicial else '',
+    rotulo = 'Tabela dos %d destinos' % len(linhas) if como_a_inicial else 'Tabela, %s' % attr(d['legenda'])   # com caption a legenda já está dita
+    t = ('<div class="tb" role="region" tabindex="0" aria-label="%s"><table>%s<thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
+         % (rotulo, '<caption>%s</caption>' % esc(d['legenda']) if como_a_inicial else '',
             ''.join('<th scope="col">%s</th>' % esc(c) for c in cols),
             ''.join('<tr>%s</tr>' % ''.join(cel(i, c) for i, c in enumerate(l)) for l in linhas)))
     legenda = '' if como_a_inicial else '<span>%s</span>' % esc(d['legenda'])
@@ -704,7 +707,9 @@ def ler_artigo(caminho, raiz, pagina=False):
         a.recusa('o slug %s não pode começar com _ nem com ponto.' % a.slug)
     elif a.slug and pagina and a.slug != a.stem:
         a.recusa('o slug %s não é o nome do arquivo.' % a.slug)
-    elif a.slug and (a.slug != a.stem or not re.fullmatch(SLUG_PAGINA if pagina else r'[a-z0-9-]+', a.slug)):
+    elif a.slug and pagina and not re.fullmatch(SLUG_PAGINA, a.slug):
+        a.recusa('o slug %s só pode ter letras minúsculas, números e hífen simples.' % a.slug)
+    elif a.slug and (a.slug != a.stem or not re.fullmatch(r'[a-z0-9-]+', a.slug)):
         a.recusa('o slug precisa ser igual ao nome do arquivo e não pode repetir outro artigo.')
     if a.categoria and a.categoria not in CAT_NOME:
         a.recusa('a categoria %s não existe.' % a.categoria)
@@ -858,6 +863,8 @@ def validar_blocos(a):
         fora('acao')
     elif cont['conta'] and cont['acao'][0][3] < cont['conta'][0][3]:
         fora('acao')
+    elif a.eh_pagina and a.nodes[-1] is not cont['acao'][0]:   # PRD 9, seção 4: o botão fecha o corpo da página
+        a.recusa('o bloco acao precisa ser o último elemento do corpo da página.')
     if len(cont['rivool']) > 1:
         a.recusa('o link para a Rivool só entra pelo bloco rivool, que leva a frase de transparência.')
     for _, nome, d, _ in blocos:
@@ -901,16 +908,16 @@ def confere_destinos(a, site):
     blocos = {n[1] for n in a.nodes if n[0] == 'bloco'}
     if 'destinos-frases' in blocos and nivel_de(site, 'Portugal') is None:
         a.recusa('o bloco destinos-frases dá o exemplo de Portugal, e Portugal não está em PAISES.')
-    if 'destinos' not in blocos:
+    if not blocos & set(BLOCOS_PAGINA):
         return
     total = len(site.paises)
     for campo in ('titulo', 'descricao'):   # PRD 9, 5.1: o número de destinos da página é o da contagem de PAISES
-        for m in re.finditer(r'(?<!\w)(\d+) (?:destinos|países)(?!\w)', getattr(a, campo)):
+        for m in re.finditer(r'(?<!\w)(\d+)\s+(?:destinos|países)(?!\w)', getattr(a, campo)):
             if int(m.group(1)) != total:
                 a.recusa('o campo %s diz %s destinos, e o PAISES do index.html tem %d.' % (campo, m.group(1), total))
     valores = valores_da_tabela(site)   # PRD 9, 5.3: todo valor em dólar escrito pelo time é um valor que a tabela gera
     for texto, _ in a.textos:
-        for m in re.finditer(r'US\$\s*(\d+(?:\.\d{3})*(?:,\d+)?)(\s+(?:mil|milhão|milhões)(?!\w))?|(?<![\w.,])(\d+(?:\.\d{3})*(?:,\d+)?)(\s+(?:mil|milhão|milhões))?\s+dólar(?:es)?(?!\w)', texto):
+        for m in re.finditer(r'(?:US\$|(?<!\w)USD|(?<!\w)\$)\s*(\d+(?:\.\d{3})*(?:,\d+)?)(\s+(?:mil|milhão|milhões)(?!\w))?|(?<![\w.,])(\d+(?:\.\d{3})*(?:,\d+)?)(\s+(?:mil|milhão|milhões))?\s+(?:dólar(?:es)?|USD)(?!\w)', texto):
             num, mil = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
             if mil or ',' in num or int(num.replace('.', '')) not in valores:
                 valor = 'US$ %s%s' % (num, mil or '') if m.group(1) else m.group(0)
@@ -1295,18 +1302,20 @@ def gerar(raiz, hoje=None):
 def marca_da_pasta(pasta):
     """O slug que a marca do gerador diz que a pasta tem, ou None se a pasta não é uma página do gerador."""
     arq = pasta / 'index.html'
-    m = arq.is_file() and MARCA.search(arq.read_text(encoding='utf-8', errors='replace'))
+    m = arq.is_file() and MARCA.match(arq.read_text(encoding='utf-8', errors='replace'))
     return m.group(1) if m else None
 
 
 def confere_paginas(raiz, paginas, artigos):
     """As recusas da seção 8.3 que dependem do resto do repositório. Devolve a lista (arquivo, mensagem)."""
-    recusas, slugs_artigo, existentes = [], {a.stem for a in artigos}, {x.name for x in raiz.iterdir()}
+    recusas, slugs_artigo, existentes = [], {a.stem for a in artigos}, {x.name.casefold() for x in raiz.iterdir()}   # o disco do Windows e do Mac não separa maiúscula de minúscula
     for p in paginas:
         if p.stem in slugs_artigo:
             p.recusa('o slug %s é o de um artigo.' % p.stem)
-        elif p.stem in existentes and marca_da_pasta(raiz / p.stem) != p.stem:
+        elif p.stem.casefold() in existentes and marca_da_pasta(raiz / p.stem) != p.stem:
             p.recusa('o slug %s é o nome de uma pasta ou arquivo que já existe na raiz do site e que não é uma página do gerador.' % p.stem)
+        elif p.stem in SLUGS_RESERVADOS:
+            p.recusa('o slug %s é um nome que o site usa na raiz, e a página não pode ter esse nome.' % p.stem)
         for s in p.continue_:
             if s not in slugs_artigo:
                 p.recusa('o campo continue leva a %s, que não é um artigo.' % s)
@@ -1398,7 +1407,8 @@ def main(argv):
         print('nada foi escrito: %d recusa(s).' % len(res.recusas), file=sys.stderr)
         return 1
     n = len(list((raiz / 'blog').rglob('index.html'))) if (raiz / 'blog').exists() else 0
-    print('blog gerado: %d página(s), sitemap.xml.' % n)
+    proprias = len(list((raiz / '_paginas').glob('*.md'))) if (raiz / '_paginas').is_dir() else 0
+    print('gerado: %d página(s) do blog e %d página(s) própria(s), sitemap.xml.' % (n, proprias))
     return 0
 
 
