@@ -70,7 +70,7 @@
 /* no celular, três colunas cabem sem rolar: célula mais justa e cabeçalho que quebra de linha */
 @media (max-width:520px){
   .tb th,.tb td{padding:10px 8px;font-size:14px}
-  .tb th{white-space:normal}
+  .tb th,.tb td{white-space:normal}
   .tb th:first-child,.tb td:first-child{padding-left:0}
   .tb th:last-child,.tb td:last-child{padding-right:0}
 }
