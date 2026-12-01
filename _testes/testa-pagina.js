@@ -22,7 +22,9 @@ const privacidade = ler('privacidade/index.html');
 const sitemap = ler('sitemap.xml') || '';
 const semComentario = index.replace(/<!--[\s\S]*?-->/g, '');
 const head = (semComentario.match(/<head>[\s\S]*?<\/head>/) || [''])[0];
-const scriptPrincipal = (index.match(/<script>\s*\(function\(\)\{[\s\S]*?<\/script>/) || [''])[0];
+const cadastro = ler('js/cadastro.js') || '', configJs = ler('js/config.js') || '';   // o formulário e o CONFIG saíram do index.html (PRD 10, seção 8)
+const scriptPrincipal = (index.match(/<script>\s*\(function\(\)\{[\s\S]*?<\/script>/) || [''])[0] + '\n' + cadastro;   // o código da página: o script da home e o do cadastro
+const codigoDoFormulario = index + '\n' + cadastro;
 const corpo = semComentario.replace(head, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
 const entidades = { '&nbsp;': ' ', '&amp;': '&', '&quot;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>' };
 const norm = s => s.replace(/&nbsp;|&amp;|&quot;|&#39;|&lt;|&gt;/g, e => entidades[e]).replace(/[ \s]+/g, ' ').trim();
@@ -30,9 +32,9 @@ const texto = html => norm(html.replace(/<[^>]*>/g, ' ').replace(/ +/g, ' ').rep
 const secao = id => (corpo.match(new RegExp('<section[^>]*\\bid="' + id + '"[\\s\\S]*?</section>')) || [''])[0];
 const rodape = (corpo.match(/<footer[\s\S]*?<\/footer>/) || [''])[0];
 const elementos = (html, tag, filtro) => [...html.matchAll(new RegExp('<' + tag + '\\b([^>]*)>([\\s\\S]*?)</' + tag + '>', 'g'))].filter(m => !filtro || filtro.test(m[1])).map(m => ({ attrs: m[1], html: m[2], txt: texto(m[2]) }));
-const evalBloco = nome => new Function('return ' + index.match(new RegExp('const ' + nome + ' = (\\{[\\s\\S]*?\\n\\});'))[1])();
-const CONFIG = evalBloco('CONFIG'), PAISES = evalBloco('PAISES');
-const TEXTO_ACEITE = (index.match(/const TEXTO_ACEITE = "([^"]*)"/) || [])[1], TEXTO_ACEITE_CONS = (index.match(/const TEXTO_ACEITE_CONS = "([^"]*)"/) || [])[1];
+const evalBloco = (nome, fonte = index) => new Function('return ' + fonte.match(new RegExp('const ' + nome + ' = (\\{[\\s\\S]*?\\n\\});'))[1])();
+const CONFIG = evalBloco('CONFIG', configJs), PAISES = evalBloco('PAISES');
+const TEXTO_ACEITE = (cadastro.match(/const TEXTO_ACEITE = "([^"]*)"/) || [])[1], TEXTO_ACEITE_CONS = (cadastro.match(/const TEXTO_ACEITE_CONS = "([^"]*)"/) || [])[1];
 
 // ---------- as contas, refeitas do código ----------
 const inteiro = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -517,14 +519,14 @@ t('A3', '3.14 TEXTO_DADOS é o da seção 3.14 e o link da política aparece no 
 
 // o envio leva o aceite que a pessoa marcou: a montagem do payload, extraída do index.html e rodada com contatos de exemplo
 const montar = contato => {
-  const src = (index.match(/function payload\(modo\)\{[\s\S]*?\r?\n\}/) || [])[0];
-  if (!src) throw new Error('não achei function payload(modo) no index.html');
-  const faz = new Function('contato', 'leadId', 'origem', 'urlBase', 'simulacaoCompleta', 'navigator', src + '; return payload;');
-  return faz(contato, 'S1', { utm_source: '', utm_medium: '', utm_campaign: '', utm_content: '', ref: '', indicado_por: '', referrer: '' }, () => 'https://www.projeto2050.com/', () => false, { userAgent: 'teste' });
+  const src = (cadastro.match(/function payload\(modo\)\{[\s\S]*?\r?\n\}/) || [])[0];
+  if (!src) throw new Error('não achei function payload(modo) em js/cadastro.js');
+  const faz = new Function('contato', 'leadId', 'origem', 'urlBase', 'ganchos', 'navigator', src + '; return payload;');
+  return faz(contato, 'S1', { utm_source: '', utm_medium: '', utm_campaign: '', utm_content: '', ref: '', indicado_por: '', referrer: '' }, () => 'https://www.projeto2050.com/', {}, { userAgent: 'teste' });
 };
 const base = { nome: 'Teste', email: 'teste@exemplo.com', whatsapp: '', aceites: [] };
-const extrai = (nome, params) => new Function(...params, 'return ' + (index.match(new RegExp('const ' + nome + ' = ([^;\r\n]*);')) || [, 'undefined'])[1]);
-const comAceite = extrai('comAceite', [])(), aceitesDe = extrai('aceitesDe', [])();
+const extrai = (nome, params, fonte = index) => new Function(...params, 'return ' + (fonte.match(new RegExp('const ' + nome + ' = ([^;\r\n]*);')) || [, 'undefined'])[1]);
+const comAceite = extrai('comAceite', [], cadastro)(), aceitesDe = extrai('aceitesDe', [], cadastro)();
 const aceiteAtual = c => extrai('aceiteAtual', ['contato', 'TEXTO_ACEITE'])(c, TEXTO_ACEITE)();
 t('A3', '3.15 payload: com o aceite atual guardado, consentimento "sim" e o texto atual', () => {
   const p = montar({ ...base, aceites: [TEXTO_ACEITE] })('simulador');
@@ -548,15 +550,15 @@ t('A3', '3.15 Consultoria sozinha não libera o plano; o mesmo texto marcado de 
   return aceiteAtual({ email: 'a@b.co', aceites: soCons }) === false && dois.length === 1 && comAceite(comAceite(soCons, TEXTO_ACEITE), TEXTO_ACEITE_CONS).length === 2;
 });
 t('A3', '3.15 o receptor corta consentimento_texto em 500 caracteres: os textos de aceite e os separadores juntos cabem', () => {
-  const todos = [...index.matchAll(/const (TEXTO_ACEITE\w*) = "([^"]*)";/g)].map(m => m[2]);
+  const todos = [...cadastro.matchAll(/const (TEXTO_ACEITE\w*) = "([^"]*)";/g)].map(m => m[2]);
   return todos.length >= 2 && todos.join(' | ').length <= 500;
 });
 t('A3', '3.15 o aceite guardado: lista sem repetição, gravada por formulário; contato do formato anterior migra; aceite: true sem texto não vale', () => {
-  const ligar = [...index.matchAll(/ligarForm\("([clk])-", \{([^}]*?)(?:, extra:[^}]*)?\}, async/g)];
+  const ligar = [...codigoDoFormulario.matchAll(/ligarForm\("([clk])-", \{([^}]*?)(?:, extra:[^}]*)?\}, async/g)];
   const textos = Object.fromEntries(ligar.map(m => [m[1], (m[2].match(/texto: (\w+)/) || [])[1]]));
   return textos.c === 'TEXTO_ACEITE' && textos.l === 'TEXTO_ACEITE' && textos.k === 'TEXTO_ACEITE_CONS' &&
-    /contato = \{[^}]*aceites: comAceite\(contato\.aceites, o\.texto\)[^}]*\};/.test(index) && /gravar\("p2050_lead", \{[^}]*aceites: contato\.aceites \} \}\);/.test(index) &&
-    /contato\.aceites = aceitesDe\(contato\);/.test(index) &&
+    /Object\.assign\(contato, \{[^}]*aceites: comAceite\(contato\.aceites, o\.texto\)[^}]*\}\);/.test(cadastro) && /gravar\("p2050_lead", \{[^}]*aceites: contato\.aceites \} \}\);/.test(cadastro) &&
+    /contato\.aceites = aceitesDe\(contato\);/.test(cadastro) &&
     /plano: aceiteAtual\(\)/.test(index) && /btnSeguir\(true, aceiteAtual\(\) \? "Ver meu relatório completo" : "Receber meu relatório completo", aceiteAtual\(\) \? "plano" : "contato"\)/.test(index) &&
     JSON.stringify(aceitesDe({ aceiteTexto: 'x' })) === '["x"]' && JSON.stringify(aceitesDe({ aceites: ['a', 'b'] })) === '["a","b"]' &&
     aceitesDe({ aceite: true }).length === 0 && aceitesDe({}).length === 0 &&
@@ -572,6 +574,15 @@ t('A3', '7. a frase do PDF é a do PRD, só desenhada quando o botão leva à Ri
   const i = index.indexOf('/* PDF-INICIO */'), f = index.indexOf('/* PDF-FIM */'), pdfGs = ler('receptor/Pdf.gs') || '';
   const regra = /if \(d\.ctaUrl !== "https:\/\/" \+ d\.site\) quebra\(transparencia, "texto", 5\.6, lf\)\.slice\(0, 2\)\.forEach\(\(l, i\) => txt\(l, M, 292\.2 \+ i \* 2\.2, \{ s:5\.6, c:C\.apoioT \}\)\);/;
   return [index.slice(i, f), pdfGs].every(c => c.includes('const transparencia = "' + FRASE + '";') && regra.test(c) && c.includes('caber(frase, M, 282.6,') && c.includes('caber(refaz, M, 288,') && c.includes('doc.link(M, 284.7, lf, 4.6'));
+});
+
+t('A3', 'PRD 10, 8: nenhuma função de js/cadastro.js é declarada no index.html, o CONFIG e o movimento saíram dele, e os três arquivos vêm antes do script da home', () => {
+  const nomes = [...cadastro.matchAll(/^(?:async )?function (\w+)\(/gm)].map(m => m[1]).concat([...cadastro.matchAll(/^const (\w+) = (?:async )?(?:\([^)]*\)|\w+) =>/gm)].map(m => m[1]));
+  const repetidas = nomes.filter(n => new RegExp('^\\s*(?:async\\s+)?function\\s+' + n.replace('$', '\\$') + '\\s*\\(|^\\s*(?:const|let|var)\\s+' + n.replace('$', '\\$') + '\\s*=', 'm').test(index));
+  if (repetidas.length) console.log('      repetidas no index.html: ' + repetidas.join(', '));
+  const ordem = ['<script src="js/movimento.js"></script>', '<script src="js/config.js"></script>', '<script src="js/cadastro.js"></script>', '<script>\n(function(){\n"use strict";'].map(x => index.replace(/\r\n/g, '\n').indexOf(x));
+  return nomes.length >= 15 && ['payload', 'enviar', 'ligarForm', 'abrirLista', 'abrirConsultoria', 'camposContato', 'campoAceite', 'fecharDlg', 'evento'].every(n => nomes.includes(n)) && repetidas.length === 0 &&
+    !/\bconst CONFIG = /.test(index) && !/classList\.add\("mov"\)/.test(index) && ordem.every((x, i) => x >= 0 && (i === 0 || x > ordem[i - 1]));
 });
 
 console.log('\n' + (feitos - falhas) + ' de ' + feitos + ' passaram' + (so ? ' (só ' + so + ')' : '') + '.');

@@ -2,7 +2,7 @@
 """Gerador do blog do Projeto 2050 (PRD 8).
 
 Lê _artigos/*.md, _paginas/*.md (as páginas próprias do PRD 9, que podem não existir), os modelos de _modelos/ e, do
-index.html, o menu, o rodapé, o CONFIG, o PAISES e o dateModified.
+index.html, o menu, o rodapé, o PAISES e o dateModified e, de js/config.js, o CONFIG.
 Escreve a pasta blog/ (dona dela: apaga e escreve de novo), /<slug>/index.html de cada página (só escreve, nunca apaga) e o
 sitemap.xml. Nunca escreve no index.html, robots.txt, 404.html, css/, img/, _artigos/ nem _paginas/.
 
@@ -199,10 +199,11 @@ class Site:
     def retirada(self): return float(self.config['RETIRADA_MES'])
 
 
-def ler_config(idx):
-    m = re.search(r'const CONFIG = \{(.*?)\n\};', idx, re.S)
+def ler_config(cfg_js):
+    """O bloco CONFIG, que mora em js/config.js (PRD 10, seção 8); o index.html e as páginas de produto o carregam de lá."""
+    m = re.search(r'const CONFIG = \{(.*?)\n\};', cfg_js, re.S)
     if not m:
-        raise ErroSite('index.html: não achei o bloco CONFIG.')
+        raise ErroSite('js/config.js: não achei o bloco CONFIG.')
     cfg, textos = {}, set()
     for l in re.finditer(r"""^[ \t]*([A-Z_0-9]+):[ \t]*(?:"([^"]*)"|'([^']*)'|([^,\n]*?))[ \t]*(?:,|//|$)""", m.group(1), re.M):
         cfg[l.group(1)] = next(g for g in l.groups()[1:] if g is not None).strip()
@@ -210,12 +211,12 @@ def ler_config(idx):
             textos.add(l.group(1))
     for k in ('CAMBIO', 'PPC', 'RETORNO_REAL_ANO', 'RETIRADA_MES'):
         if k not in cfg:
-            raise ErroSite('index.html: falta CONFIG.%s.' % k)
+            raise ErroSite('js/config.js: falta CONFIG.%s.' % k)
         if not re.fullmatch(r'\d+(\.\d+)?', cfg[k]):
-            raise ErroSite('index.html: CONFIG.%s precisa ser um número escrito por inteiro (achei "%s"), e não uma conta nem notação científica.' % (k, cfg[k]))
+            raise ErroSite('js/config.js: CONFIG.%s precisa ser um número escrito por inteiro (achei "%s"), e não uma conta nem notação científica.' % (k, cfg[k]))
     for k in ('CONTA_GLOBAL_URL', 'LIVRO_URL', 'POLITICA_URL', 'NEWSLETTER_URL'):
         if k in cfg and k not in textos:
-            raise ErroSite('index.html: CONFIG.%s precisa ser um texto entre aspas (achei "%s").' % (k, cfg[k]))
+            raise ErroSite('js/config.js: CONFIG.%s precisa ser um texto entre aspas (achei "%s").' % (k, cfg[k]))
     return cfg
 
 
@@ -283,7 +284,10 @@ def ler_rodape(idx, cfg):
 
 def ler_site(raiz):
     idx = (raiz / 'index.html').read_text(encoding='utf-8')
-    cfg = ler_config(idx)
+    cfg_js = raiz / 'js' / 'config.js'
+    if not cfg_js.exists():
+        raise ErroSite('js/config.js: o arquivo não existe (o CONFIG saiu do index.html para ele).')
+    cfg = ler_config(cfg_js.read_text(encoding='utf-8'))
     redes, perfis, ano, legal = ler_rodape(idx, cfg)
     dm = re.search(r'"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})', idx)
     if not dm:

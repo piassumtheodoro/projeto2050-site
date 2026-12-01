@@ -2,7 +2,7 @@
 
 Esta pasta é o código do receptor: o Apps Script ligado à planilha "Projeto 2050 · Leads". Ele recebe cada cadastro da página, grava na aba Leads, manda o plano por e-mail com o relatório em PDF e avisa a equipe.
 
-O endereço do receptor é o `ENDPOINT` do `index.html`. Ele não muda quando o código muda: toda publicação atualiza a mesma implantação.
+O endereço do receptor é o `ENDPOINT` do `js/config.js`. Ele não muda quando o código muda: toda publicação atualiza a mesma implantação.
 
 ## O que tem aqui
 

@@ -69,7 +69,7 @@ class Repo:
     def __init__(self, caso, artigos=True, index=None):
         self.raiz = Path(tempfile.mkdtemp(prefix='blog-teste-'))
         caso.addCleanup(shutil.rmtree, str(self.raiz), True)
-        for nome in ('_modelos', 'css', 'fontes', 'privacidade'):
+        for nome in ('_modelos', 'css', 'fontes', 'privacidade', 'js'):
             shutil.copytree(RAIZ / nome, self.raiz / nome)
         shutil.copy(RAIZ / 'index.html', self.raiz / 'index.html')
         (self.raiz / 'sitemap.xml').write_text(SITEMAP_BASE, encoding='utf-8', newline='\n')
@@ -83,8 +83,19 @@ class Repo:
             self.artigo(SLUG, exemplo())
 
     def index(self, mutar):
-        p = self.raiz / 'index.html'
-        p.write_text(mutar(p.read_text(encoding='utf-8')), encoding='utf-8', newline='\n')
+        """Aplica a mudança ao index.html e ao js/config.js (o CONFIG mora lá). O trecho tem de existir em ao menos um dos dois."""
+        aplicou = False
+        for rel in ('index.html', 'js/config.js'):
+            p = self.raiz / rel
+            antes = p.read_text(encoding='utf-8')
+            try:
+                depois = mutar(antes)
+            except AssertionError:   # o trecho que a mudança procura está no outro arquivo
+                continue
+            aplicou = True
+            if depois != antes:
+                p.write_text(depois, encoding='utf-8', newline='\n')
+        assert aplicou, 'o trecho que a mudança procura não está nem no index.html nem no js/config.js'
 
     def artigo(self, slug, texto, capa=True):
         (self.raiz / '_artigos' / (slug + '.md')).write_text(texto, encoding='utf-8', newline='\n')
@@ -1367,7 +1378,7 @@ def milhar(x):
 
 
 def dados_do_index(idx):
-    """O CONFIG e o PAISES lidos do index.html por conta própria: as três premissas e {nome: nível}."""
+    """O CONFIG (de js/config.js) e o PAISES (do index.html), lidos por conta própria, num texto só: as três premissas e {nome: nível}."""
     cfg = {k: float(re.search(r'\b%s:\s*([\d.]+)' % k, idx).group(1)) for k in ('CAMBIO', 'PPC', 'RETIRADA_MES')}
     return cfg, {n: float(v) for n, v in re.findall(r'[A-Z]{3}:\["([^"]+)","[^"]+",([\d.]+),"[a-z]+"\]', idx)}
 
@@ -1401,7 +1412,7 @@ class DestinosEmPagina(Base):
         idx = r.le('index.html')
         casa = idx.split('<!-- TABELA-DESTINOS-INICIO -->')[1].split('<!-- TABELA-DESTINOS-FIM -->')[0]
         esperadas = re.findall(r'<tr><th scope="row">(.*?)</th><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', casa)
-        _, paises = dados_do_index(idx)
+        _, paises = dados_do_index(idx + r.le('js/config.js'))
         self.assertEqual(len(esperadas), len(paises))
         tabela = re.search(r'<div class="tb" role="region" tabindex="0" aria-label="([^"]*)"><table>(.*?)</table></div>', h, re.S)
         self.assertTrue(tabela, 'a tabela dentro da moldura que rola e tem foco')
@@ -1417,7 +1428,7 @@ class DestinosEmPagina(Base):
 
     def test_15_1_p08_frases_batem_com_a_conta_sem_partir_do_arredondado(self):
         r, h = self.gerado()
-        cfg, paises = dados_do_index(r.le('index.html'))
+        cfg, paises = dados_do_index(r.le('index.html') + r.le('js/config.js'))
         ppc = cfg['PPC']
         ordem = sorted(paises, key=lambda n: (20000 / ppc * paises[n], n))
         acima = [n for n in ordem if paises[n] > 1]
@@ -1472,7 +1483,7 @@ class DestinosEmPagina(Base):
 
     def test_15_1_p09_valor_em_dolar_que_a_tabela_nao_gera_e_recusado(self):
         r, _ = self.gerado()
-        cfg, paises = dados_do_index(r.le('index.html'))
+        cfg, paises = dados_do_index(r.le('index.html') + r.le('js/config.js'))
         custo_pt = meio(20000 / cfg['PPC'] * paises['Portugal'])
         pat_pt = meio(20000 / cfg['PPC'] * paises['Portugal'] / cfg['RETIRADA_MES'])
         idn_10 = meio(10000 / cfg['PPC'] * paises['Indonésia'])
@@ -1502,7 +1513,7 @@ class DestinosEmPagina(Base):
     def test_15_1_p09c_so_destinos_frases_tambem_confere(self):
         frases = estraga(PAGINA, '```acao', '```destinos-frases\n```\n\n```acao')
         r, _ = self.gerado(frases)
-        total = len(dados_do_index(r.le('index.html'))[1])
+        total = len(dados_do_index(r.le('index.html') + r.le('js/config.js'))[1])
         titulo = 'titulo: Custo de vida em dólar em %d destinos'
         e = 'o campo %s diz %d destinos, e o PAISES do index.html tem %d.'
         self.assertIn(e % ('titulo', total + 1, total), self.recusado(estraga(frases, linha(frases, 'titulo'), titulo % (total + 1))))
@@ -1521,7 +1532,7 @@ class DestinosEmPagina(Base):
 
     def test_15_1_p09b_numero_de_destinos_do_titulo_e_da_descricao(self):
         r, _ = self.gerado()
-        total = len(dados_do_index(r.le('index.html'))[1])
+        total = len(dados_do_index(r.le('index.html') + r.le('js/config.js'))[1])
         titulo = 'titulo: Custo de vida em dólar em %d destinos'
         descricao = 'descricao: ' + DESCRICAO_DADOS
         certo = estraga(estraga(DADOS, linha(DADOS, 'titulo'), titulo % total), linha(DADOS, 'descricao'), descricao % total)
@@ -1549,7 +1560,7 @@ class DestinosEmPagina(Base):
         self.assertTrue(50 <= len(d['description']) <= 5000)
         self.assertEqual(d['creator'], g['WebPage']['author'])
         self.assertEqual((d['temporalCoverage'], d['spatialCoverage'], d['dateModified']),
-                         ('2024', '%d destinos' % len(dados_do_index(r.le('index.html'))[1]), '2026-11-29'))
+                         ('2024', '%d destinos' % len(dados_do_index(r.le('index.html') + r.le('js/config.js'))[1]), '2026-11-29'))
         self.assertEqual(d['isBasedOn'], ['https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us', 'https://data.worldbank.org/indicator/PA.NUS.PPPC.RF'])
         self.assertNotIn('license', d)
         self.assertNotIn('license', h)

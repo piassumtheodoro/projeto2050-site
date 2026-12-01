@@ -36,7 +36,7 @@ A página com `fontes` vazio não desenha o bloco de fontes, "Como este texto fo
 
 Dois blocos valem só em página, e em artigo o gerador recusa com "o bloco <nome> só vale em página própria, e não em artigo". Nenhum leva campo (o corpo do bloco fica vazio). `destinos` é a tabela dos destinos para R$ 20 mil, uma linha por país de `PAISES`, do menor custo ao maior, pela mesma conta e pelo mesmo arredondamento de `_ferramentas/gerar_tabela_destinos.js`, na moldura `.tb` que rola na horizontal. `destinos-frases` traz o título "O que a tabela mostra?" e cinco frases com os valores calculados, entre elas o exemplo de Portugal para R$ 10 e 30 mil, que sai do gasto sem arredondar (o gerador recusa se Portugal sair de `PAISES`). Na página que tem `destinos`, o gerador também recusa título ou descrição com um número de destinos diferente da contagem de `PAISES`, recusa todo valor em dólar escrito pelo time (cabeçalho, corpo e perguntas) que não seja o custo ou o patrimônio de algum destino para R$ 10, 20 ou 30 mil, e acrescenta o nó `Dataset` aos dados estruturados (sem `license`).
 
-O bloco `conta` não leva número escrito: o gerador calcula o bloco inteiro a partir de `destino`, `custo` e `anos`, com as constantes que lê do `index.html` (`CONFIG.CAMBIO`, `PPC`, `RETORNO_REAL_ANO`, `RETIRADA_MES` e o nível de preços de `PAISES`). O número escrito à mão no texto é do redator e se revê pelo aviso de premissa (abaixo).
+O bloco `conta` não leva número escrito: o gerador calcula o bloco inteiro a partir de `destino`, `custo` e `anos`, com as constantes que lê do `js/config.js` (`CONFIG.CAMBIO`, `PPC`, `RETORNO_REAL_ANO`, `RETIRADA_MES` e o nível de preços de `PAISES`). O número escrito à mão no texto é do redator e se revê pelo aviso de premissa (abaixo).
 
 ## O que o gerador recusa
 
@@ -75,7 +75,7 @@ O gerador é dono de `blog/` e do `sitemap.xml`, e das pastas das páginas só e
 
 O `index.html` manda. O `css/site.css` é extraído do `<style>` dele (menu, rodapé, títulos e o resto do que o blog usa) e o `_modelos/rodape.html` usa as mesmas classes (`rodape-t` no título do rodapé). Quando o estilo da página inicial mudar, a extração acompanha. O teste `test_15_1_03` compara os tokens e o `test_15_1_03d` confere que o corte do `@media` do menu (hoje 1.220 px, medido com sete itens) é o mesmo nos dois.
 
-O gerador lê do `index.html` o menu (`nav.menu`), os links das redes e o aviso legal do rodapé (`footer.rodape`), o ano, o `CONFIG`, o `PAISES` e o `dateModified`. Se a marcação dessas partes mudar de forma, o gerador diz qual parte não achou (recusa em `index.html`). Os links do fim do rodapé (Dados, Dolarização e Blog) ficam fixos em `rodape_html`, e um teste confere que batem com os de `.rodape-fim` do `index.html`: link novo ali pede a mesma mudança no gerador.
+O gerador lê do `index.html` o menu (`nav.menu`), os links das redes e o aviso legal do rodapé (`footer.rodape`), o ano, o `PAISES` e o `dateModified`, e do `js/config.js`, o `CONFIG`. Se a marcação dessas partes mudar de forma, o gerador diz qual parte não achou (recusa em `index.html`). Os links do fim do rodapé (Dados, Dolarização e Blog) ficam fixos em `rodape_html`, e um teste confere que batem com os de `.rodape-fim` do `index.html`: link novo ali pede a mesma mudança no gerador.
 
 ## Antes do merge
 
