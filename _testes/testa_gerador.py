@@ -1940,6 +1940,27 @@ class ScriptsComuns(Base):
         idx = (RAIZ / 'index.html').read_text(encoding='utf-8')
         self.assertEqual([s for s, _ in scripts_de(idx)], ['/js/movimento.js', '/js/config.js', '/js/cadastro.js'], 'o index.html carrega os três, com / na frente e ?v=')
 
+    def test_o_pular_para_o_conteudo_tem_uma_regra_so_no_site_css(self):
+        """O cabeçalho (_modelos/cabecalho.html) é o mesmo em todas as páginas, e todas carregam css/site.css: a regra .pular vive só nele."""
+        achadas = [p.name for p in sorted((RAIZ / 'css').glob('*.css')) if '.pular{' in p.read_text(encoding='utf-8')]
+        self.assertEqual(achadas, ['site.css'])
+        for m in sorted(p for p in (RAIZ / '_modelos').glob('*.html') if p.name not in ('cabecalho.html', 'rodape.html')):
+            self.assertIn('<link rel="stylesheet" href="/css/site.css">', m.read_text(encoding='utf-8'), m.name)
+
+    def test_nenhuma_pagina_declara_em_script_inline_uma_funcao_de_cadastro_js(self):
+        """O código do formulário existe uma vez só (PRD 10, 14.5): o que js/cadastro.js declara não se declara de novo num <script> da página."""
+        cad = (RAIZ / 'js' / 'cadastro.js').read_text(encoding='utf-8')
+        nomes = re.findall(r'^(?:async )?function (\w+)\(', cad, re.M) + re.findall(r'^const (\w+) = (?:async )?(?:\([^)]*\)|\w+) =>', cad, re.M)
+        self.assertGreaterEqual(len(nomes), 15)
+        r = self.repo()
+        r.pagina(PRSLUG, PRODUTO)
+        self.assertEqual(r.gerar().recusas, [])
+        for p in [r.raiz / PRSLUG / 'index.html'] + self.paginas_html():
+            inline = '\n'.join(re.findall(r'<script>(.*?)</script>', p.read_text(encoding='utf-8'), re.S))
+            for n in nomes:
+                achou = re.search(r'^\s*(?:async\s+)?function\s+%s\s*\(|^\s*(?:const|let|var)\s+%s\s*=' % (re.escape(n), re.escape(n)), inline, re.M)
+                self.assertIsNone(achou, '%s declara %s, que já está em js/cadastro.js' % (p, n))
+
 
 if __name__ == '__main__':
     unittest.main()

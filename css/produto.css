@@ -27,5 +27,3 @@
 .p-fim .txt.forte{max-width:30ch}
 @media (min-width:760px){.p-txt .btn,.p-corpo .btn{width:auto;min-width:240px}}
 @media (min-width:980px){.p-abre{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:72px;align-items:center}.p-abre .p-col{order:0}}
-.pular{position:absolute;left:var(--gut);top:8px;z-index:60;padding:12px 16px;border-radius:var(--r);background:#0B0D0E;color:#F4F5F6;font-weight:700;font-size:16px;text-decoration:underline;transform:translateY(-300%)}
-.pular:focus{transform:none;outline:3px solid var(--azul-forma);outline-offset:3px}

@@ -195,6 +195,10 @@ section{position:relative}
 @media (min-width:760px){ .marca{font-size:15px} }
 @media (min-width:1220px){ .menu{display:flex;align-items:center} }   /* sete itens, a marca e o botão numa linha: o mesmo corte do index.html */
 
+/* "Pular para o conteúdo": só aparece no foco do teclado */
+.pular{position:absolute;left:var(--gut);top:8px;z-index:60;padding:12px 16px;border-radius:var(--r);background:#0B0D0E;color:#F4F5F6;font-weight:700;font-size:16px;text-decoration:underline;transform:translateY(-300%)}
+.pular:focus{transform:none;outline:3px solid var(--azul-forma);outline-offset:3px}
+
 /* ---------- o passo da conta ---------- */
 .passo{display:grid;gap:12px;align-content:start;padding-top:var(--e4);border-top:1px solid var(--filete)}
 .passo .n{font-family:var(--serifa);font-size:56px;line-height:.9;letter-spacing:-.03em;color:var(--texto)}
@@ -248,7 +252,7 @@ section{position:relative}
 }
 
 /* ---------- páginas de produto: regras copiadas do index.html (PRD 10, decisão 14) ----------
-   Cada regra desta seção é igual a uma do <style> do index.html, e o teste test_15_1_03e as compara (e diz qual mudou). Para mudar uma,
+   Cada regra desta seção é igual a uma do <style> do index.html, e o teste test_14_6_o_css_copiado_e_o_do_index as compara (e diz qual mudou). Para mudar uma,
    mude no index.html e copie para cá. Entram a janela de cadastro (.dlg, .campo, .check, .erro, .toast), os blocos (.duo, .metodo,
    .pilares, .etapas, o quadro .cartao-v da colagem) e o movimento de entrada (.mov .rev e o que depende dele), que só vale onde
    js/movimento.js põe a classe "mov": o blog e as páginas do PRD 9 não o carregam. */
