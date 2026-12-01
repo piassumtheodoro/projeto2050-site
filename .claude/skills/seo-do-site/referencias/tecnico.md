@@ -30,7 +30,7 @@ o `robots.txt`, o `sitemap.xml` e a `404.html`.
 - **`<meta name="description">`**: de 120 a 160 caracteres; no artigo vem do `resumo` (120 a 155). Igual ao `og:description`.
 - **Prévia de compartilhamento**: `og:image` com endereço completo e **sem redirecionamento**. A página inicial e as páginas próprias usam
   `https://www.projeto2050.com/img/previa.jpg` (1.200 por 630); o artigo usa a capa `img/blog/<slug>.jpg` (1.200 por 675). Todo `og:image` leva
-  `og:image:alt`. Trocou a imagem de uma prévia: o WhatsApp, o LinkedIn e o Facebook guardam a antiga em cache. Troque o endereço do arquivo ou
+  `og:image:alt`. As páginas de produto usam a mesma `img/previa.jpg`. Trocou a imagem de uma prévia: o WhatsApp, o LinkedIn e o Facebook guardam a antiga em cache. Troque o endereço do arquivo ou
   peça a nova leitura nas ferramentas deles.
 - **`<html lang="pt-BR">`** em toda página; `og:locale` `pt_BR`; `og:site_name` `Projeto 2050`.
 - **Nenhum `noindex` no que deve ser achado.** Só a `404.html` leva `noindex`. Se um modelo ganhou `noindex` por engano, a página some do índice.
@@ -119,16 +119,21 @@ Se a mudança faz qualquer item abaixo, pare.
 - O celular é o que importa (o tráfego vem do Instagram). A página inicial fica perto do limite do LCP no celular; nada de peso novo nela.
 - Imagem nova: `webp` ou `jpg` otimizado, com `width` e `height`, `loading="lazy"` (menos a primeira da tela), e `srcset` quando há versão pequena.
 - Script de medição de visitas, se vier: menos de 5 KB e com `defer`.
-- O CSS e o JS da inicial estão dentro do `index.html`. O estilo comum das outras páginas está em `css/site.css` (extraído do `<style>` da inicial,
-  com teste que compara os tokens) e `css/blog.css`. Mudou o estilo da inicial: a extração acompanha, e o teste `test_15_1_03` diz de que lado mudou.
+- O CSS da inicial está dentro do `index.html`. O estilo comum das outras páginas está em `css/site.css` (extraído do `<style>` da inicial,
+  com teste que compara os tokens), `css/blog.css` e `css/produto.css`. Mudou o estilo da inicial: a extração acompanha, e o teste `test_15_1_03` diz de que lado mudou.
+- **Os scripts da inicial e das páginas de produto estão em `js/`** (`config.js` com o `CONFIG`, `cadastro.js` com o formulário, `movimento.js` com a animação),
+  fora do `index.html`. Texto que deve ser citado continua no HTML: o script só abre a janela e anima.
+- **Cache e `?v=`.** O Pages guarda arquivo por 10 minutos, então todo `<script src>` e todo `<link>` de CSS levam `?v=` com os 8 primeiros caracteres do sha256 do
+  arquivo (fim de linha LF). O gerador carimba as páginas que escreve; **no `index.html` o `?v=` dos três scripts é à mão**, e o teste falha enquanto não bate com o
+  arquivo. Mexeu em `js/` ou `css/`: atualize o `?v=` no `index.html` e rode o gerador de novo (o comando para ver o valor está no LEIA-ME do gerador, seção "Os scripts comuns e a versão deles").
 
 ## 10. O que muda quando se mexe no `index.html`
 
-O `index.html` é a única página escrita à mão. O gerador **lê** dele o menu, o rodapé, o `CONFIG`, o `PAISES` e o `dateModified`, e recusa quando
+O `index.html` é a única página escrita à mão. O gerador **lê** dele o menu, o rodapé, o `PAISES` e o `dateModified`, lê o `CONFIG` de `js/config.js` e recusa quando
 não acha uma dessas partes.
 
 - Menu de sete itens e o corte de 1.220 px em `css/site.css` andam juntos; link novo no fim do rodapé pede a mesma mudança no `rodape_html` do gerador.
-- `PAISES` ou `CONFIG` (câmbio, paridade, retorno, retirada) mudou: rode `node _ferramentas/gerar_tabela_destinos.js`, o gerador, e os testes. Os
+- `PAISES` (no `index.html`) ou `CONFIG` (em `js/config.js`: câmbio, paridade, retorno, retirada) mudou: rode `node _ferramentas/gerar_tabela_destinos.js`, o gerador, e os testes. Os
   números digitados nos textos que dependem deles se revisam (o gerador avisa "a conta mudou com as premissas").
 - Perguntas de `#faq` mudaram: `node _ferramentas/gerar_dados_estruturados.js`, porque o `FAQPage` do JSON-LD tem de ser igual às perguntas visíveis.
 - **`_testes/testa-pagina.js` guarda os textos finais da inicial** (título, descrição, títulos de seção). Mudar um deles pede mudar o teste junto, de

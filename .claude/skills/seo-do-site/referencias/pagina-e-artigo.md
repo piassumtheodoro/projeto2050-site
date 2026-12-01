@@ -1,23 +1,32 @@
 # O contrato de artigo e de página
 
-Dois tipos de conteúdo, os dois em Markdown com cabeçalho YAML entre duas linhas `---`, e os dois transformados em HTML pelo
-`_ferramentas/gerar_blog.py`. O gerador recusa o que quebra a página ou fere regra de texto; as **faixas de tamanho** do artigo ele não confere:
-quem confere é `scripts/medir.py`. O contrato completo e a lista do que o gerador recusa está em `_ferramentas/LEIA-ME-blog.md`.
+Três tipos de conteúdo, os três em Markdown com cabeçalho YAML entre duas linhas `---`, e os três transformados em HTML pelo
+`_ferramentas/gerar_blog.py`. O gerador recusa o que quebra a página ou fere regra de texto; as **faixas de tamanho** do artigo e as de palavras da
+página de produto ele não confere: quem confere é `scripts/medir.py`. O contrato completo e a lista do que o gerador recusa está em
+`_ferramentas/LEIA-ME-blog.md` (a página de produto, em "Como entra uma página de produto").
 
-| | Artigo | Página própria |
-|---|---|---|
-| Fonte | `_artigos/<slug>.md` | `_paginas/<slug>.md` |
-| Sai em | `/blog/<slug>/` | `/<slug>/` |
-| Entra no índice, nas categorias, no "Continue lendo" | sim | não |
-| Capa | sim (`img/blog/<slug>.jpg` e `-640.jpg`) | não (a prévia é `img/previa.jpg`) |
-| Sumário "Neste artigo" | sim | não |
-| Exemplos | `_artigos/quanto-comprar-de-dolar-por-mes.md` (o de referência está em `_testes/exemplo/`) | `_paginas/dados.md`, `_paginas/dolarizar-patrimonio.md` |
+| | Artigo | Página própria | Página de produto |
+|---|---|---|---|
+| Fonte | `_artigos/<slug>.md` | `_paginas/<slug>.md` | `_paginas/<slug>.md`, com `modelo: produto` |
+| Sai em | `/blog/<slug>/` | `/<slug>/` | `/<slug>/` |
+| Entra no índice, nas categorias, no "Continue lendo" | sim | não | não |
+| Capa | sim (`img/blog/<slug>.jpg` e `-640.jpg`) | não (a prévia é `img/previa.jpg`) | não (a prévia é `img/previa.jpg`; a colagem é um `img/col-*.webp` da inicial) |
+| Sumário "Neste artigo" | sim | não | não |
+| `resposta` | sim, de 40 a 60 palavras | sim, de 40 a 60 palavras | **não existe** |
+| Corpo | seções `##`, blocos `conta`, `tabela`, `acao`, `rivool` | o do artigo, mais `destinos`; termina no `acao` | `abertura`, seções `## forte \| virada`, `pontos`, `metodo`, e termina no `cadastro` |
+| Perguntas | nenhuma ou de 3 a 6 | nenhuma ou de 3 a 6 | nenhuma ou de 3 a 6 |
+| `fontes` e `continue` | `fontes` obrigatório | opcionais | **recusados** |
+| Faixa de tamanho | 600 a 900 palavras (`pergunta`) ou 900 a 1.800 (`guia`) | sem faixa de palavras | de 200 a 750 palavras escritas; Assinatura de 350 a 650, Consultoria Global de 350 a 750, Jovem 2050 de 200 a 400 |
+| Exemplos | `_artigos/quanto-comprar-de-dolar-por-mes.md` (o de referência está em `_testes/exemplo/`) | `_paginas/dados.md`, `_paginas/dolarizar-patrimonio.md` | `_paginas/assinatura.md`, `_paginas/consultoria-global.md`, `_paginas/jovem-2050.md` (o arquivo de teste está em `_testes/exemplo/produto-exemplo.md`) |
 
 ## 1. Quando é artigo e quando é página
 
 - **Artigo**: uma pergunta que o leitor digita ("quanto custa viver em Portugal", "o que é dólar digital"), com resposta no começo. Cada busca, um artigo.
 - **Página própria**: texto fora do blog que é fonte de dado ou de definição do site (a tabela de destinos, a explicação de dolarizar). Raro; mexe no
   menu, no rodapé e nos links. Não crie página para uma busca que um artigo atende.
+- **Página de produto** (`modelo: produto`): a página que explica um produto e abre a janela de cadastro dele (hoje `/assinatura/`, `/consultoria-global/` e
+  `/jovem-2050/`). É decisão de produto, não de SEO: página nova de produto pede o aval de quem manda no site, e o fato de produto só entra se já está no site
+  ou se quem aprova o deu.
 - Antes de criar, `grep -h "^titulo:" _artigos/*.md _paginas/*.md`: se a busca já tem página, atualize essa.
 - Fora do recorte do site (não crie): ranking de conta ou de plataforma, comparação de marcas, holding, herança, imposto de herança, offshore, notícia
   ou cotação de câmbio, eleição ou lado político.
@@ -53,9 +62,25 @@ que existem, ou vazio). Sem `categoria`, `tipo`, `resumo` nem capa. O gerador co
 O slug da página **não pode** ser: o de um artigo, o nome de uma pasta ou arquivo da raiz sem a marca do gerador, um nome reservado do site
 (`blog`, `sitemap`, `img`, `css`, `fontes`, `privacidade`, `receptor`, `404`, `index`, `robots`, `cname`) nem começar por `_` ou ponto.
 
+### 3.1 O cabeçalho da página de produto
+
+Obrigatórios: `modelo: produto`, `titulo` (20 a 60 caracteres, **sem** o sufixo "| Projeto 2050"; o `<title>` sai igual), `slug`, `descricao` (120 a 160),
+`trilha` (3 a 30), `rotulo`, `h1_forte` e `h1_virada` (o H1 em duas pontas), `selo`, `botao`, `colagem` (`col-plano-de-voo`, `col-mala`, `col-mochila` ou
+`col-globo-regua`), `cadastro` (`lista`, `consultoria` ou `jovem`), `publicado`, `atualizado` (com `mudanca` quando é depois de `publicado`) e `revisao`.
+**Sem `resposta`.** `perguntas`: nenhuma ou de 3 a 6, e a resposta pode levar um link `[texto](/endereço/)`. O gerador recusa `fontes` e `continue`.
+
+O corpo tem, nesta ordem, um bloco `abertura`, uma ou mais seções e um bloco `cadastro`; `pontos` e `metodo` entram dentro das seções. `conta`, `acao`, `tabela`, `rivool` e
+`destinos` são recusados. A sintaxe de cada bloco está no LEIA-ME do gerador.
+
+**A faixa de tamanho não está no cabeçalho.** O gerador não tem campo para ela, e por isso ela vive aqui e em `scripts/medir.py`: a regra geral é de **200 a 750
+palavras escritas** (abertura, títulos e texto das seções, nome e texto de cada ponto, a frase e o aviso do cadastro e as respostas das perguntas; o cabeçalho e o
+desenho do método não contam), e cada página tem a faixa do PRD que ela segue: **Assinatura de 350 a 650, Consultoria Global de 350 a 750, Jovem 2050 de 200 a 400**.
+Página de produto nova entra na regra geral até ganhar a faixa dela em `PRODUTO_POR_SLUG`, no `medir.py`. As respostas das perguntas **não** seguem a faixa de 15 a 80
+palavras nem o limite de três frases do artigo (o `medir.py` não as aplica ao produto); os dois ficam cobertos pela faixa da página.
+
 ## 4. A resposta curta (a que o buscador e a IA citam)
 
-Vem antes do corpo, de **40 a 60 palavras**, e se entende sozinha, fora do texto. Detalhes em `aeo-e-geo.md`. O essencial:
+Vem antes do corpo, de **40 a 60 palavras**, em artigo e em página própria (a página de produto não tem `resposta`), e se entende sozinha, fora do texto. Detalhes em `aeo-e-geo.md`. O essencial:
 
 - **Artigo de "quanto"**: o número na primeira frase, com a premissa ("a conta do simulador dá cerca de US$ X por mês, no câmbio de referência de R$ Y").
 - **Artigo de produto ou de conceito**: a definição em uma frase, na primeira frase ("O dólar digital é um ativo digital que acompanha o valor do dólar").
@@ -105,7 +130,7 @@ estruturados. O arquivo termina no último bloco.
   vizinho. Gere com `python -X utf8 .claude/skills/seo-do-site/scripts/compor_capa.py col-globo-regua img/blog/<slug>.jpg --palavra "Dólar."` (os
   recortes são os `img/col-*.webp`) e **olhe a imagem**.
 - **Texto alternativo** (`capa_alt`): descreve a cena e o assunto, não "imagem de". A IA e o leitor de tela usam.
-- **Prévia de compartilhamento da inicial e das páginas**: `img/previa.jpg`, 1.200 por 630, com o topo da página inicial. Trocar exige conferir o `og:image:alt`.
+- **Prévia de compartilhamento da inicial e das páginas** (inclusive as de produto): `img/previa.jpg`, 1.200 por 630, com o topo da página inicial. Trocar exige conferir o `og:image:alt`.
 - Imagem do corpo: `/img/blog/<slug>/<nome>.jpg`. Nome sem acento e sem espaço. Não renomeie imagem em uso.
 
 ## 9. Datas, revisão e o que conta como mudança

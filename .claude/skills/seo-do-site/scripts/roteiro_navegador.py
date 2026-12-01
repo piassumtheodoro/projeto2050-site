@@ -2,7 +2,7 @@
 
 Serve a raiz do repositório numa porta local, abre as páginas do sitemap.xml mais /404.html e confere em cada uma: um só h1, canonical igual
 ao endereço do mapa, JSON-LD que abre como JSON, nenhum erro de console, nenhum pedido que falhou ou voltou 4xx e 5xx, nenhuma imagem quebrada,
-nenhuma rolagem horizontal. Tira o print da página inteira. O formulário do site NUNCA é enviado: script.google.com e os pixels de terceiros
+nenhuma rolagem horizontal. Onde há botão de cadastro (`data-abrir`), abre a janela e fecha com Esc, sem digitar nada. Tira o print da página inteira. O formulário do site NUNCA é enviado: script.google.com e os pixels de terceiros
 são cortados antes de qualquer clique.
 
 Uso:  python -X utf8 .claude/skills/seo-do-site/scripts/roteiro_navegador.py [--saida PASTA] [/caminho/ ...]
@@ -70,6 +70,15 @@ def conferir(browser, base, caminho, largura, altura, saida):
         erros.append('imagem quebrada: %s' % achado['quebradas'])
     if achado['largura'] > 0:
         erros.append('rolagem horizontal de %d px' % achado['largura'])
+    if page.query_selector('[data-abrir]') and page.query_selector('#dlg'):   # página de produto: abre a janela de cadastro e fecha, sem preencher nem enviar
+        page.click('[data-abrir]')
+        page.wait_for_timeout(300)
+        if not page.evaluate('document.getElementById("dlg").open'):
+            erros.append('a janela de cadastro não abriu')
+        page.keyboard.press('Escape')
+        page.wait_for_timeout(300)
+        if page.evaluate('document.getElementById("dlg").open'):
+            erros.append('a janela de cadastro não fechou com Esc')
     nome = (caminho.strip('/').replace('/', '-') or 'inicio') + '-%d.png' % largura
     page.screenshot(path=str(saida / nome), full_page=True)
     ctx.close()

@@ -16,6 +16,8 @@ custa caro e demora a voltar: endereço trocado sem redirecionamento, canonical 
 | A mudança | Leia (além do fluxo abaixo) |
 |---|---|
 | Texto, título, descrição, resposta curta ou perguntas de artigo ou página | `pagina-e-artigo.md`, `aeo-e-geo.md`, `texto.md` |
+| Página de produto (`modelo: produto`: `/assinatura/`, `/consultoria-global/`, `/jovem-2050/`), texto ou página nova | `pagina-e-artigo.md` (coluna "Página de produto"), `texto.md`, `_ferramentas/LEIA-ME-blog.md` ("Como entra uma página de produto") |
+| Arquivo de `js/` ou de `css/` | `tecnico.md` (seção 9) e `conferencia.md` |
 | Artigo novo ou página nova | `fluxo-editorial.md`, e todas as de cima |
 | Endereço (slug), troca ou remoção de página ou de artigo | `mudar-ou-tirar-pagina.md` **antes de tudo** |
 | Imagem (capa, prévia de compartilhamento, imagem do corpo) | `pagina-e-artigo.md` (seção Imagens), `tecnico.md` |
@@ -51,13 +53,13 @@ custa caro e demora a voltar: endereço trocado sem redirecionamento, canonical 
 10. **Datas reais.** `atualizado` só muda quando o texto mudou e alguém conferiu os números, e então `mudanca` diz o que mudou.
 11. **Imagem nova ou trocada** com texto alternativo que descreve a cena, nos tamanhos de `pagina-e-artigo.md`. Imagem de compartilhamento
     com endereço completo e sem redirecionamento (`tecnico.md`).
-12. **Rode o gerador** depois de qualquer mudança em `_artigos/` ou `_paginas/`; se mexeu em `PAISES` ou `CONFIG` do `index.html`, rode antes
+12. **Rode o gerador** depois de qualquer mudança em `_artigos/` ou `_paginas/`; se mexeu em `PAISES` do `index.html` ou no `CONFIG` de `js/config.js`, rode antes
     `node _ferramentas/gerar_tabela_destinos.js`, e se mexeu nas perguntas de `#faq`, `node _ferramentas/gerar_dados_estruturados.js`.
 
 ### 3. Antes do commit
 
-13. **A checagem completa** de `conferencia.md`: gerador duas vezes sem diferença, os três testes, `medir.py`, grep de travessão,
-    e o roteiro no navegador (1.280 e 390 px, sem janela, `script.google.com` interceptado). **Olhe cada print**, página inteira.
+13. **A checagem completa** de `conferencia.md`: gerador duas vezes sem diferença, os testes (inclusive `testa-cadastro.js`), `medir.py`, grep de travessão,
+    e o roteiro no navegador (1.280 e 390 px, sem janela, `script.google.com` interceptado; nas páginas de produto, também a janela de cadastro). **Olhe cada print**, página inteira.
 14. **Dados estruturados** batem com o texto visível (`dados-estruturados.md`): mesma pergunta, mesma resposta, mesma data.
 15. **Sitemap**: o gerador reescreve; confira que a página nova entrou e que nenhum endereço publicado saiu.
 16. **Repositório público.** Nada de dado pessoal, credencial, e-mail, valor interno, dúvida jurídica ou de produto no texto, no commit
@@ -117,13 +119,16 @@ Estão aqui para não se repetirem. Cada um virou teste ou regra.
 15. **Promessa disfarçada**: "protege o patrimônio", "tranquilidade", "dormir em paz", "como renda fixa".
 16. **`index.html` mudou e o `dateModified` ficou velho.** O sitemap leva a data de lá. Mudou conteúdo da inicial, atualize o `dateModified`.
 17. **Mapa do site enviado antes de existir.** O `/sitemap.xml` só existe no ar depois do merge; envie depois.
+18. **Cache do script e do CSS.** Um `.js` ou `.css` sem `?v=` (ou com o `?v=` velho no `index.html`) fica 10 minutos em cache no Pages, e um HTML novo
+    com o arquivo velho quebrava a home e a janela de cadastro. Hoje o `?v=` é o começo do sha256 do arquivo, o gerador carimba o das páginas
+    geradas, e o do `index.html`, à mão, é cobrado por teste (`tecnico.md`, seção 9).
 
 ## Referências
 
 | Arquivo | O que tem |
 |---|---|
 | `referencias/tecnico.md` | Endereço oficial, canonical, robots, sitemap, 404, HTTPS, o que o Pages publica, o que quebra indexação |
-| `referencias/pagina-e-artigo.md` | O contrato de artigo e de página: campos, faixas, corpo, blocos, links, imagens, datas, revisão |
+| `referencias/pagina-e-artigo.md` | O contrato de artigo, de página própria e de página de produto: campos, faixas, corpo, blocos, links, imagens, datas, revisão |
 | `referencias/aeo-e-geo.md` | Resposta curta, perguntas, FAQPage, fatos citáveis, a página de dados, autor, consistência, o que as IAs citam |
 | `referencias/dados-estruturados.md` | Os nós usados e quando cada um entra; como validar |
 | `referencias/mudar-ou-tirar-pagina.md` | Trocar endereço, redirecionar no Pages, tirar página |
