@@ -1204,9 +1204,10 @@ class Modelos:
             if not (raiz / '_modelos' / (n + '.html')).is_file():
                 raise ErroSite('_modelos/%s.html: o arquivo não existe.' % n)
         self.d = {n: Template((raiz / '_modelos' / (n + '.html')).read_text(encoding='utf-8')) for n in ('artigo', 'pagina', 'produto', 'indice', 'categoria', 'cabecalho', 'rodape')}
+        self.css = {'v_' + n: versao_arq(raiz, 'css/%s.css' % n) for n in ('site', 'blog', 'produto')}   # o ?v= dos <link> dos modelos
 
     def __call__(self, _modelo, **v):
-        return self.d[_modelo].substitute(**v)
+        return self.d[_modelo].substitute(**self.css, **v)
 
 
 def menu_html(site, atual=True):
@@ -1415,11 +1416,11 @@ FIO_CURVAS = {'a': 'M0,20 C333,4 667,36 1000,20', 'b': 'M0,20 C333,36 667,4 1000
 JS_COMUNS = ('movimento', 'config', 'cadastro')
 
 
-def versao_js(raiz, nome):
-    """Os 8 primeiros caracteres do sha256 do js/<nome>.js (sem diferença de fim de linha): o ?v= dos <script src>, para o cache não servir arquivo velho."""
-    arq = Path(raiz) / 'js' / (nome + '.js')
+def versao_arq(raiz, rel):
+    """Os 8 primeiros caracteres do sha256 de js/<nome>.js ou css/<nome>.css (sem diferença de fim de linha): o ?v= dos <script src> e <link>, para o cache não servir arquivo velho."""
+    arq = Path(raiz) / rel
     if not arq.is_file():
-        raise ErroSite('js/%s.js: o arquivo não existe.' % nome)
+        raise ErroSite('%s: o arquivo não existe.' % rel)
     return hashlib.sha256(arq.read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:8]
 
 
@@ -1650,7 +1651,7 @@ def montar_paginas(raiz, site, modelos, paginas, artigos):
     if not paginas:
         return {}
     tem_cat, previa, colagem = bool(categorias_com_pagina(artigos)), tamanho(raiz / 'img' / 'previa.jpg'), colagem_de(raiz)
-    versoes = {k: versao_js(raiz, k) for k in JS_COMUNS} if any(p.modelo for p in paginas) else {}
+    versoes = {k: versao_arq(raiz, 'js/%s.js' % k) for k in JS_COMUNS} if any(p.modelo for p in paginas) else {}
     return {'%s/index.html' % p.slug: pagina_produto(modelos, site, p, previa, versoes) if p.modelo else pagina_propria(modelos, site, p, artigos, tem_cat, colagem, previa)
             for p in paginas}
 

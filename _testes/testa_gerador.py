@@ -1650,6 +1650,10 @@ def scripts_de(h):
     return re.findall(r'<script src="(/js/[a-z]+\.js)\?v=([0-9a-f]{8})"></script>', h)
 
 
+def css_de(h):
+    return re.findall(r'<link rel="stylesheet" href="(/css/[a-z]+\.css)\?v=([0-9a-f]{8})">', h)
+
+
 def versao(raiz, nome):
     return sha(Path(raiz) / 'js' / nome)[:8]
 
@@ -1699,7 +1703,7 @@ class Produtos(Base):
         self.assertIn('style="--giro:-4deg;--pr:-5deg;--px:-4%;--py:-12%;--ps:84%"', h)
         for fora in ('class="acao-bloco"', 'class="faixa"', 'class="art"', 'blog.css', 'class="capa"', 'class="sumario"', 'Continue lendo', 'class="fontes"', 'Atualizado em'):
             self.assertNotIn(fora, h, fora)
-        self.assertIn('<link rel="stylesheet" href="/css/site.css">\n<link rel="stylesheet" href="/css/produto.css">', h)
+        self.assertEqual([c for c, _ in css_de(h)], ['/css/site.css', '/css/produto.css'])
         self.assertEqual(re.findall(r'<div class="rotulo"><span>[^<]*</span>(?:<span>(\d\d)</span>)?', h), ['', '01', '02', '03', '04'])
         self.assertIn('href="%s"' % (UTM_PAG % PRSLUG), h, 'o link /#sim leva a origem')
         self.assertFalse(r.existe('blog'))
@@ -1972,12 +1976,26 @@ class ScriptsComuns(Base):
         idx = (RAIZ / 'index.html').read_text(encoding='utf-8')
         self.assertEqual([s for s, _ in scripts_de(idx)], ['/js/movimento.js', '/js/config.js', '/js/cadastro.js'], 'o index.html carrega os três, com / na frente e ?v=')
 
+    def test_a_versao_dos_css_bate_com_o_hash_do_arquivo(self):
+        """Sem ?v= o GitHub Pages serve o css velho por 600 s, e a janela de cadastro aparece sem estilo (com o campo-isca à mostra)."""
+        r = self.repo()
+        r.pagina(PRSLUG, PRODUTO)
+        self.assertEqual(r.gerar().recusas, [])
+        achadas = 0
+        for p in [r.raiz / PRSLUG / 'index.html'] + [x for x in self.paginas_html() if x.parent != RAIZ]:
+            h = p.read_text(encoding='utf-8')
+            self.assertEqual(re.findall(r'<link rel="stylesheet" href="(/css/[^"?]+)[^"]*"', h), [c for c, _ in css_de(h)], '%s: css sem ?v=' % p)
+            for caminho, v in css_de(h):
+                achadas += 1
+                self.assertEqual(v, sha(RAIZ / caminho.lstrip('/'))[:8], '%s: a versão de %s não bate com o hash do arquivo' % (p, caminho))
+        self.assertGreaterEqual(achadas, 6)
+
     def test_o_pular_para_o_conteudo_tem_uma_regra_so_no_site_css(self):
         """O cabeçalho (_modelos/cabecalho.html) é o mesmo em todas as páginas, e todas carregam css/site.css: a regra .pular vive só nele."""
         achadas = [p.name for p in sorted((RAIZ / 'css').glob('*.css')) if '.pular{' in p.read_text(encoding='utf-8')]
         self.assertEqual(achadas, ['site.css'])
         for m in sorted(p for p in (RAIZ / '_modelos').glob('*.html') if p.name not in ('cabecalho.html', 'rodape.html')):
-            self.assertIn('<link rel="stylesheet" href="/css/site.css">', m.read_text(encoding='utf-8'), m.name)
+            self.assertIn('<link rel="stylesheet" href="/css/site.css?v=$v_site">', m.read_text(encoding='utf-8'), m.name)
 
     def test_nenhuma_pagina_declara_em_script_inline_uma_funcao_de_cadastro_js(self):
         """O código do formulário existe uma vez só (PRD 10, 14.5): o que js/cadastro.js declara não se declara de novo num <script> da página."""
