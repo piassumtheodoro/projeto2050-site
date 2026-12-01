@@ -1,0 +1,5 @@
+# O GitHub Pages deste repositório constrói com o Jekyll (modo legacy). Sem esta linha, o CLAUDE.md sairia público
+# em www.projeto2050.com/CLAUDE.md e /CLAUDE.html. Pastas que começam com ponto ou sublinhado o Jekyll já não publica.
+exclude:
+  - CLAUDE.md
+  - .claude
