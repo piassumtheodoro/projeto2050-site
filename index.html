@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sua vida global · Projeto 2050, por Tiago Piassum</title>
-<meta name="description" content="O câmbio diz quanto vale o real, não quanto custa viver. Em sete perguntas, descubra quanto custa a sua vida em dólar no país que você escolher e quanto guardar por mês para chegar lá. Simulação gratuita do Projeto 2050.">
+<title>Planejamento patrimonial em dólar, simulador | Projeto 2050</title>
+<meta name="description" content="Planeje o patrimônio em dólar. Veja quanto custa a sua vida em 65 países pelo poder de compra e quanto guardar por mês. Simulador gratuito.">
 <meta name="theme-color" content="#0B0D0E">
 <link rel="canonical" href="https://www.projeto2050.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.projeto2050.com/">
 <meta property="og:site_name" content="Projeto 2050">
-<meta property="og:title" content="Planeje sua vida global · Projeto 2050">
-<meta property="og:description" content="Faça a sua conta: sete perguntas para saber quanto custa a sua vida em dólar e quanto guardar por mês para chegar lá.">
+<meta property="og:title" content="Planejamento patrimonial em dólar, simulador | Projeto 2050">
+<meta property="og:description" content="Planeje o patrimônio em dólar. Veja quanto custa a sua vida em 65 países pelo poder de compra e quanto guardar por mês. Simulador gratuito.">
 <!-- prévia do link (WhatsApp, Instagram, LinkedIn): img/previa.jpg, 1200 x 630, feita com o topo desta página. O endereço precisa ser completo e sem redirecionamento. -->
 <meta property="og:image" content="https://www.projeto2050.com/img/previa.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Planeje sua vida global: quanto você precisa poupar ao mês para atingir sua independência em dólar? Projeto 2050, por Tiago Piassum.">
+<meta property="og:image:alt" content="Planeje sua vida global. Quanto você precisa poupar ao mês para atingir sua independência em dólar? Projeto 2050, por Tiago Piassum.">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="img/icone.png">
@@ -201,7 +201,7 @@ section{position:relative}
 .topo[data-fundo]{transition:background-color .15s var(--camera),border-color .15s var(--camera),color .15s var(--camera)}
 .topo .marca{transition:background-color .15s var(--camera),box-shadow .15s var(--camera),color .15s var(--camera)}
 .menu{display:none;gap:28px}
-.menu a{display:inline-flex;align-items:flex-start;min-height:44px;padding-top:11px;font-size:15px;font-weight:500;text-decoration:none;color:var(--texto);text-underline-offset:6px;text-decoration-thickness:2px}
+.menu a{display:inline-flex;align-items:flex-start;white-space:nowrap;min-height:44px;padding-top:11px;font-size:15px;font-weight:500;text-decoration:none;color:var(--texto);text-underline-offset:6px;text-decoration-thickness:2px}
 .menu a:hover span,.menu a:focus-visible span{text-decoration-line:underline;text-decoration-thickness:2px}   /* o sublinhado vai só na palavra: posto no link, ele passava também por baixo do número */
 .menu sup{margin-left:3px;font-family:var(--serifa);font-size:12px;line-height:1;color:var(--apoio)}
 /* a seção em que a pessoa está: palavra sublinhada na cor do fio e número na cor de acento. O JS põe aria-current no item (data-menu da seção que cruza a linha de leitura). */
@@ -210,7 +210,8 @@ section{position:relative}
 /* celular: o cabeçalho leva só a pílula. A ação fica com o botão do topo, a barra fixa e o botão do fecho, um de cada vez; o botão do cabeçalho (250px) não cabe ao lado da pílula. */
 @media (max-width:759px){ .topo .btn.peq{display:none} }
 @media (min-width:760px){ .marca{font-size:15px} }
-@media (min-width:980px){ .menu{display:flex;align-items:center} }
+/* seis itens, a marca e o botão cabem numa linha a partir de 1230px (medido no navegador); abaixo disso não há menu, como antes */
+@media (min-width:1230px){ .menu{display:flex;align-items:center} }
 /* celular, ao rolar para baixo: fica só a pílula */
 .sem-topo .topo{background-color:transparent;border-color:transparent;pointer-events:none}
 .sem-topo .topo[data-fundo]{background-color:transparent;border-bottom-color:transparent}
@@ -223,7 +224,7 @@ section{position:relative}
 .hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 60% 50% at 55% 40%,rgba(255,255,255,.07),transparent 70%)}
 .hero-oferta{display:contents}
 /* hierarquia do topo: título > pergunta (.hero-def) > linha de apoio (.olho). A linha de apoio usa o tamanho de apoio, sempre abaixo da pergunta. */
-.hero .olho{grid-row:1;grid-column:1;position:relative;z-index:2;max-width:30ch;margin:0;font-size:var(--t-apoio);font-weight:500;line-height:1.4;color:var(--apoio)}
+.hero .olho{grid-row:1;grid-column:1;position:relative;z-index:2;max-width:30ch;text-wrap:balance;margin:0;font-size:var(--t-apoio);font-weight:500;line-height:1.4;color:var(--apoio)}
 .hero-t{grid-row:2;grid-column:1;position:relative;z-index:2;margin-top:10px;font-weight:800;line-height:1}
 .hero-t .l{display:block}
 .hero-t .l:first-of-type{font-size:var(--t-heroi-forte);letter-spacing:-.03em;color:var(--texto)}
@@ -317,6 +318,7 @@ section{position:relative}
 #sim.cobre #sim-acao::before{opacity:1}
 #sim-fim{display:block;height:1px;margin-top:-1px;pointer-events:none}   /* marca o fim da lâmina para o observador */
 /* computador: o título cabe em uma linha e deixa de disputar com a lâmina; sobre a tinta fica branco */
+@media (max-width:979px){ #sim-titulo .t-virada{font-size:min(var(--t-virada),13vw)} }   /* "a sua vida exige" numa linha só */
 @media (min-width:980px){ #sim-titulo .t-virada{font-size:clamp(56px,6.2vw,80px)} }
 #simulador:has(#sim[data-tom="azul"]) #sim-titulo .t-virada{color:var(--texto)}
 #sim-acao .sim-btn{width:100%}
@@ -452,8 +454,8 @@ section{position:relative}
 #consultoria .duo-c{display:contents}
 #consultoria .duo-foto{grid-column:2;grid-row:1 / span 2;aspect-ratio:3/5;margin-right:calc(-1 * var(--lat));background:var(--tinta-3);align-self:stretch;height:auto}
 #consultoria .titulo{grid-column:1;grid-row:1;align-self:end}
-#consultoria .titulo .t-forte{font-size:clamp(24px,7.6vw,64px)}
-#consultoria .titulo .t-virada{font-size:clamp(40px,12.5vw,104px)}
+#consultoria .titulo .t-forte{font-size:clamp(18px,5.5vw,64px)}
+#consultoria .titulo .t-virada{font-size:clamp(22px,6.9vw,104px)}   /* "planejamento" cabe na coluna ao lado da foto */
 #consultoria .sub2{grid-column:1;grid-row:2;align-self:start}
 #consultoria .duo-c > div,#consultoria .etapas,#consultoria .duo-c > .btn{grid-column:1 / -1}
 .duo-foto{margin:0;overflow:hidden}
@@ -513,16 +515,48 @@ section{position:relative}
 .faq-topo{margin-bottom:var(--e6)}
 .faq{display:grid;max-width:760px;border-bottom:1px solid var(--filete)}
 .faq details{border-top:1px solid var(--filete)}
-.faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:16px 0;cursor:pointer;font-weight:700;font-size:18px;line-height:1.3;list-style:none}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"";flex:none;width:32px;height:32px;border:1.5px solid var(--filete);border-radius:50%;background:linear-gradient(var(--texto),var(--texto)) center/14px 2px no-repeat,linear-gradient(var(--texto),var(--texto)) center/2px 14px no-repeat;transition:border-color var(--d-estado) var(--dado),background-color var(--d-estado) var(--dado)}
-.faq details[open] summary::after{border-color:var(--texto);background:linear-gradient(var(--texto),var(--texto)) center/14px 2px no-repeat}
+.faq summary,.tabela summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:16px 0;cursor:pointer;font-weight:700;font-size:18px;line-height:1.3;list-style:none}
+.faq summary::-webkit-details-marker,.tabela summary::-webkit-details-marker{display:none}
+.faq summary::after,.tabela summary::after{content:"";flex:none;width:32px;height:32px;border:1.5px solid var(--filete);border-radius:50%;background:linear-gradient(var(--texto),var(--texto)) center/14px 2px no-repeat,linear-gradient(var(--texto),var(--texto)) center/2px 14px no-repeat;transition:border-color var(--d-estado) var(--dado),background-color var(--d-estado) var(--dado)}
+.faq details[open] summary::after,.tabela[open] summary::after{border-color:var(--texto);background:linear-gradient(var(--texto),var(--texto)) center/14px 2px no-repeat}
 /* passar do mouse: o círculo do sinal inverte, como os botões redondos de contorno (voltar, fechar) */
 @media (hover:hover){
-  .faq summary:hover::after{border-color:var(--texto);background:linear-gradient(var(--fundo),var(--fundo)) center/14px 2px no-repeat,linear-gradient(var(--fundo),var(--fundo)) center/2px 14px no-repeat var(--texto)}
-  .faq details[open] summary:hover::after{background:linear-gradient(var(--fundo),var(--fundo)) center/14px 2px no-repeat var(--texto)}
+  .faq summary:hover::after,.tabela summary:hover::after{border-color:var(--texto);background:linear-gradient(var(--fundo),var(--fundo)) center/14px 2px no-repeat,linear-gradient(var(--fundo),var(--fundo)) center/2px 14px no-repeat var(--texto)}
+  .faq details[open] summary:hover::after,.tabela[open] summary:hover::after{background:linear-gradient(var(--fundo),var(--fundo)) center/14px 2px no-repeat var(--texto)}
 }
 .faq p{padding:0 0 20px;max-width:70ch;font-size:16px;line-height:1.5;color:var(--texto)}
+.faq p + p.legal{margin-top:-8px;font-size:var(--t-fonte);line-height:1.35;color:var(--apoio)}   /* a frase de transparência da pergunta 5, no segundo parágrafo */
+
+/* ---------- tabela dos destinos, dentro de "como a conta é feita" (tinta) ---------- */
+.tabela{margin-top:var(--e6);border-top:1px solid var(--filete);border-bottom:1px solid var(--filete)}
+.tabela .t-aberta,.tabela[open] .t-fechada{display:none}
+.tabela[open] .t-aberta{display:inline}
+.tabela-rolo{overflow-x:auto}   /* se a tabela não couber, rola ela, nunca a página */
+.tabela table{width:100%;border-collapse:collapse;font-size:var(--t-apoio);font-variant-numeric:tabular-nums}
+.tabela caption{caption-side:top;text-align:left;max-width:70ch;padding:0 0 16px;font-size:var(--t-apoio);line-height:1.45;color:var(--apoio)}
+.tabela th,.tabela td{padding:10px 12px 10px 0;border-top:1px solid var(--filete);text-align:right;vertical-align:top;white-space:nowrap;color:var(--texto)}
+.tabela thead th{padding-top:0;border-top:0;border-bottom:1px solid var(--filete);vertical-align:bottom;white-space:normal;font-size:var(--t-fonte);font-weight:700;color:var(--apoio)}
+.tabela thead th:first-child,.tabela tbody th{text-align:left}
+.tabela tbody th{font-weight:500;white-space:normal}
+.tabela tr > :last-child{padding-right:0}
+.tabela .legal{padding:16px 0 20px}
+
+/* ---------- como dolarizar o patrimônio (papel): o desenho dos passos de "como a conta é feita", em duas colunas ---------- */
+.dolar-intro{display:grid;gap:14px;margin-top:var(--e5)}
+.dolar-intro .txt + .txt{margin-top:0}
+.dolar-blocos{display:grid;gap:var(--e6);grid-template-columns:minmax(0,1fr);margin-top:var(--e7)}
+.dolar-blocos .passo > .btn{margin-top:var(--e2)}
+.dolar-blocos .passo p.legal{font-size:var(--t-fonte);line-height:1.35;color:var(--apoio)}
+@media (min-width:760px){
+  .dolar-blocos{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;align-items:start}
+  .dolar-blocos .passo > .btn{justify-self:start}
+}
+
+/* ---------- bloco do Tiago: links dos fatos e das redes ---------- */
+.fatos a,.sobre-redes a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.sobre-redes{margin-top:20px;font-size:var(--t-apoio);font-weight:500;color:var(--apoio)}
+.sobre-redes a{color:var(--texto);display:inline-block;padding:13px 4px;margin:-13px -4px}   /* alvo de toque de 44 px; a margem negativa devolve o espaço, a linha não cresce */
+.duo-c > .legal{margin-top:20px}
 
 /* ---------- fecho (papel) ---------- */
 .fecho{display:grid;gap:var(--e5);justify-items:start;grid-template-columns:minmax(0,1fr)}
@@ -542,7 +576,7 @@ section{position:relative}
    Cada medida é a largura da coluna dividida pela largura da palavra, com folga. De ~1280px em diante vale o tamanho de sempre. */
 @media (min-width:980px){
   .hero-t .l.virada{font-size:min(var(--t-heroi-virada),calc((100vw - 128px) * .118))}              /* "vida global" numa linha só */
-  #consultoria .titulo .t-virada{font-size:min(var(--t-virada-g),calc((100vw - 168px) * .1668))}   /* "Global" dentro da coluna */
+  #consultoria .titulo .t-virada{font-size:min(90px,calc((100vw - 168px) * .08))}   /* "planejamento" e "patrimonial" em duas linhas dentro da coluna. .08 = metade de (100vw - 168px), a coluna, dividida por 6,1, a largura da palavra em tamanhos de fonte, com 2% de folga; 90px é o teto: a palavra mede 549px e a coluna chega a 564px */
   #sobre-titulo .t-virada{font-size:min(var(--t-virada),calc((100vw - 168px) * .1142))}            /* "com você" numa linha só */
   .fecho .titulo .t-virada.g{font-size:min(var(--t-virada-g),calc((100vw - 144px) * .148))}        /* "número?" sem entrar na colagem */
 }
@@ -551,9 +585,9 @@ section{position:relative}
 .rodape{position:relative;padding:var(--secao) var(--lat) calc(var(--e6) + 92px + env(safe-area-inset-bottom));container-type:inline-size;overflow-x:clip}
 .rodape-topo{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr)}
 .rodape-av{width:96px;height:96px;border-radius:50%;background:var(--azul);object-fit:cover;box-shadow:0 0 0 3px #14171B,0 0 0 5px var(--azul-fio-tinta)}
-.rodape h2{font-weight:500}
-.rodape h2 span{display:block;font-family:var(--sans);letter-spacing:-.01em;font-size:var(--t-fina);font-weight:300;line-height:1.3;color:var(--apoio);margin-bottom:8px}
-.rodape h2{font-family:var(--serifa);font-size:clamp(32px,9vw,56px);line-height:1.05;letter-spacing:-.02em}
+.rodape-t{font-weight:500}
+.rodape-t span{display:block;font-family:var(--sans);letter-spacing:-.01em;font-size:var(--t-fina);font-weight:300;line-height:1.3;color:var(--apoio);margin-bottom:8px}
+.rodape-t{font-family:var(--serifa);font-size:clamp(32px,9vw,56px);line-height:1.05;letter-spacing:-.02em}
 .redes{display:grid;border-top:1px solid var(--filete)}
 .redes a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:1px solid var(--filete);font-weight:700;font-size:18px;text-decoration:none;color:var(--texto)}
 .redes a > span:first-child{display:inline-flex;align-items:baseline;gap:10px}
@@ -567,7 +601,7 @@ section{position:relative}
   .rodape-av{width:120px;height:120px}
   .rodape-topo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--e5) var(--e8);align-items:start}
   .rodape-topo .rodape-av{grid-column:1}
-  .rodape-topo h2{grid-column:1}
+  .rodape-topo .rodape-t{grid-column:1}
   .rodape-topo .redes{grid-column:2;grid-row:1 / span 2}
 }
 
@@ -1088,6 +1122,323 @@ section{position:relative}
 .mov .deg:nth-of-type(5)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--h);border-radius:var(--r-s) var(--r-s) 0 0;background:#2716E9;opacity:0;transform-origin:50% 100%;pointer-events:none}
 .mov .degraus.completo:not(.aberto) .deg:nth-of-type(5)::after{animation:pulso var(--d-barra) var(--dado) .12s}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://www.projeto2050.com/#website",
+      "url": "https://www.projeto2050.com/",
+      "name": "Projeto 2050",
+      "inLanguage": "pt-BR",
+      "description": "Simulador gratuito de planejamento patrimonial em dólar, de Tiago Piassum. Em sete perguntas, mostra quanto custa a sua vida em dólar pelo poder de compra, o patrimônio que paga essa vida e quanto guardar por mês.",
+      "publisher": {
+        "@id": "https://www.projeto2050.com/#projeto2050"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.projeto2050.com/#webpage",
+      "url": "https://www.projeto2050.com/",
+      "name": "Planejamento patrimonial em dólar, simulador | Projeto 2050",
+      "isPartOf": {
+        "@id": "https://www.projeto2050.com/#website"
+      },
+      "about": {
+        "@id": "https://www.projeto2050.com/#simulador"
+      },
+      "mainEntity": {
+        "@id": "https://www.projeto2050.com/#simulador"
+      },
+      "author": {
+        "@id": "https://www.projeto2050.com/#tiago"
+      },
+      "dateModified": "2026-11-29",
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://www.projeto2050.com/img/previa.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "inLanguage": "pt-BR"
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://www.projeto2050.com/#projeto2050",
+      "name": "Projeto 2050",
+      "url": "https://www.projeto2050.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.projeto2050.com/img/icone-180.png",
+        "width": 180,
+        "height": 180
+      },
+      "description": "Comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento e patrimônio num só lugar. Educação e acompanhamento, sem custódia e sem recomendação individual de investimento.",
+      "founder": {
+        "@id": "https://www.projeto2050.com/#tiago"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://www.projeto2050.com/#tiago",
+      "name": "Tiago Piassum Theodoro",
+      "alternateName": "Tiago Piassum",
+      "url": "https://www.projeto2050.com/#sobre",
+      "jobTitle": "CEO da Rivool",
+      "description": "Economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais. Fundou a Marco Investimentos e é coautor do livro Declare Independência.",
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Universidade Federal do Rio Grande",
+        "alternateName": "FURG"
+      },
+      "worksFor": {
+        "@id": "https://www.projeto2050.com/#rivool"
+      },
+      "knowsAbout": [
+        "Planejamento patrimonial",
+        "Dolarização do patrimônio",
+        "Investimentos globais",
+        "Ativos digitais",
+        "Tokenização",
+        "Autocustódia",
+        "Paridade de poder de compra"
+      ],
+      "sameAs": [
+        "https://www.instagram.com/tiagopiassum/",
+        "https://www.linkedin.com/in/tiagopiassum/",
+        "https://www.youtube.com/@TiagoPiassumCanal"
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://www.projeto2050.com/#rivool",
+      "name": "Rivool",
+      "url": "https://rivool.finance/",
+      "description": "Plataforma de dólar e ativos digitais, o patrimônio global num lugar só. Numa conta só, no nome do cliente, reúne conta em dólar digital que recebe por Pix, renda em dólar com rendimento variável, mais de 400 ações e ETFs americanos tokenizados e, em breve, cartão internacional, em autocustódia."
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://www.projeto2050.com/#marco",
+      "name": "Marco Investimentos",
+      "founder": {
+        "@id": "https://www.projeto2050.com/#tiago"
+      }
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://www.projeto2050.com/#simulador",
+      "name": "Sua vida global",
+      "alternateName": "Simulador Sua vida global",
+      "url": "https://www.projeto2050.com/#simulador",
+      "description": "Sete perguntas para descobrir quanto custa a sua vida em dólar, o patrimônio que paga essa vida e quanto guardar por mês. Converte pelo poder de compra de cada país (Banco Mundial, Programa de Comparação Internacional, 2024, via Our World in Data) e não pelo câmbio.",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Navegador de internet",
+      "browserRequirements": "Requer JavaScript",
+      "inLanguage": "pt-BR",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": 0,
+        "priceCurrency": "BRL"
+      },
+      "featureList": [
+        "Quanto custa a sua vida em dólar em 65 destinos e nos estados americanos",
+        "O patrimônio em dólar que paga essa vida, pela regra de retirada de 0,4% ao mês",
+        "Quanto guardar por mês até a idade em que você quer viver de renda"
+      ],
+      "author": {
+        "@id": "https://www.projeto2050.com/#tiago"
+      },
+      "publisher": {
+        "@id": "https://www.projeto2050.com/#projeto2050"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://www.projeto2050.com/#consultoria",
+      "name": "Consultoria Global",
+      "serviceType": "Consultoria de planejamento patrimonial",
+      "url": "https://www.projeto2050.com/#consultoria",
+      "description": "Para empresários e investidores com patrimônio a partir de R$ 1 milhão que buscam clareza, estrutura e decisões alinhadas aos seus projetos de vida, dentro e fora do Brasil. Por aplicação, seguida de uma conversa individual com o Tiago.",
+      "provider": {
+        "@id": "https://www.projeto2050.com/#tiago"
+      },
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "Empresários e investidores com patrimônio a partir de R$ 1 milhão"
+      }
+    },
+    {
+      "@type": "Book",
+      "@id": "https://www.projeto2050.com/#livro",
+      "name": "Declare Independência",
+      "isbn": "6586788072",
+      "url": "https://www.amazon.com.br/Declare-independ%C3%AAncia-matem%C3%A1tica-vidas-Brasil/dp/6586788072",
+      "inLanguage": "pt-BR",
+      "description": "Como a matemática muda vidas no Brasil. Os fundamentos econômicos e estratégicos para tomar as rédeas da própria vida financeira.",
+      "author": [
+        {
+          "@id": "https://www.projeto2050.com/#tiago"
+        },
+        {
+          "@type": "Person",
+          "name": "Leão Serva"
+        },
+        {
+          "@type": "Person",
+          "name": "Thales Nóbrega"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://www.projeto2050.com/#faq",
+      "isPartOf": {
+        "@id": "https://www.projeto2050.com/#webpage"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "O que é dolarizar o patrimônio?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "É manter parte do que você tem em dólar, em vez de tudo em reais. Não exige morar fora. O simulador mede quanto a sua vida custa em dólar e quanto patrimônio em dólar paga essa vida, e esse número ajuda a decidir quanto manter na moeda americana."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Preciso morar fora para dolarizar o patrimônio?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não. O lugar escolhido no simulador serve para medir a sua vida em dólar. O relatório mostra o valor para o Brasil e para o país escolhido."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quanto do patrimônio ter em dólar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Para o Tiago, 20% do patrimônio em dólar é o mínimo como ponto de partida. O seu número depende da sua vida, e o simulador calcula quanto patrimônio a sua vida exige. É a posição dele, de caráter geral, e não uma recomendação para o seu caso."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Comprar dólar e investir em dólar é a mesma coisa?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não. Comprar dólar é trocar reais por dólar. Investir em dólar é aplicar esse dinheiro em algo cotado em dólar, com o risco do que foi escolhido. Para o Tiago, o assunto é a dolarização do patrimônio, que vai além dos investimentos e começa por medir quanto a sua vida custa em dólar. É essa conta que o simulador faz."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Como comprar dólar para investir?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Há dois caminhos. No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. Pelo Decreto 6.306, a transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5% (lido no site do Planalto em 29/11/2026). O outro é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre. A Rivool é uma das plataformas que fazem isso. Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Comprar dólar de uma vez ou aos poucos?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O simulador não escolhe o momento de comprar. Ele calcula quanto guardar por mês até a idade em que você quer viver de renda. Para o Tiago, o caminho é aos poucos, todo mês. É a posição dele, de caráter geral, e não uma recomendação para o seu caso. A conta não tenta prever o câmbio."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quanto guardar por mês para viver de renda em dólar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Para a vida de R$ 20.000 por mês em Portugal, na média do Brasil, partindo do zero e com 24 anos até a meta, a conta do simulador dá cerca de US$ 2.349 por mês, ou cerca de R$ 12.680 pelo câmbio de referência de R$ 5,40, com a hipótese de retorno de 4% ao ano acima da inflação, em dólar. Rendimento variável, não garantido. O seu número sai das sete perguntas, aparece em reais e muda com o estado onde você mora."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quanto preciso ter investido para viver de renda em dólar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O simulador divide o custo mensal em dólar por 0,4% ao mês, a regra de retirada. Uma vida que custa US$ 4.486 por mês em Portugal pede cerca de US$ 1,12 milhão. O seu número sai das sete perguntas. É uma simulação educativa, não uma promessa de retorno."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O que é a regra de retirada de 0,4% ao mês?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "É a regra que o simulador usa para chegar à sua vida global, o patrimônio que paga o seu custo mensal em dólar tirando 0,4% por mês. A conta é o custo mensal em dólar dividido por 0,4%. O simulador também usa a hipótese de retorno de 4% ao ano acima da inflação, em dólar, e as duas premissas aparecem no relatório. Rendimento variável, não garantido."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quanto custa viver em Portugal em dólar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Quem gasta R$ 20.000 por mês no Brasil, na média nacional, precisa de cerca de US$ 4.486 por mês em Portugal, pela paridade de poder de compra. Pelo câmbio de referência de R$ 5,40, seriam US$ 3.704. A diferença existe porque o nível de preços de Portugal é 55,85% do americano, acima do brasileiro. Os dados são do Banco Mundial, Programa de Comparação Internacional, 2024, via Our World in Data."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Por que converter o custo de vida pelo câmbio dá errado?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Converter pelo câmbio supõe que o real compra o mesmo em qualquer lugar. Não compra. Com o câmbio de referência de R$ 5,40, R$ 20.000 viram US$ 3.704, mas só 21 dos 65 destinos do simulador custam isso ou menos. Nos Estados Unidos, a mesma vida custa US$ 8.032."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Qual a diferença entre câmbio e poder de compra?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O câmbio converte pela cotação. O poder de compra mede o que o dinheiro compra em cada lugar. Por isso a mesma vida de R$ 20.000 por mês custa US$ 4.486 em Portugal e US$ 8.032 nos Estados Unidos, e não US$ 3.704 nos dois."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "De onde vêm os dados?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O nível de preços dos 65 destinos e a paridade de poder de compra do Brasil vêm do Banco Mundial, Programa de Comparação Internacional (2024), via Our World in Data. O câmbio de referência de R$ 5,40 é uma premissa fixa do simulador. A tabela com os 65 destinos está em Como a conta é feita, e as demais premissas aparecem no relatório."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O simulador é gratuito mesmo?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. Você responde sete perguntas e vê a sua vida global na hora. Para liberar o relatório completo, com o plano mensal e as alavancas, pedimos seu nome e e-mail. O WhatsApp é opcional."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Isso é recomendação de investimento?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não. Tudo no Projeto 2050 é conteúdo educativo. O simulador tem hipóteses de retorno e de retirada que ficam à vista, e as posições do Tiago citadas aqui são de caráter geral. O Projeto 2050 não faz custódia, não executa ordens e não dá recomendação individual de investimento."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O que é o Projeto 2050?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O que acontece com os meus dados?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usamos seu nome, e-mail e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Os dados ficam numa planilha do Google do Tiago Piassum, com uma cópia no sistema da Rivool, onde quem tem acesso à área de vendas vê a lista. Não vendemos seus dados. Para sair ou pedir a exclusão, responda qualquer e-mail do Projeto 2050. A política de privacidade explica o resto."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <script>
@@ -1105,7 +1456,9 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
     <a href="#simulador"><span>Simulador</span><sup>01</sup></a>
     <a href="#produtos"><span>Produtos</span><sup>02</sup></a>
     <a href="#consultoria"><span>Consultoria</span><sup>03</sup></a>
-    <a href="#sobre"><span>Sobre</span><sup>04</sup></a>
+    <a href="#conta"><span>Como a conta é feita</span><sup>04</sup></a>
+    <a href="#sobre"><span>Sobre</span><sup>05</sup></a>
+    <a href="#faq"><span>Perguntas</span><sup>06</sup></a>
   </nav>
   <a class="btn peq" href="#sim"><span>Fazer meu planejamento global</span><svg class="seta" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </header>
@@ -1118,7 +1471,7 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
     <div class="hero-foto"><img src="img/tiago-heroi-1040.webp" srcset="img/tiago-heroi-560.webp 560w, img/tiago-heroi-1040.webp 820w" sizes="(min-width:980px) 480px, 62vw" width="820" height="1075" alt="Tiago Piassum, de óculos e suéter claro, olhando para a câmera" fetchpriority="high" decoding="async" onerror="this.remove()"></div>
     <h1 class="hero-t"><span class="l"><span>Planeje sua</span></span><span class="l virada"><span>vida global</span><svg class="risco" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2,8 C60,2 140,3 298,6"/></svg></span></h1>
     <div class="hero-oferta">
-      <p class="olho">Entenda como planejar sua liberdade financeira de forma global.</p>
+      <p class="olho">Planejamento patrimonial em dólar, de quanto custa a sua vida a quanto guardar por mês</p>
       <p class="hero-def">Quanto você precisa poupar ao mês para atingir sua independência em dólar?</p>
       <a class="btn" href="#sim" id="cta-hero"><span>Fazer meu planejamento global</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <p class="hero-meta" id="hero-meta">Sete perguntas · 2 minutos · relatório completo no seu <span class="nq">e-mail</span></p>
@@ -1137,10 +1490,10 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
     </figure>
     <div class="intro-txt rev">
       <p class="txt">Trocar dinheiro é uma coisa. Encher o mesmo carrinho de supermercado é outra. O câmbio só responde à primeira.</p>
-      <p class="txt">Para planejar a sua liberdade até 2050, a régua é o que o dinheiro compra em cada lugar. O simulador faz essa conta para 66 países e devolve três coisas: um número, uma data e o caminho até eles.</p>
+      <p class="txt">Para planejar a sua liberdade até 2050, a régua é o que o dinheiro compra em cada lugar. O simulador faz essa conta para 65 destinos e devolve três coisas: um número, uma data e o caminho até eles.</p>
       <p class="txt forte">Faça a conta.</p>
       <a class="btn" href="#sim" id="cta-intro"><span>Fazer meu planejamento global</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      <p class="legal">Poder de compra: Banco Mundial, Programa de Comparação Internacional, 2024, via Our World in Data. Média nacional de cada país; capitais costumam custar mais. Câmbio de referência: <span data-ex="fx">R$&nbsp;5,40</span>.</p>
+      <p class="legal">Poder de compra pelo <a href="https://data.worldbank.org/indicator/PA.NUS.PPPC.RF" target="_blank" rel="noopener noreferrer">Banco Mundial</a>, Programa de Comparação Internacional, 2024, via <a href="https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us" target="_blank" rel="noopener noreferrer">Our World in Data</a>. Média nacional de cada país; capitais costumam custar mais. Câmbio de referência de <span data-ex="fx">R$&nbsp;5,40</span>, premissa fixa do simulador.</p>
     </div>
     <div class="chao-bandeiras" aria-hidden="true"></div>
     <div class="fio rev" data-fio="corre" data-onda="b" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,36 667,4 1000,20"/></svg></div>
@@ -1151,9 +1504,9 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
     <div class="rotulo"><span>Planejamento global · gratuito</span><span>01</span></div>
     <div class="sim-grid">
       <div class="sim-intro">
-        <h2 class="titulo rev" id="sim-titulo"><span class="t-forte">A sua conta em</span> <span class="t-virada">sete perguntas</span></h2>
+        <h2 class="titulo rev" id="sim-titulo"><span class="t-forte">Quanto patrimônio</span> <span class="t-virada">a sua vida exige</span></h2>
         <ol class="passos">
-          <li><span class="n">01</span><b>Onde você quer viver</b><span>No mundo todo: 66 países e os estados americanos.</span></li>
+          <li><span class="n">01</span><b>Onde você quer viver</b><span>No mundo todo, 65 destinos e os estados americanos.</span></li>
           <li><span class="n">02</span><b>Sua vida global em dólar</b><span>O patrimônio que paga a sua vida onde você escolher.</span></li>
           <li><span class="n">03</span><b>Um plano mensal</b><span>Quanto guardar e o que muda o resultado. Vai completo para o seu <span class="nq">e-mail</span>.</span></li>
         </ol>
@@ -1191,7 +1544,7 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
   <section class="bloco" id="produtos" aria-labelledby="prod-titulo" data-fundo="papel" data-menu="produtos">
     <div class="rotulo"><span>Produtos</span><span>02</span></div>
     <div class="produtos-topo">
-      <h2 class="titulo rev" id="prod-titulo"><span class="t-forte">Do primeiro número ao</span> <span class="t-virada">plano inteiro</span></h2>
+      <h2 class="titulo rev" id="prod-titulo"><span class="t-forte">Do simulador gratuito</span> <span class="t-virada">ao plano patrimonial</span></h2>
       <p class="sub rev">O que você encontra aqui, do gratuito ao acompanhamento individual.</p>
     </div>
     <div class="grade">
@@ -1307,7 +1660,7 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
     <div class="duo inv alto">
       <figure class="duo-foto rev"><img src="img/tiago-reuniao-pb.webp" alt="Tiago Piassum apresenta em uma sala de reunião" width="600" height="1000" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/tiago-reuniao.jpg'"></figure>
       <div class="duo-c">
-        <h2 class="titulo rev" id="cons-titulo"><span class="t-forte">Consultoria</span> <span class="t-virada">Global</span></h2>
+        <h2 class="titulo rev" id="cons-titulo"><span class="t-forte">Consultoria de</span> <span class="t-virada">planejamento patrimonial</span></h2>
         <p class="sub2 rev">Do número ao plano de vida</p>
         <div class="rev">
           <p class="txt">Para empresários e investidores com patrimônio a partir de R$&nbsp;1 milhão que buscam clareza, estrutura e decisões alinhadas aos seus projetos de vida, dentro e fora do Brasil.</p>
@@ -1325,7 +1678,7 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
   </section>
 
   <!-- COMO A CONTA É FEITA (tinta) -->
-  <section class="bloco" id="conta" aria-labelledby="conta-titulo" data-fundo="tinta">
+  <section class="bloco" id="conta" aria-labelledby="conta-titulo" data-fundo="tinta" data-menu="conta">
     <div class="conta-topo">
       <h2 class="titulo rev" id="conta-titulo"><span class="t-forte">Como a conta</span> <span class="t-virada g">é feita</span></h2>
       <p class="sub rev">As premissas ficam à vista. É uma simulação educativa, não uma promessa de retorno.</p>
@@ -1354,13 +1707,120 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
         <code>hipótese: <span data-ex="retorno">4%</span> ao ano acima da inflação, em dólar · câmbio de <span data-ex="fx">R$&nbsp;5,40</span></code>
       </article>
     </div>
-    <p class="legal rev" id="fontes">Nível de preços e paridade de poder de compra: Banco Mundial, Programa de Comparação Internacional (2024), via Our World in Data. O nível de preços é a média nacional de cada país; capitais costumam custar mais.</p>
+    <!-- TABELA-DESTINOS-INICIO -->
+<details class="tabela rev">
+  <summary><span class="t-fechada">Ver os 65 destinos</span><span class="t-aberta">Fechar a tabela</span></summary>
+  <div class="tabela-rolo" role="region" aria-label="Tabela dos 65 destinos" tabindex="0">
+    <table>
+      <caption>Quanto custa por mês, em dólar, a vida de quem gasta R$&nbsp;20.000 por mês no Brasil, na média nacional, e o patrimônio que paga essa vida pela regra de retirada de 0,4% ao mês. Do menor custo ao maior.</caption>
+      <thead><tr><th scope="col">Destino</th><th scope="col">Nível de preços (EUA = 1)</th><th scope="col">Custo por mês, US$</th><th scope="col">Patrimônio, US$</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Egito</th><td>0,1748</td><td>1.404</td><td>351.004</td></tr>
+        <tr><th scope="row">Índia</th><td>0,2415</td><td>1.940</td><td>484.940</td></tr>
+        <tr><th scope="row">Angola</th><td>0,2635</td><td>2.116</td><td>529.116</td></tr>
+        <tr><th scope="row">Vietnã</th><td>0,2879</td><td>2.312</td><td>578.112</td></tr>
+        <tr><th scope="row">Tailândia</th><td>0,2973</td><td>2.388</td><td>596.988</td></tr>
+        <tr><th scope="row">Indonésia</th><td>0,2994</td><td>2.405</td><td>601.205</td></tr>
+        <tr><th scope="row">Malásia</th><td>0,3062</td><td>2.459</td><td>614.859</td></tr>
+        <tr><th scope="row">Quênia</th><td>0,3210</td><td>2.578</td><td>644.578</td></tr>
+        <tr><th scope="row">Filipinas</th><td>0,3379</td><td>2.714</td><td>678.514</td></tr>
+        <tr><th scope="row">Bolívia</th><td>0,3433</td><td>2.757</td><td>689.357</td></tr>
+        <tr><th scope="row">Paraguai</th><td>0,3464</td><td>2.782</td><td>695.582</td></tr>
+        <tr><th scope="row">Turquia</th><td>0,3482</td><td>2.797</td><td>699.197</td></tr>
+        <tr><th scope="row">Colômbia</th><td>0,3543</td><td>2.846</td><td>711.446</td></tr>
+        <tr><th scope="row">Maurício</th><td>0,3766</td><td>3.025</td><td>756.225</td></tr>
+        <tr><th scope="row">Moçambique</th><td>0,3851</td><td>3.093</td><td>773.293</td></tr>
+        <tr><th scope="row">República Dominicana</th><td>0,3949</td><td>3.172</td><td>792.972</td></tr>
+        <tr><th scope="row">Marrocos</th><td>0,3988</td><td>3.203</td><td>800.803</td></tr>
+        <tr><th scope="row">África do Sul</th><td>0,4055</td><td>3.257</td><td>814.257</td></tr>
+        <tr><th scope="row">Romênia</th><td>0,4092</td><td>3.287</td><td>821.687</td></tr>
+        <tr><th scope="row">Equador</th><td>0,4340</td><td>3.486</td><td>871.486</td></tr>
+        <tr><th scope="row">Argentina</th><td>0,4591</td><td>3.688</td><td>921.888</td></tr>
+        <tr><th scope="row">Chile</th><td>0,4618</td><td>3.709</td><td>927.309</td></tr>
+        <tr><th scope="row">Panamá</th><td>0,4632</td><td>3.720</td><td>930.120</td></tr>
+        <tr><th scope="row">Cabo Verde</th><td>0,4638</td><td>3.725</td><td>931.325</td></tr>
+        <tr><th scope="row">Peru</th><td>0,4748</td><td>3.814</td><td>953.414</td></tr>
+        <tr><th scope="row">Hungria</th><td>0,4801</td><td>3.856</td><td>964.056</td></tr>
+        <tr><th scope="row">Croácia</th><td>0,4854</td><td>3.899</td><td>974.699</td></tr>
+        <tr><th scope="row">Polônia</th><td>0,4897</td><td>3.933</td><td>983.333</td></tr>
+        <tr><th scope="row">China</th><td>0,4908</td><td>3.942</td><td>985.542</td></tr>
+        <tr><th scope="row">Arábia Saudita</th><td>0,4921</td><td>3.953</td><td>988.153</td></tr>
+        <tr><th scope="row">México</th><td>0,5417</td><td>4.351</td><td>1.087.751</td></tr>
+        <tr><th scope="row">Tchéquia</th><td>0,5523</td><td>4.436</td><td>1.109.036</td></tr>
+        <tr><th scope="row">Grécia</th><td>0,5575</td><td>4.478</td><td>1.119.478</td></tr>
+        <tr><th scope="row">Portugal</th><td>0,5585</td><td>4.486</td><td>1.121.486</td></tr>
+        <tr><th scope="row">Coreia do Sul</th><td>0,5936</td><td>4.768</td><td>1.191.968</td></tr>
+        <tr><th scope="row">Eslovênia</th><td>0,5958</td><td>4.786</td><td>1.196.386</td></tr>
+        <tr><th scope="row">Costa Rica</th><td>0,5975</td><td>4.799</td><td>1.199.799</td></tr>
+        <tr><th scope="row">Singapura</th><td>0,6017</td><td>4.833</td><td>1.208.233</td></tr>
+        <tr><th scope="row">Catar</th><td>0,6084</td><td>4.887</td><td>1.221.687</td></tr>
+        <tr><th scope="row">Espanha</th><td>0,6084</td><td>4.887</td><td>1.221.687</td></tr>
+        <tr><th scope="row">Estônia</th><td>0,6236</td><td>5.009</td><td>1.252.209</td></tr>
+        <tr><th scope="row">Japão</th><td>0,6241</td><td>5.013</td><td>1.253.213</td></tr>
+        <tr><th scope="row">Malta</th><td>0,6283</td><td>5.047</td><td>1.261.647</td></tr>
+        <tr><th scope="row">Emirados Árabes Unidos</th><td>0,6345</td><td>5.096</td><td>1.274.096</td></tr>
+        <tr><th scope="row">Itália</th><td>0,6490</td><td>5.213</td><td>1.303.213</td></tr>
+        <tr><th scope="row">Uruguai</th><td>0,6565</td><td>5.273</td><td>1.318.273</td></tr>
+        <tr><th scope="row">França</th><td>0,7374</td><td>5.923</td><td>1.480.723</td></tr>
+        <tr><th scope="row">Alemanha</th><td>0,7586</td><td>6.093</td><td>1.523.293</td></tr>
+        <tr><th scope="row">Bélgica</th><td>0,7623</td><td>6.123</td><td>1.530.723</td></tr>
+        <tr><th scope="row">Áustria</th><td>0,7690</td><td>6.177</td><td>1.544.177</td></tr>
+        <tr><th scope="row">Países Baixos</th><td>0,7917</td><td>6.359</td><td>1.589.759</td></tr>
+        <tr><th scope="row">Irlanda</th><td>0,8019</td><td>6.441</td><td>1.610.241</td></tr>
+        <tr><th scope="row">Suécia</th><td>0,8034</td><td>6.453</td><td>1.613.253</td></tr>
+        <tr><th scope="row">Finlândia</th><td>0,8161</td><td>6.555</td><td>1.638.755</td></tr>
+        <tr><th scope="row">Canadá</th><td>0,8402</td><td>6.749</td><td>1.687.149</td></tr>
+        <tr><th scope="row">Reino Unido</th><td>0,8489</td><td>6.818</td><td>1.704.618</td></tr>
+        <tr><th scope="row">Noruega</th><td>0,8508</td><td>6.834</td><td>1.708.434</td></tr>
+        <tr><th scope="row">Dinamarca</th><td>0,8775</td><td>7.048</td><td>1.762.048</td></tr>
+        <tr><th scope="row">Luxemburgo</th><td>0,8828</td><td>7.091</td><td>1.772.691</td></tr>
+        <tr><th scope="row">Nova Zelândia</th><td>0,8860</td><td>7.116</td><td>1.779.116</td></tr>
+        <tr><th scope="row">Austrália</th><td>0,8959</td><td>7.196</td><td>1.798.996</td></tr>
+        <tr><th scope="row">Israel</th><td>0,9466</td><td>7.603</td><td>1.900.803</td></tr>
+        <tr><th scope="row">Estados Unidos</th><td>1,0000</td><td>8.032</td><td>2.008.032</td></tr>
+        <tr><th scope="row">Islândia</th><td>1,0275</td><td>8.253</td><td>2.063.253</td></tr>
+        <tr><th scope="row">Suíça</th><td>1,0777</td><td>8.656</td><td>2.164.056</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="legal">Dados do <a href="https://data.worldbank.org/indicator/PA.NUS.PPPC.RF" target="_blank" rel="noopener noreferrer">Banco Mundial</a>, Programa de Comparação Internacional, 2024, via <a href="https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us" target="_blank" rel="noopener noreferrer">Our World in Data</a>, sob licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. O nível de preços é o da economia inteira de cada país, em média nacional, sem o ajuste por estado que o simulador faz. Câmbio de referência de R$&nbsp;5,40, premissa fixa do simulador. Pelo câmbio, a mesma vida custaria US$&nbsp;3.704 em qualquer destino.</p>
+</details>
+<!-- TABELA-DESTINOS-FIM -->
+    <p class="legal rev" id="fontes">Nível de preços e paridade de poder de compra pelo <a href="https://data.worldbank.org/indicator/PA.NUS.PPPC.RF" target="_blank" rel="noopener noreferrer">Banco Mundial</a>, Programa de Comparação Internacional, 2024, via <a href="https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us" target="_blank" rel="noopener noreferrer">Our World in Data</a>. O nível de preços é a média nacional de cada país; capitais costumam custar mais. Câmbio de referência de <span data-ex="fx">R$&nbsp;5,40</span>, premissa fixa do simulador.</p>
     <div class="fio rev" data-fio="corre" data-onda="c" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C250,8 750,8 1000,20"/></svg></div>
+  </section>
+
+  <!-- COMO DOLARIZAR O PATRIMÔNIO (papel) -->
+  <section class="bloco" id="dolarizar" aria-labelledby="dolar-titulo" data-fundo="papel">
+    <div class="rotulo"><span>Dolarização</span></div>
+    <h2 class="titulo rev" id="dolar-titulo"><span class="t-forte">Como dolarizar</span> <span class="t-virada">o patrimônio</span></h2>
+    <div class="dolar-intro rev">
+      <p class="txt">Dolarizar o patrimônio é manter parte do que você tem em dólar, em vez de tudo em reais. Não exige morar fora. A conta começa pela sua vida, e o simulador mede quanto ela custa em dólar e quanto patrimônio em dólar paga essa vida.</p>
+      <p class="txt">Para o Tiago, 20% do patrimônio em dólar é o mínimo como ponto de partida. O seu número depende da sua vida, e o simulador calcula quanto patrimônio a sua vida exige.</p>
+    </div>
+    <div class="dolar-blocos">
+      <article class="passo rev">
+        <h3>Comprar dólar para investir não é comprar dólar para viajar</h3>
+        <p>Quem compra dólar para viajar gasta o dinheiro lá fora, em espécie ou no cartão. Quem compra dólar para investir mantém esse dinheiro em dólar, como parte do patrimônio.</p>
+        <p>No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. Pelo <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener noreferrer">Decreto 6.306</a>, a transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5% (art. 15-B, lido no site do Planalto em 29/11/2026).</p>
+        <p>O outro caminho é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre.</p>
+        <p>A <a href="https://rivool.finance/app/link-advisor/tiago-piassum" target="_blank" rel="sponsored noopener">Rivool</a> é uma das plataformas que fazem isso, com o real entrando por Pix numa conta no nome do cliente.</p>
+        <p class="legal">Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool.</p>
+      </article>
+      <article class="passo rev">
+        <h3>Quanto guardar por mês</h3>
+        <p>O simulador calcula quanto guardar por mês para chegar à sua vida global na idade que você escolher, com a hipótese de retorno de 4% ao ano acima da inflação, em dólar, que pode não se confirmar. É o método que o Tiago defende, aos poucos, todo mês. A conta não tenta prever o câmbio.</p>
+        <p>Um exemplo. Para a vida de R$&nbsp;20.000 por mês em Portugal, na média do Brasil, partindo do zero e com 24 anos até a meta, são cerca de US$&nbsp;2.349 por mês, ou cerca de R$&nbsp;12.680 pelo câmbio de referência, para chegar a cerca de US$&nbsp;1,12 milhão.</p>
+        <a class="btn" href="#sim"><span>Calcular o meu número</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <p class="legal">Conteúdo educativo. Não é recomendação de investimento, não promete retorno e não substitui consultoria regulada.</p>
+      </article>
+    </div>
+    <div class="fio rev" data-fio="corre" data-onda="b" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,36 667,4 1000,20"/></svg></div>
   </section>
 
   <!-- SOBRE (papel) -->
   <section class="bloco" id="sobre" aria-labelledby="sobre-titulo" data-fundo="papel" data-menu="sobre">
-    <div class="rotulo"><span>Sobre</span><span>04</span></div>
+    <div class="rotulo"><span>Tiago Piassum, economista</span><span>05</span></div>
     <div class="duo alto">
       <div class="print rev">
         <img class="col-pardo" src="img/papel-pardo-b.webp" alt="" width="422" height="823" loading="lazy" decoding="async" onerror="this.remove()">
@@ -1369,29 +1829,42 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
       <div class="duo-c">
         <h2 class="titulo rev" id="sobre-titulo"><span class="t-forte">Quem faz a conta</span> <span class="t-virada">com você</span></h2>
         <div class="rev">
-          <p class="txt">Tiago Piassum é economista, empreendedor e especialista financeiro. Fundou a Marco Investimentos, assessoria que saiu do zero ao bilhão de custódia em três anos, e hoje está à frente da Rivool, fintech global de investimentos globais em dólar.</p>
-          <p class="txt">É autor do livro “Declare Independência” e criou o Projeto&nbsp;2050 para dar método a quem quer construir liberdade real e global. 20&nbsp;trilhas de 20&nbsp;temas para você ser livre globalmente até&nbsp;2050.</p>
+          <p class="txt">Tiago Piassum é economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais. Numa conta só, no nome do cliente, ela reúne conta em dólar digital que recebe por Pix, renda em dólar com rendimento variável, mais de 400 ações e ETFs americanos tokenizados (ativos digitais que acompanham o preço de cada ação ou ETF) e, em breve, cartão internacional. O patrimônio fica em autocustódia, isto é, é do cliente, e nada sai da conta sem a autorização dele.</p>
+          <p class="txt">Fundou a Marco Investimentos, assessoria que saiu do zero ao bilhão de custódia em três anos. É coautor do livro “Declare Independência”, com Leão Serva e Thales Nóbrega, e criou o Projeto&nbsp;2050 para dar método a quem quer planejar a vida e o patrimônio em mais de uma moeda, com 20&nbsp;trilhas até&nbsp;2050.</p>
         </div>
         <ul class="fatos rev">
           <li><b>R$&nbsp;1 bilhão</b><span>sob custódia em três anos, na Marco Investimentos</span></li>
-          <li><b>Rivool</b><span>investimentos globais em dólar</span></li>
-          <li><b>Declare Independência</b><span>livro sobre como a matemática muda vidas no Brasil</span></li>
+          <li><b><a href="https://rivool.finance/app/link-advisor/tiago-piassum" target="_blank" rel="sponsored noopener">Rivool</a></b><span>CEO da plataforma de patrimônio global em dólar</span></li>
+          <li><b><a href="https://www.amazon.com.br/Declare-independ%C3%AAncia-matem%C3%A1tica-vidas-Brasil/dp/6586788072" target="_blank" rel="noopener">Declare Independência</a></b><span>coautor do livro sobre como a matemática muda vidas no Brasil</span></li>
         </ul>
+        <p class="sobre-redes rev"><a href="https://www.instagram.com/tiagopiassum/" target="_blank" rel="me noopener">Instagram</a> · <a href="https://www.linkedin.com/in/tiagopiassum/" target="_blank" rel="me noopener">LinkedIn</a> · <a href="https://www.youtube.com/@TiagoPiassumCanal" target="_blank" rel="me noopener">YouTube</a></p>
+        <p class="legal rev">Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool.</p>
       </div>
     </div>
     <div class="fio rev" data-fio="corre" data-onda="a" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,4 667,36 1000,20"/></svg></div>
   </section>
 
   <!-- PERGUNTAS FREQUENTES (tinta) -->
-  <section class="bloco" id="faq" aria-labelledby="faq-titulo" data-fundo="tinta">
+  <section class="bloco" id="faq" aria-labelledby="faq-titulo" data-fundo="tinta" data-menu="faq">
     <div class="faq-topo"><h2 class="titulo rev" id="faq-titulo"><span class="t-forte">Perguntas</span> <span class="t-virada">frequentes</span></h2></div>
     <div class="faq rev">
-      <details open><summary>O simulador é gratuito mesmo?</summary><p>Sim. Você responde sete perguntas e vê a sua vida global na hora. Para liberar o relatório completo, com o plano mensal e as alavancas, pedimos seu nome e <span class="nq">e-mail</span>. O WhatsApp é opcional.</p></details>
-      <details><summary>Preciso me mudar para outro país?</summary><p>Não. O lugar serve para medir a sua vida em dólar. Muita gente usa o número para decidir quanto do patrimônio manter em moeda forte, mesmo ficando no Brasil. O relatório mostra os dois valores.</p></details>
-      <details><summary>De onde vêm os dados?</summary><p>O nível de preços dos 66 países e a paridade de poder de compra do Brasil vêm do Banco Mundial, Programa de Comparação Internacional (2024), via Our World in Data. O câmbio de referência e as demais premissas aparecem no relatório.</p></details>
-      <details><summary>Isso é recomendação de investimento?</summary><p>Não. É uma simulação educativa, com hipóteses de retorno e de retirada que ficam à vista. O Projeto 2050 não faz custódia, não executa ordens e não dá recomendação individual de investimento.</p></details>
+      <details open><summary>O que é dolarizar o patrimônio?</summary><p>É manter parte do que você tem em dólar, em vez de tudo em reais. Não exige morar fora. O simulador mede quanto a sua vida custa em dólar e quanto patrimônio em dólar paga essa vida, e esse número ajuda a decidir quanto manter na moeda americana.</p></details>
+      <details><summary>Preciso morar fora para dolarizar o patrimônio?</summary><p>Não. O lugar escolhido no simulador serve para medir a sua vida em dólar. O relatório mostra o valor para o Brasil e para o país escolhido.</p></details>
+      <details><summary>Quanto do patrimônio ter em dólar?</summary><p>Para o Tiago, 20% do patrimônio em dólar é o mínimo como ponto de partida. O seu número depende da sua vida, e o simulador calcula quanto patrimônio a sua vida exige. É a posição dele, de caráter geral, e não uma recomendação para o seu caso.</p></details>
+      <details><summary>Comprar dólar e investir em dólar é a mesma coisa?</summary><p>Não. Comprar dólar é trocar reais por dólar. Investir em dólar é aplicar esse dinheiro em algo cotado em dólar, com o risco do que foi escolhido. Para o Tiago, o assunto é a dolarização do patrimônio, que vai além dos investimentos e começa por medir quanto a sua vida custa em dólar. É essa conta que o simulador faz.</p></details>
+      <details><summary>Como comprar dólar para investir?</summary><p>Há dois caminhos. No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. Pelo <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener noreferrer">Decreto 6.306</a>, a transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5% (lido no site do Planalto em 29/11/2026). O outro é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre. A <a href="https://rivool.finance/app/link-advisor/tiago-piassum" target="_blank" rel="sponsored noopener">Rivool</a> é uma das plataformas que fazem isso.</p><p class="legal">Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool.</p></details>
+      <details><summary>Comprar dólar de uma vez ou aos poucos?</summary><p>O simulador não escolhe o momento de comprar. Ele calcula quanto guardar por mês até a idade em que você quer viver de renda. Para o Tiago, o caminho é aos poucos, todo mês. É a posição dele, de caráter geral, e não uma recomendação para o seu caso. A conta não tenta prever o câmbio.</p></details>
+      <details><summary>Quanto guardar por mês para viver de renda em dólar?</summary><p>Para a vida de R$&nbsp;20.000 por mês em Portugal, na média do Brasil, partindo do zero e com 24 anos até a meta, a conta do simulador dá cerca de US$&nbsp;2.349 por mês, ou cerca de R$&nbsp;12.680 pelo câmbio de referência de R$&nbsp;5,40, com a hipótese de retorno de 4% ao ano acima da inflação, em dólar. Rendimento variável, não garantido. O seu número sai das sete perguntas, aparece em reais e muda com o estado onde você mora.</p></details>
+      <details><summary>Quanto preciso ter investido para viver de renda em dólar?</summary><p>O simulador divide o custo mensal em dólar por 0,4% ao mês, a regra de retirada. Uma vida que custa US$&nbsp;4.486 por mês em Portugal pede cerca de US$&nbsp;1,12 milhão. O seu número sai das sete perguntas. É uma simulação educativa, não uma promessa de retorno.</p></details>
+      <details><summary>O que é a regra de retirada de 0,4% ao mês?</summary><p>É a regra que o simulador usa para chegar à sua vida global, o patrimônio que paga o seu custo mensal em dólar tirando 0,4% por mês. A conta é o custo mensal em dólar dividido por 0,4%. O simulador também usa a hipótese de retorno de 4% ao ano acima da inflação, em dólar, e as duas premissas aparecem no relatório. Rendimento variável, não garantido.</p></details>
+      <details><summary>Quanto custa viver em Portugal em dólar?</summary><p>Quem gasta R$&nbsp;20.000 por mês no Brasil, na média nacional, precisa de cerca de US$&nbsp;4.486 por mês em Portugal, pela paridade de poder de compra. Pelo câmbio de referência de R$&nbsp;5,40, seriam US$&nbsp;3.704. A diferença existe porque o nível de preços de Portugal é 55,85% do americano, acima do brasileiro. Os dados são do <a href="https://data.worldbank.org/indicator/PA.NUS.PPPC.RF" target="_blank" rel="noopener noreferrer">Banco Mundial</a>, Programa de Comparação Internacional, 2024, via <a href="https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us" target="_blank" rel="noopener noreferrer">Our World in Data</a>.</p></details>
+      <details><summary>Por que converter o custo de vida pelo câmbio dá errado?</summary><p>Converter pelo câmbio supõe que o real compra o mesmo em qualquer lugar. Não compra. Com o câmbio de referência de R$&nbsp;5,40, R$&nbsp;20.000 viram US$&nbsp;3.704, mas só 21 dos 65 destinos do simulador custam isso ou menos. Nos Estados Unidos, a mesma vida custa US$&nbsp;8.032.</p></details>
+      <details><summary>Qual a diferença entre câmbio e poder de compra?</summary><p>O câmbio converte pela cotação. O poder de compra mede o que o dinheiro compra em cada lugar. Por isso a mesma vida de R$&nbsp;20.000 por mês custa US$&nbsp;4.486 em Portugal e US$&nbsp;8.032 nos Estados Unidos, e não US$&nbsp;3.704 nos dois.</p></details>
+      <details><summary>De onde vêm os dados?</summary><p>O nível de preços dos 65 destinos e a paridade de poder de compra do Brasil vêm do <a href="https://data.worldbank.org/indicator/PA.NUS.PPPC.RF" target="_blank" rel="noopener noreferrer">Banco Mundial</a>, Programa de Comparação Internacional (2024), via <a href="https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us" target="_blank" rel="noopener noreferrer">Our World in Data</a>. O câmbio de referência de R$&nbsp;5,40 é uma premissa fixa do simulador. A tabela com os 65 destinos está em <a href="#conta">Como a conta é feita</a>, e as demais premissas aparecem no relatório.</p></details>
+      <details><summary>O simulador é gratuito mesmo?</summary><p>Sim. Você responde sete perguntas e vê a sua vida global na hora. Para liberar o relatório completo, com o plano mensal e as alavancas, pedimos seu nome e <span class="nq">e-mail</span>. O WhatsApp é opcional.</p></details>
+      <details><summary>Isso é recomendação de investimento?</summary><p>Não. Tudo no Projeto 2050 é conteúdo educativo. O simulador tem hipóteses de retorno e de retirada que ficam à vista, e as posições do Tiago citadas aqui são de caráter geral. O Projeto 2050 não faz custódia, não executa ordens e não dá recomendação individual de investimento.</p></details>
       <details><summary>O que é o Projeto 2050?</summary><p>Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro.</p></details>
-      <details><summary>O que acontece com os meus dados?</summary><p>Usamos seu nome, <span class="nq">e-mail</span> e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Não vendemos nem compartilhamos seus dados. Para sair ou pedir a exclusão, responda qualquer mensagem nossa.</p></details>
+      <details><summary>O que acontece com os meus dados?</summary><p>Usamos seu nome, <span class="nq">e-mail</span> e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Os dados ficam numa planilha do Google do Tiago Piassum, com uma cópia no sistema da Rivool, onde quem tem acesso à área de vendas vê a lista. Não vendemos seus dados. Para sair ou pedir a exclusão, responda qualquer <span class="nq">e-mail</span> do Projeto 2050. A <a href="/privacidade/">política de privacidade</a> explica o resto.</p></details>
     </div>
     <div class="fio rev" data-fio="corre" data-onda="b" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,36 667,4 1000,20"/></svg></div>
   </section>
@@ -1413,7 +1886,7 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
 <footer class="rodape" id="contato" data-fundo="tinta">
   <div class="rodape-topo">
     <img class="rodape-av rev" src="img/tiago-avatar.webp" alt="Tiago Piassum" width="96" height="96" loading="lazy" decoding="async">
-    <h2 class="rev"><span>Conecte-se comigo!</span>Diga oi nas redes:</h2>
+    <p class="rodape-t rev"><span>Conecte-se comigo!</span>Diga oi nas redes.</p>
     <nav class="redes" aria-label="Redes sociais">
       <a href="https://www.instagram.com/tiagopiassum/" target="_blank" rel="noopener"><span><small>01 /</small>Siga no Instagram</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <a href="https://www.linkedin.com/in/tiagopiassum/" target="_blank" rel="noopener"><span><small>02 /</small>Conecte-se no LinkedIn</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -1425,7 +1898,7 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
   <div class="fio rev" data-fio="fim" data-onda="a" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,4 667,36 1000,20"/></svg></div>
   <div class="rodape-fim">
     <span>© <span id="ano">2026</span> Tiago Piassum · Projeto 2050</span>
-    <a href="#" id="politica-link" target="_blank" rel="noopener" hidden>Política de privacidade</a>
+    <a href="/privacidade/" id="politica-link">Política de privacidade</a>
     <a href="#inicio">Voltar ao topo <svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
   </div>
   <p class="legal">Conteúdo educativo. Não é recomendação de investimento. Simulação com hipóteses de retorno real em dólar, regra de retirada e câmbio de referência informados no relatório. Rendimento variável, não garantido. Investimentos internacionais envolvem risco, inclusive de perda. O Projeto 2050 não faz custódia, não executa ordens e não substitui consultoria regulada.</p>
@@ -1448,9 +1921,9 @@ const CONFIG = {
   WHATSAPP_GRUPO: "",      // link do grupo ou comunidade do lançamento (opcional)
   CONSULTORIA_URL: "",     // se preenchido, "Quero aplicar" abre este link (formulário externo, WhatsApp ou agenda) em vez do formulário da página
   CONSULTORIA_MIN_BRL: 1000000, // a partir deste valor investido, o relatório destaca a Consultoria Global
-  LIVRO_URL: "",           // link do livro na Amazon. Vazio = o botão não aparece.
+  LIVRO_URL: "https://www.amazon.com.br/Declare-independ%C3%AAncia-matem%C3%A1tica-vidas-Brasil/dp/6586788072", // link do livro na Amazon. Vazio = o botão não aparece.
   NEWSLETTER_URL: "",      // link da newsletter. Vazio = a linha não aparece no rodapé.
-  POLITICA_URL: "",        // política de privacidade (recomendado pela LGPD)
+  POLITICA_URL: "/privacidade/", // política de privacidade (recomendado pela LGPD)
   SITE_NOME: "projeto2050.com", // endereço escrito no rodapé do relatório em PDF
   CONTA_GLOBAL_URL: "https://rivool.finance/app/link-advisor/tiago-piassum",    // para onde vai o botão "Abra sua conta global" do PDF. Vazio = leva ao site acima.
   META_PIXEL_ID: "",       // Pixel da Meta (opcional)
@@ -1496,9 +1969,9 @@ const OPC_DOLAR = [[0,"Nada"],[5,"Menos de 10%"],[17.5,"10% a 25%"],[40,"Mais de
 const OPC_APORTE = [[0,"Ainda não"],[500,"R$ 500"],[1000,"R$ 1 mil"],[2000,"R$ 2 mil"],[4000,"R$ 4 mil"],[8000,"R$ 8 mil"]];
 const FAIXAS_PATRIMONIO = ["Até R$ 300 mil","De R$ 300 mil a R$ 1 milhão","De R$ 1 a 5 milhões","De R$ 5 a 20 milhões","Acima de R$ 20 milhões"];
 const ANO = new Date().getFullYear();
-const TEXTO_ACEITE = "Aceito receber meu plano e conteúdos do Projeto 2050 por e-mail e WhatsApp. Posso sair quando quiser.";
-const TEXTO_ACEITE_CONS = "Aceito ser contatado pela equipe do Tiago Piassum por e-mail e WhatsApp sobre a Consultoria Global. Posso sair quando quiser.";
-const TEXTO_DADOS = "Usamos seu nome, e-mail e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Suas respostas ficam guardadas para montar seu Plano de Voo quando você entrar. Não vendemos nem compartilhamos seus dados. Para sair ou pedir a exclusão, responda qualquer mensagem nossa.";
+const TEXTO_ACEITE = "Aceito receber meu plano e conteúdos do Projeto 2050 por e-mail e WhatsApp, e que meus dados fiquem também no sistema da Rivool, como explica a política de privacidade. Posso sair quando quiser.";
+const TEXTO_ACEITE_CONS = "Aceito ser contatado pela equipe do Tiago Piassum e pelo time da Rivool por e-mail e WhatsApp sobre a Consultoria Global. Posso sair quando quiser.";
+const TEXTO_DADOS = "Usamos seu nome, e-mail e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Suas respostas ficam guardadas para montar seu Plano de Voo quando você entrar. Os dados ficam numa planilha do Google do Tiago Piassum, com uma cópia no sistema da Rivool, onde quem tem acesso à área de vendas vê a lista. Não vendemos seus dados. Para sair ou pedir a exclusão, responda qualquer e-mail do Projeto 2050.";
 
 /* ---------- formatação ---------- */
 const $ = (q, el) => (el || document).querySelector(q);
@@ -1556,7 +2029,11 @@ let s = Object.assign({}, PADRAO, ler("p2050_sim", "sessao") || {});
 s.alav = Object.assign({}, PADRAO.alav, s.alav || {});
 if (s.pais && !PAISES[s.pais]) s.pais = "";
 const leadSalvo = ler("p2050_lead") || {};
-let contato = leadSalvo.contato || {};
+// Aceites: a lista dos textos que a pessoa marcou, na ordem, sem repetição. O formato anterior guardava um só (aceiteTexto); contato de antes do texto (aceite: true) fica sem aceite e marca de novo.
+const aceitesDe = c => Array.isArray(c.aceites) ? c.aceites : c.aceiteTexto ? [c.aceiteTexto] : [];
+const comAceite = (lista, texto) => lista.includes(texto) ? lista : [...lista, texto];
+let contato = Object.assign({}, leadSalvo.contato);
+contato.aceites = aceitesDe(contato);
 let leadId = leadSalvo.id || null;
 // Chave secreta deste navegador: o receptor só deixa escrever na linha de quem a manda. O id vai no link de compartilhar; a chave nunca vai.
 // Começa com letra, para a planilha não ler como número. Sem crypto no navegador, vale o sorteio comum: a página não pode parar por isso.
@@ -1600,19 +2077,22 @@ async function enviar(p){
   const fila = ler("p2050_pendentes"); if (!fila || !fila.length || !CONFIG.ENDPOINT) return;
   gravar("p2050_pendentes", []); for (const p of fila) await enviar(p);
 })();
+// Aceite de quem já deixou contato: vale só se o texto atual do simulador está na lista. Só outro formulário, texto antigo ou nenhum texto: a tela de contato volta.
+const aceiteAtual = () => !!contato.email && contato.aceites.includes(TEXTO_ACEITE);
 function assinaturaSim(){ return JSON.stringify([s.uf, s.custo, s.chute, s.pais, s.st, s.age, s.ret, s.investido, s.dolar, s.aporte]); }
 function simulacaoCompleta(){ return !!(s.uf && s.custo && s.chute !== null && s.pais && s.investido !== null && (s.investido === 0 || s.dolar !== null) && s.aporte !== null); }
-function payload(modo, textoAceite){
+function payload(modo){
   const p = {
     id: leadId, empresa: contato.empresa || "",
     nome: contato.nome || "", email: contato.email || "", whatsapp: contato.whatsapp || "",
-    consentimento: contato.aceite ? "sim" : "não", consentimento_texto: textoAceite || TEXTO_ACEITE,
     utm_source: origem.utm_source, utm_medium: origem.utm_medium, utm_campaign: origem.utm_campaign, utm_content: origem.utm_content,
     ref: origem.ref, indicado_por: origem.indicado_por, referrer: origem.referrer, pagina: urlBase(),
     dispositivo: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "celular" : "computador",
     instagram_app: /Instagram/i.test(navigator.userAgent) ? "sim" : "não"
   };
   if (modo) p.modo = modo;
+  // os textos que a pessoa marcou (o receptor corta em 500 caracteres); sem nenhum (contato guardado antes de o texto ser guardado) o envio não afirma aceite nenhum
+  if (contato.aceites.length){ p.consentimento = "sim"; p.consentimento_texto = contato.aceites.join(" | "); }
   if (simulacaoCompleta()){
     const k = calcular(s), op = opcoesChute();
     Object.assign(p, {
@@ -1647,7 +2127,7 @@ function faltando(passo){
   const ok = {
     custo: !!s.uf, chute: !!s.custo, resposta: s.chute !== null, destino: s.chute !== null, estrada: !!s.pais,
     partida: true, aporte: s.investido !== null && (s.investido === 0 || s.dolar !== null),
-    calculando: s.aporte !== null, vida: s.aporte !== null, contato: true, plano: !!contato.email
+    calculando: s.aporte !== null, vida: s.aporte !== null, contato: true, plano: aceiteAtual()
   };
   const destino = { custo:"onde", chute:"custo", resposta:"chute", destino:"chute", estrada:"destino", aporte:"partida", calculando:"aporte", vida:"aporte", plano:"contato" };
   for (let i = 1; i <= pos; i++){ const p = precisa[i]; if (ok[p] === false) return destino[p]; }
@@ -1999,7 +2479,7 @@ const TELAS = {
         <h3 class="sim-t" tabindex="-1">Onde você quer viver?</h3>
         <p class="sim-s">Não precisa se mudar: o lugar serve para medir a sua vida em dólar.</p>
         <div class="chips paises">${DESTINOS_RAPIDOS.map(k => `<button type="button" class="chip" data-pais="${k}" aria-pressed="${sel === k}">${PAISES[k][0]}</button>`).join("")}</div>
-        <div class="campo"><label for="s-pais">Ou escolha entre 66 países</label>
+        <div class="campo"><label for="s-pais">Ou escolha entre 65 destinos</label>
           <select id="s-pais"><option value="">Escolha um país</option>${CONTINENTES.map(([c, nome]) => `<optgroup label="${nome}">${Object.keys(PAISES).filter(k => PAISES[k][3] === c).sort((a, b) => PAISES[a][0].localeCompare(PAISES[b][0], "pt-BR")).map(k => `<option value="${k}"${k === sel ? " selected" : ""}>${PAISES[k][0]}</option>`).join("")}</optgroup>`).join("")}</select></div>
         ${sel === "USA" ? `<div class="campo"><label for="s-st">Estado nos EUA</label><select id="s-st">${Object.keys(NOME_US).sort((a, b) => NOME_US[a].localeCompare(NOME_US[b], "pt-BR")).map(k => `<option value="${k}"${k === s.st ? " selected" : ""}>${NOME_US[k]}</option>`).join("")}</select></div>` : ""}
         ${cartao}
@@ -2169,7 +2649,7 @@ const TELAS = {
           <div><span class="olho">Se você ficar no Brasil</span><p class="num">${brasil}</p></div>
         </div>
         <p class="sim-s">Falta a segunda metade: quanto do caminho o seu ritmo de hoje já cobre, e o que fecha a conta.</p>`,
-      acao: btnSeguir(true, contato.email ? "Ver meu relatório completo" : "Receber meu relatório completo", contato.email ? "plano" : "contato"),
+      acao: btnSeguir(true, aceiteAtual() ? "Ver meu relatório completo" : "Receber meu relatório completo", aceiteAtual() ? "plano" : "contato"),
       montar(){
         if (!animarVida) return;          // só na primeira vez que o resultado aparece, logo depois do cálculo
         animarVida = false;
@@ -2194,7 +2674,7 @@ const TELAS = {
         </form>`,
       acao: `<button type="submit" form="f-contato" class="sim-btn" id="c-enviar">Ver meu relatório</button>`,
       montar(){
-        ligarForm("c-", { whatsOpcional:true }, async () => {
+        ligarForm("c-", { whatsOpcional:true, texto: TEXTO_ACEITE }, async () => {
           if (simulacaoCompleta()) ultimaSimEnviada = assinaturaSim();
           envio = await enviar(payload("simulador"));
           evento("Lead", { content_name:"Simulador vida global" });
@@ -2524,10 +3004,13 @@ function desenharRelatorio(doc, d){
   /* faixa de baixo: a conclusão e o botão com área clicável */
   const bL = 66, bX = W - M - bL, bY = 279.5, bA = 13, lf = bX - M - 6;
   const frase = d.chegou ? "No ritmo de hoje, você passa da sua vida global." : "Com " + brl(d.extraBRL) + " a mais por mês, você chega a 100% aos " + d.ret + ".";
-  caber(frase, M, 284, { f:"forte", s:10.5, c:C.papel, w:lf, min:8 });
+  caber(frase, M, 282.6, { f:"forte", s:10.5, c:C.papel, w:lf, min:8 });
   const refaz = "Refaça a conta em " + d.site;
-  caber(refaz, M, 290.5, { s:8, c:C.apoioT, w:lf, min:7 });
-  doc.link(M, 287.2, lf, 4.6, { url: "https://" + d.site });
+  caber(refaz, M, 288, { s:8, c:C.apoioT, w:lf, min:7 });
+  doc.link(M, 284.7, lf, 4.6, { url: "https://" + d.site });
+  /* transparência: só quando o botão leva à Rivool (sem CONTA_GLOBAL_URL ele leva ao site e a frase não se aplica) */
+  const transparencia = "Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O botão ao lado é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool.";
+  if (d.ctaUrl !== "https://" + d.site) quebra(transparencia, "texto", 5.6, lf).slice(0, 2).forEach((l, i) => txt(l, M, 292.2 + i * 2.2, { s:5.6, c:C.apoioT }));
   fundo(C.papel); doc.roundedRect(bX, bY, bL, bA, 1.2, 1.2, "F");
   txt(d.ctaTexto, bX + 8, bY + 8, { f:"forte", s:9.5, c:C.tinta });
   const sX = bX + bL - 13, sY = bY + bA / 2;
@@ -2613,16 +3096,16 @@ function ligarForm(pre, o, depois){
     if (o.extra) o.extra(marca);
     marca(g("aceite"), g("aceite").checked ? "" : "marque o aceite para continuar.");
     if (primeiro){ primeiro.focus(); return; }
-    contato = { nome: g("nome").value.trim(), email: g("email").value.trim().toLowerCase(), whatsapp: wd, aceite: true, empresa: g("empresa").value };
+    contato = { nome: g("nome").value.trim(), email: g("email").value.trim().toLowerCase(), whatsapp: wd, aceites: comAceite(contato.aceites, o.texto), empresa: g("empresa").value };
     if (!leadId) leadId = novoId();
-    gravar("p2050_lead", { id: leadId, chave: leadChave, contato: { nome: contato.nome, email: contato.email, whatsapp: contato.whatsapp, aceite: true } });
+    gravar("p2050_lead", { id: leadId, chave: leadChave, contato: { nome: contato.nome, email: contato.email, whatsapp: contato.whatsapp, aceites: contato.aceites } });
     pintaDegraus();
     const b = document.getElementById(pre + "enviar"); if (b){ b.disabled = true; b.textContent = "Enviando…"; }
     await depois();
   });
 }
 async function enviarSimulacao(){
-  if (!contato.email || !simulacaoCompleta()) return;
+  if (!aceiteAtual() || !simulacaoCompleta()) return;
   const assinatura = assinaturaSim();
   if (assinatura === ultimaSimEnviada) return;
   ultimaSimEnviada = assinatura;
@@ -2664,7 +3147,7 @@ function abrirLista(jovem){
       ${campoAceite("l-", TEXTO_ACEITE)}
       <div class="acao-fixa"><button type="submit" class="sim-btn" id="l-enviar">${jovem ? "Quero ser avisado" : "Entrar na lista"}</button></div>
     </form>`);
-  ligarForm("l-", { whatsOpcional:true }, async () => {
+  ligarForm("l-", { whatsOpcional:true, texto: TEXTO_ACEITE }, async () => {
     const p = payload(simulacaoCompleta() ? "lista + simulador" : "lista de espera");
     if (jovem) p.interesse_jovem = "sim";
     const r = await enviar(p);
@@ -2699,8 +3182,8 @@ function abrirConsultoria(){
   const faixa = $("#k-faixa");
   faixa.addEventListener("change", () => { faixa.setAttribute("aria-invalid", "false"); $("#k-faixa-erro").textContent = ""; });
   const eraNovo = !leadId;
-  ligarForm("k-", { whatsOpcional:false, extra: marca => marca(faixa, faixa.value ? "" : "escolha a faixa de patrimônio.") }, async () => {
-    const p = payload(eraNovo ? "consultoria global" : "", TEXTO_ACEITE_CONS);
+  ligarForm("k-", { whatsOpcional:false, texto: TEXTO_ACEITE_CONS, extra: marca => marca(faixa, faixa.value ? "" : "escolha a faixa de patrimônio.") }, async () => {
+    const p = payload(eraNovo ? "consultoria global" : "");
     Object.assign(p, { interesse_consultoria:"sim", patrimonio_faixa: faixa.value, consultoria_mensagem: $("#k-msg").value.trim() });
     const r = await enviar(p);
     evento("Lead", { content_name:"Consultoria Global" });
@@ -2748,12 +3231,13 @@ document.addEventListener("click", e => {
   $$("[data-ex]").forEach(el => { if (mapa[el.dataset.ex]) el.textContent = mapa[el.dataset.ex]; });
   $("#ano").textContent = ANO;
   if (!CONFIG.ENVIA_EMAIL) $("#hero-meta").textContent = "Sete perguntas · 2 minutos · relatório completo na hora";
-  if (CONFIG.FONTES_ESTADOS) $("#fontes").textContent += " Índices de custo de vida por estado: " + CONFIG.FONTES_ESTADOS + ".";
+  if (CONFIG.FONTES_ESTADOS) $("#fontes").append(" Índices de custo de vida por estado: " + CONFIG.FONTES_ESTADOS + ".");   // append e não textContent, que apagaria os links das fontes
   const liga = (id, url, pai) => { if (!url) return; const a = $(id); a.href = url; (pai ? a.closest(pai) : a).hidden = false; };
   liga("#livro-link", CONFIG.LIVRO_URL, "#livro-acao");
   if (CONFIG.LIVRO_URL) $("#livro").classList.add("clicavel");
   liga("#news-link", CONFIG.NEWSLETTER_URL);
-  liga("#politica-link", CONFIG.POLITICA_URL);
+  // o link já está no HTML (vale sem JavaScript); CONFIG.POLITICA_URL troca o endereço, e vazio esconde o link
+  if (CONFIG.POLITICA_URL) $("#politica-link").href = CONFIG.POLITICA_URL; else $("#politica-link").hidden = true;
 
   // produtos no celular: a lista corre de lado. Os traços dizem em qual cartão a pessoa está, e a lista entra na ordem do teclado só enquanto rola.
   const grade = $(".grade"), cartoes = $$(".grade > .cartao");
@@ -2861,7 +3345,7 @@ document.addEventListener("click", e => {
       if (!d || d.parentElement !== faq) return;
       e.preventDefault();
       if (terminar) terminar();                                     // uma troca no meio da outra: a anterior termina na hora
-      const resp = $("p", d), depois = irmaos(d).concat(irmaos(faq), irmaos(secaoFaq), $$("footer.rodape"));   // tudo o que muda de lugar
+      const resp = $$("p", d), depois = irmaos(d).concat(irmaos(faq), irmaos(secaoFaq), $$("footer.rodape"));   // tudo o que muda de lugar
       const poe = (t, tr) => depois.forEach(el => { el.style.transition = tr; el.style.transform = t; });
       let t0;
       if (!d.open){
@@ -2872,7 +3356,7 @@ document.addEventListener("click", e => {
         poe("", `transform ${DUR}ms var(--sai-suave)`);               // ...e deslizam até o novo
         terminar = () => { clearTimeout(t0); terminar = null; poe("", ""); };
       } else {
-        const h = resp ? resp.getBoundingClientRect().height : 0;     // quanto a página vai encolher
+        const h = resp.reduce((a, p) => a + p.getBoundingClientRect().height, 0);     // quanto a página vai encolher
         d.classList.add("fechando");
         poe(`translateY(${-h}px)`, `transform ${DUR}ms var(--sai-suave)`);
         terminar = () => { clearTimeout(t0); terminar = null; d.open = false; d.classList.remove("fechando"); poe("", "none"); void faq.offsetHeight; poe("", ""); };
