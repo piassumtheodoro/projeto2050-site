@@ -36,7 +36,7 @@ fontes:
 
 ## Investir em dólar ou em real?
 
-Escolher entre investir em dólar ou em real começa por outra pergunta, em que moeda você vai gastar. Qual moeda rende mais depende de um futuro que ninguém conhece. A do gasto tem conta.
+Escolher entre investir em dólar ou em real começa por outra pergunta, [em que moeda você vai gastar](/dolarizar-patrimonio/). Qual moeda rende mais depende de um futuro que ninguém conhece. A do gasto tem conta.
 
 A conta compara o patrimônio com a meta, o valor que paga a vida que você quer, e vem do [simulador gratuito do Projeto 2050](/#sim). Na conta, com a meta fixa na sua moeda, o câmbio não muda quanto da meta você cobre se o patrimônio está na mesma moeda, e em moedas diferentes muda, para os dois lados.
 

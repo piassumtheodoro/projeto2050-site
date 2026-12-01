@@ -46,7 +46,7 @@ Quem paga essa vida só com o patrimônio, retirando 0,4% dele a cada mês, prec
 
 ## De onde vem esse número, e por que a conta é em dólar?
 
-O simulador usa o dólar porque ele é a moeda comum aos 65 destinos que cobre, e devolve o resultado em reais para quem prefere ver o número na própria moeda. Ele converte reais em dólares pelo câmbio de referência, os R$ 5,40 por dólar. Esse valor e a retirada de 0,4% ao mês são hipóteses do simulador, escolhidas para a conta, e não dados de mercado.
+O simulador usa o dólar porque ele é a moeda comum aos [65 destinos](/dados/) que cobre, e devolve o resultado em reais para quem prefere ver o número na própria moeda. Ele converte reais em dólares pelo câmbio de referência, os R$ 5,40 por dólar. Esse valor e a retirada de 0,4% ao mês são hipóteses do simulador, escolhidas para a conta, e não dados de mercado.
 
 Pense num carrinho de supermercado. O dólar vale o mesmo em todo lugar, mas o carrinho custa menos dólares em um país e mais em outro. O câmbio diz quantos reais valem um dólar, e o poder de compra diz o que cada um compra. O nível de preços mede essa diferença, e o dos Estados Unidos vale 1. Abaixo de 1, o país é mais barato que os Estados Unidos, e acima de 1, mais caro.
 

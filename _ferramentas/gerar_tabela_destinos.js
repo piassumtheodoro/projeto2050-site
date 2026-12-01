@@ -39,7 +39,7 @@ function montar(html, eol) {
     '      </tbody>',
     '    </table>',
     '  </div>',
-    `  <p class="legal">Dados do ${link(BM, 'Banco Mundial')}, Programa de Comparação Internacional, 2024, via ${link(OWID, 'Our World in Data')}, sob licença ${link(CC, 'CC BY 4.0')}. O nível de preços é o da economia inteira de cada país, em média nacional, sem o ajuste por estado que o simulador faz. Câmbio de referência de ${cambio}, premissa fixa do simulador. Pelo câmbio, a mesma vida custaria ${usd(CUSTO / CONFIG.CAMBIO)} em qualquer destino.</p>`,
+    `  <p class="legal">Dados do ${link(BM, 'Banco Mundial')}, Programa de Comparação Internacional, 2024, via ${link(OWID, 'Our World in Data')}, sob licença ${link(CC, 'CC BY 4.0')}. O nível de preços é o da economia inteira de cada país, em média nacional, sem o ajuste por estado que o simulador faz. Câmbio de referência de ${cambio}, premissa fixa do simulador. Pelo câmbio, a mesma vida custaria ${usd(CUSTO / CONFIG.CAMBIO)} em qualquer destino. Veja a <a href="/dados/">tabela em página própria, com o método</a>.</p>`,
     '</details>',
     FIM
   ].join(eol);
