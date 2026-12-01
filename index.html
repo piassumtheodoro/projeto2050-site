@@ -442,6 +442,8 @@ section{position:relative}
 .preco{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
 .preco b{font-family:var(--serifa);font-weight:400;font-size:64px;line-height:1;letter-spacing:-.03em}
 .preco span{font-size:var(--t-apoio);color:var(--apoio)}
+.botoes{display:grid;gap:12px;width:100%}
+@media (min-width:760px){ .botoes{display:flex;flex-wrap:wrap} }
 @media (min-width:980px){
   .duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px}
   .duo.alto{align-items:start}
@@ -1264,7 +1266,7 @@ section{position:relative}
       "@id": "https://www.projeto2050.com/#consultoria",
       "name": "Consultoria Global",
       "serviceType": "Consultoria de planejamento patrimonial",
-      "url": "https://www.projeto2050.com/#consultoria",
+      "url": "https://www.projeto2050.com/consultoria-global/",
       "description": "Para empresários e investidores com patrimônio a partir de R$ 1 milhão que buscam clareza, estrutura e decisões alinhadas aos seus projetos de vida, dentro e fora do Brasil. Por aplicação, seguida de uma conversa individual com o Tiago.",
       "provider": {
         "@id": "https://www.projeto2050.com/#tiago"
@@ -1420,7 +1422,7 @@ section{position:relative}
           "name": "O que é o Projeto 2050?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro."
+            "text": "Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro. Os detalhes estão na página da assinatura."
           }
         },
         {
@@ -1564,7 +1566,7 @@ section{position:relative}
         <div class="cartao-c">
           <h3>Projeto 2050</h3>
           <p>20 trilhas de formação, o Plano de Voo até 2050, orçamento e patrimônio num só lugar e uma comunidade sem saldos à mostra.</p>
-          <div class="acao"><button type="button" class="link" data-abrir="lista">Entrar na lista de espera<span aria-hidden="true"><svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>
+          <div class="acao"><a class="link" href="/assinatura/">Conhecer a assinatura<span aria-hidden="true"><svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
         </div>
       </article>
       <article class="cartao clicavel rev">
@@ -1578,7 +1580,7 @@ section{position:relative}
         <div class="cartao-c">
           <h3>Consultoria Global</h3>
           <p>Para empresários e investidores com patrimônio a partir de R$&nbsp;1 milhão que querem organizar a vida e o patrimônio em mais de uma moeda.</p>
-          <div class="acao"><button type="button" class="link" data-abrir="consultoria">Quero aplicar<span aria-hidden="true"><svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>
+          <div class="acao"><a class="link" href="/consultoria-global/">Conhecer a Consultoria<span aria-hidden="true"><svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
         </div>
       </article>
       <article class="cartao clicavel rev">
@@ -1592,7 +1594,7 @@ section{position:relative}
         <div class="cartao-c">
           <h3>Jovem 2050</h3>
           <p>Formação para jovens de 12 a 25 anos se tornarem cidadãos globais e livres. Os pais assinam; o jovem usa.</p>
-          <div class="acao"><button type="button" class="link" data-abrir="jovem">Avise-me quando abrir<span aria-hidden="true"><svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>
+          <div class="acao"><a class="link" href="/jovem-2050/">Conhecer o Jovem 2050<span aria-hidden="true"><svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
         </div>
       </article>
       <article class="cartao largo rev" id="livro">
@@ -1611,34 +1613,15 @@ section{position:relative}
   <section class="bloco" id="projeto" aria-labelledby="proj-titulo" data-fundo="tinta" data-menu="produtos">
     <div class="rotulo"><span>Projeto 2050</span></div>
     <div class="duo alto">
-      <div class="metodo rev" aria-label="Método 20/50, com valores de exemplo">
-        <div class="metodo-c">
-          <div class="n">20<span>Formação</span></div>
-          <div class="medida"><div class="seg" role="img" aria-label="Exemplo: 7 de 20 trilhas concluídas"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="medida-v num" aria-hidden="true">7 de 20 trilhas</span></div>
-          <p>Trilhas concluídas de 20. Mede o que você aprendeu e praticou.</p>
-        </div>
-        <div class="metodo-c">
-          <div class="n">50<span>Patrimônio</span></div>
-          <div class="medida"><div class="trilho" role="img" aria-label="Exemplo: 21% da meta"><i></i></div><span class="medida-v num" aria-hidden="true">21% da meta</span></div>
-          <p>Patrimônio atual comparado à sua meta para 2050, em valores de hoje.</p>
-        </div>
-        <p class="exemplo">Valores de exemplo. As duas medidas são independentes: concluir as 20 trilhas não significa atingir a liberdade financeira.</p>
-      </div>
+      <figure class="colagem duo-col rev" style="--giro:1.5deg;--pr:-6deg;--px:-8%;--py:14%;--ps:70%">
+        <img class="col-pardo" src="img/papel-pardo-a.webp" alt="" width="640" height="316" loading="lazy" decoding="async" onerror="this.remove()">
+        <img class="col-obj" src="img/col-estrada.webp" alt="Colagem de uma estrada reta até o horizonte, com um marco de pedra e uma pessoa de costas levando uma mala" width="655" height="417" loading="lazy" decoding="async" onerror="this.remove()">
+      </figure>
       <div class="duo-c">
-        <figure class="colagem duo-col rev" style="--giro:1.5deg;--pr:-6deg;--px:-8%;--py:14%;--ps:70%">
-          <img class="col-pardo" src="img/papel-pardo-a.webp" alt="" width="640" height="316" loading="lazy" decoding="async" onerror="this.remove()">
-          <img class="col-obj" src="img/col-estrada.webp" alt="Colagem de uma estrada reta até o horizonte, com um marco de pedra e uma pessoa de costas levando uma mala" width="655" height="417" loading="lazy" decoding="async" onerror="this.remove()">
-        </figure>
         <h2 class="titulo rev" id="proj-titulo"><span class="t-forte"><span class="hv">20</span> trilhas.</span> <span class="t-forte t-leve">Um plano até</span> <span class="t-virada g">2050.</span></h2>
         <p class="txt rev">Uma comunidade por assinatura que junta educação, um Plano de Voo de longo prazo, o seu patrimônio consolidado e os gastos do dia a dia. O resultado do simulador é o começo desse plano.</p>
-        <ul class="pilares rev">
-          <li><span class="k">Aprender</span><span><b>Academia 2050</b><span>20 trilhas com aulas curtas, quizzes, desafios e certificados.</span></span></li>
-          <li><span class="k">Planejar</span><span><b>Plano de Voo</b><span>Meta para 2050 em valores de hoje, aportes, três cenários e revisão mensal.</span></span></li>
-          <li><span class="k">Organizar</span><span><b>Orçamento e patrimônio</b><span>O orçamento do mês e o patrimônio consolidado, com Open Finance ou à mão.</span></span></li>
-          <li><span class="k">Evoluir junto</span><span><b>Comunidade</b><span>Grupos, eventos ao vivo e desafios, sem nenhum saldo à mostra.</span></span></li>
-        </ul>
         <div class="preco rev"><b class="num">R$&nbsp;149</b><span>por mês · assinatura única · abre em breve</span></div>
-        <button type="button" class="btn rev" data-abrir="lista"><span>Entrar na lista de espera</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <a class="btn rev" href="/assinatura/"><span>Conhecer a assinatura</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <p class="legal rev">O Projeto 2050 é educação e acompanhamento: não faz custódia, não executa ordens e não dá recomendação individual de investimento.</p>
       </div>
     </div>
@@ -1655,14 +1638,11 @@ section{position:relative}
         <p class="sub2 rev">Do número ao plano de vida</p>
         <div class="rev">
           <p class="txt">Para empresários e investidores com patrimônio a partir de R$&nbsp;1 milhão que buscam clareza, estrutura e decisões alinhadas aos seus projetos de vida, dentro e fora do Brasil.</p>
-          <p class="txt">O simulador dá o número. A consultoria trata do que vem depois: onde viver, em que moeda manter o patrimônio e como organizar tudo até 2050.</p>
         </div>
-        <ol class="etapas">
-          <li class="rev"><span class="n">01</span><b>Aplicação</b><span>Um formulário curto sobre o seu momento e o que você quer resolver.</span></li>
-          <li class="rev"><span class="n">02</span><b>Entrevista</b><span>Uma conversa individual com o Tiago para avaliar perfil, desafios e encaixe.</span></li>
-          <li class="rev"><span class="n">03</span><b>Encontros</b><span>Encontros estratégicos e personalizados, com foco em planejamento patrimonial, organização financeira e decisões de alto impacto.</span></li>
-        </ol>
-        <button type="button" class="btn rev" data-abrir="consultoria"><span>Quero aplicar</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <div class="botoes">
+          <a class="btn rev" href="/consultoria-global/"><span>Conhecer a Consultoria</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <button type="button" class="btn rev" data-abrir="consultoria"><span>Quero aplicar</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
       </div>
     </div>
     <div class="fio rev" data-fio="corre" data-onda="b" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,36 667,4 1000,20"/></svg></div>
@@ -1862,7 +1842,7 @@ section{position:relative}
       <details><summary>De onde vêm os dados?</summary><p>O nível de preços dos 65 destinos e a paridade de poder de compra do Brasil vêm do <a href="https://data.worldbank.org/indicator/PA.NUS.PPPC.RF" target="_blank" rel="noopener noreferrer">Banco Mundial</a>, Programa de Comparação Internacional (2024), via <a href="https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us" target="_blank" rel="noopener noreferrer">Our World in Data</a>. O câmbio de referência de R$&nbsp;5,40 é uma premissa fixa do simulador. A tabela com os 65 destinos está em <a href="#conta">Como a conta é feita</a>, e as demais premissas aparecem no relatório.</p></details>
       <details><summary>O simulador é gratuito mesmo?</summary><p>Sim. Você responde sete perguntas e vê a sua vida global na hora. Para liberar o relatório completo, com o plano mensal e as alavancas, pedimos seu nome e <span class="nq">e-mail</span>. O WhatsApp é opcional.</p></details>
       <details><summary>Isso é recomendação de investimento?</summary><p>Não. Tudo no Projeto 2050 é conteúdo educativo. O simulador tem hipóteses de retorno e de retirada que ficam à vista, e as posições do Tiago citadas aqui são de caráter geral. O Projeto 2050 não faz custódia, não executa ordens e não dá recomendação individual de investimento.</p></details>
-      <details><summary>O que é o Projeto 2050?</summary><p>Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro.</p></details>
+      <details><summary>O que é o Projeto 2050?</summary><p>Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro. Os detalhes estão na <a href="/assinatura/">página da assinatura</a>.</p></details>
       <details><summary>O que acontece com os meus dados?</summary><p>Usamos seu nome, <span class="nq">e-mail</span> e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Os dados ficam numa planilha do Google do Tiago Piassum, com uma cópia no sistema da Rivool, onde quem tem acesso à área de vendas vê a lista. Não vendemos seus dados. Para sair ou pedir a exclusão, responda qualquer <span class="nq">e-mail</span> do Projeto 2050. A <a href="/privacidade/">política de privacidade</a> explica o resto.</p></details>
     </div>
     <div class="fio rev" data-fio="corre" data-onda="b" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,36 667,4 1000,20"/></svg></div>
@@ -1897,6 +1877,9 @@ section{position:relative}
   <div class="fio rev" data-fio="fim" data-onda="a" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,4 667,36 1000,20"/></svg></div>
   <div class="rodape-fim">
     <span>© <span id="ano">2026</span> Tiago Piassum · Projeto 2050</span>
+    <a href="/assinatura/">Assinatura</a>
+    <a href="/consultoria-global/">Consultoria Global</a>
+    <a href="/jovem-2050/">Jovem 2050</a>
     <a href="/dados/">Dados</a>
     <a href="/dolarizar-patrimonio/">Dolarização</a>
     <a href="/blog/">Blog</a>
@@ -2624,7 +2607,7 @@ const TELAS = {
         <h4>Você está na lista de espera.</h4>
         <p>Este plano é o começo do seu Plano de Voo. O Projeto 2050 junta 20 trilhas em vídeo, o Plano de Voo até 2050 e uma comunidade para acompanhar o caminho todo mês. Quando abrir, seu plano já vai estar na sua conta.</p>
         ${CONFIG.WHATSAPP_GRUPO ? `<a class="sim-btn" href="${esc(CONFIG.WHATSAPP_GRUPO)}" target="_blank" rel="noopener">Entrar no grupo do lançamento</a>` : ""}
-        <a class="link" href="#projeto">Conhecer o Projeto 2050<span aria-hidden="true">${SETA16}</span></a>
+        <a class="link" href="/assinatura/">Conhecer o Projeto 2050<span aria-hidden="true">${SETA16}</span></a>
       </div>`;
     return {
       html: `

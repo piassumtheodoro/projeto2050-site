@@ -98,7 +98,7 @@ const PERGUNTAS = [
   ["Isso é recomendação de investimento?",
    "Não. Tudo no Projeto 2050 é conteúdo educativo. O simulador tem hipóteses de retorno e de retirada que ficam à vista, e as posições do Tiago citadas aqui são de caráter geral. O Projeto 2050 não faz custódia, não executa ordens e não dá recomendação individual de investimento."],
   ["O que é o Projeto 2050?",
-   "Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro."],
+   "Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro. Os detalhes estão na página da assinatura."],
   ["O que acontece com os meus dados?",
    "Usamos seu nome, e-mail e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Os dados ficam numa planilha do Google do Tiago Piassum, com uma cópia no sistema da Rivool, onde quem tem acesso à área de vendas vê a lista. Não vendemos seus dados. Para sair ou pedir a exclusão, responda qualquer e-mail do Projeto 2050. A política de privacidade explica o resto."]
 ];
@@ -584,6 +584,55 @@ t('A3', 'PRD 10, 8: nenhuma função de js/cadastro.js é declarada no index.htm
   const ordem = [/<script src="\/js\/movimento\.js\?v=[0-9a-f]{8}"><\/script>/, /<script src="\/js\/config\.js\?v=[0-9a-f]{8}"><\/script>/, /<script src="\/js\/cadastro\.js\?v=[0-9a-f]{8}"><\/script>/, /<script>\n\(function\(\)\{\n"use strict";/].map(x => fonteIndex.search(x));
   return nomes.length >= 15 && ['payload', 'enviar', 'ligarForm', 'abrirLista', 'abrirConsultoria', 'camposContato', 'campoAceite', 'fecharDlg', 'evento'].every(n => nomes.includes(n)) && repetidas.length === 0 &&
     !/\bconst CONFIG = /.test(index) && !/classList\.add\("mov"\)/.test(index) && ordem.every((x, i) => x >= 0 && (i === 0 || x > ordem[i - 1]));
+});
+
+// ========== PRD 10, seção 9: o que muda na página inicial (tarefa T5) ==========
+titulo('PRD 10, 9. A página inicial leva às páginas de produto');
+const SETA_BTN = /<svg class="seta"[^>]*aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"\/><\/svg>/;
+t('T5', '9.1 o botão de cada cartão de produto é um link para a página, o cartão continua clicável e o do simulador não muda', () => {
+  const cartoes = elementos(secao('produtos'), 'article', /class="cartao clicavel/), por = h3 => cartoes.find(c => elementos(c.html, 'h3')[0].txt === h3);
+  const quer = [['Projeto 2050', '/assinatura/', 'Conhecer a assinatura'], ['Consultoria Global', '/consultoria-global/', 'Conhecer a Consultoria'], ['Jovem 2050', '/jovem-2050/', 'Conhecer o Jovem 2050']];
+  const sim = por('Simulador Sua vida global');
+  return cartoes.length === 4 && quer.every(([h3, href, rotulo]) => {
+    const c = por(h3), acao = c && { html: (c.html.match(/<div class="acao">([\s\S]*?)<\/div>/) || [, ''])[1] };
+    return !!acao && !/<button/.test(c.html) && elementos(acao.html, 'a').length === 1 && elementos(acao.html, 'a')[0].attrs.includes('class="link"') && atr(elementos(acao.html, 'a')[0].attrs, 'href') === href && elementos(acao.html, 'a')[0].txt === rotulo;
+  }) && !!sim && elementos(sim.html, 'a')[0].txt === 'Fazer meu planejamento global' && atr(elementos(sim.html, 'a')[0].attrs, 'href') === '#sim';
+});
+t('T5', '9.2 #projeto encurta: título, um parágrafo, o preço, o botão-link "Conhecer a assinatura" e a frase legal; saem os pilares e o desenho do método 20/50', () => {
+  const s = secao('projeto'), a = elementos(s, 'a', /class="btn/)[0];
+  return elementos(s, 'h2')[0].txt === '20 trilhas. Um plano até 2050.' && elementos(s, 'p', /class="txt/).length === 1 && elementos(s, 'p', /class="txt/)[0].txt.startsWith('Uma comunidade por assinatura que junta educação') &&
+    /class="preco[^"]*"><b class="num">R\$&nbsp;149<\/b><span>por mês · assinatura única · abre em breve<\/span>/.test(s) &&
+    !!a && atr(a.attrs, 'href') === '/assinatura/' && a.txt === 'Conhecer a assinatura' && SETA_BTN.test(a.html) && elementos(s, 'button').length === 0 &&
+    elementos(s, 'p', /class="legal/)[0].txt === 'O Projeto 2050 é educação e acompanhamento: não faz custódia, não executa ordens e não dá recomendação individual de investimento.' &&
+    !/pilares|class="metodo|class="seg|class="trilho|Academia 2050|7 de 20 trilhas|Valores de exemplo/.test(s) && /class="colagem/.test(s);
+});
+t('T5', '9.3 #consultoria encurta: título, subtítulo, o primeiro parágrafo e dois botões ("Conhecer a Consultoria" é link, "Quero aplicar" abre a janela); saem as três etapas e o segundo parágrafo', () => {
+  const s = secao('consultoria'), ps = elementos(s, 'p', /class="txt/), link = elementos(s, 'a', /class="btn/)[0], abre = elementos(s, 'button')[0];
+  return elementos(s, 'h2')[0].txt === 'Consultoria de planejamento patrimonial' && elementos(s, 'p', /class="sub2/)[0].txt === 'Do número ao plano de vida' &&
+    ps.length === 1 && ps[0].txt.startsWith('Para empresários e investidores com patrimônio a partir de R$ 1 milhão') &&
+    !!link && atr(link.attrs, 'href') === '/consultoria-global/' && link.txt === 'Conhecer a Consultoria' && SETA_BTN.test(link.html) &&
+    !!abre && abre.txt === 'Quero aplicar' && atr(abre.attrs, 'data-abrir') === 'consultoria' && atr(abre.attrs, 'type') === 'button' && elementos(s, 'button').length === 1 &&
+    !/<ol|class="etapas|Aplicação|Entrevista|Encontros|O simulador dá o número/.test(s);
+});
+t('T5', '9.4 nada na home abre a lista nem o Jovem; a janela da consultoria (o botão da seção e o do relatório) e o formulário do simulador ficam', () => {
+  const abrir = [...index.matchAll(/data-abrir="([^"]*)"/g)].map(m => m[1]);
+  return !abrir.includes('lista') && !abrir.includes('jovem') && abrir.length === 2 && abrir.every(a => a === 'consultoria') && /data-abrir="consultoria">Quero aplicar<\/button>/.test(index) &&
+    /ligarForm\("c-"/.test(index) && /function abrirLista\(/.test(cadastro) && /function abrirConsultoria\(/.test(cadastro);
+});
+t('T5', '9.5 o link "Conhecer o Projeto 2050" do relatório leva a /assinatura/, e nada na página leva mais a #projeto', () =>
+  /<a class="link" href="\/assinatura\/">Conhecer o Projeto 2050<span aria-hidden="true">\$\{SETA16\}<\/span><\/a>/.test(index) && !/href="#projeto"|href="\/#projeto"/.test(index));
+t('T5', '9.6 o rodapé traz Assinatura, Consultoria Global e Jovem 2050 antes de Dados', () => {
+  const fim = elementos(rodape, 'div', /class="rodape-fim"/)[0], ls = elementos(fim.html, 'a').map(a => [a.txt, atr(a.attrs, 'href')]);
+  return JSON.stringify(ls.slice(0, 6)) === JSON.stringify([['Assinatura', '/assinatura/'], ['Consultoria Global', '/consultoria-global/'], ['Jovem 2050', '/jovem-2050/'], ['Dados', '/dados/'], ['Dolarização', '/dolarizar-patrimonio/'], ['Blog', '/blog/']]);
+});
+t('T5', '9.7 a pergunta "O que é o Projeto 2050?" termina em "Os detalhes estão na página da assinatura." (com o link na tela, sem ele no FAQPage)', () => {
+  const d = elementos(secao('faq'), 'details').find(x => /<summary[^>]*>O que é o Projeto 2050\?<\/summary>/.test(x.html));
+  const q = grafo()['@graph'].find(n => n['@type'] === 'FAQPage').mainEntity.find(x => x.name === 'O que é o Projeto 2050?');
+  return !!d && !!q && /Os detalhes estão na <a href="\/assinatura\/">página da assinatura<\/a>\.<\/p>/.test(d.html) && q.acceptedAnswer.text.endsWith(' Os detalhes estão na página da assinatura.') && !/href/.test(q.acceptedAnswer.text);
+});
+t('T5', '9.8 o nó Service dos dados estruturados aponta para /consultoria-global/', () => {
+  const sv = grafo()['@graph'].find(n => n['@type'] === 'Service');
+  return sv.url === 'https://www.projeto2050.com/consultoria-global/';
 });
 
 console.log('\n' + (feitos - falhas) + ' de ' + feitos + ' passaram' + (so ? ' (só ' + so + ')' : '') + '.');
