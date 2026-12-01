@@ -197,7 +197,7 @@ function abrirLista(jovem){
   ligarForm("l-", { whatsOpcional:true, texto: TEXTO_ACEITE }, async () => {
     const r = await enviar(montarLista(jovem, eraNovo));
     evento("Lead", { content_name: jovem ? "Lista Jovem 2050" : "Lista de espera" });
-    const nome = contato.nome.split(" ")[0], simulou = jaSimulou(), irSim = ganchos.dadosDaSimulacao ? "#sim" : "/#sim";   // na home o link fica na página
+    const nome = contato.nome.split(" ")[0], simulou = jaSimulou(), irSim = ganchos.dadosDaSimulacao ? "#sim" : "/?utm_source=site&utm_medium=pagina&utm_campaign=" + urlBase().split("/").filter(Boolean).pop() + "#sim";   // na home o link fica na página; numa página de produto leva a origem, como os links do corpo
     abrirDlg(`
       ${dlgTopo(jovem ? "Jovem 2050" : "Projeto 2050")}
       <h3 id="dlg-t">Pronto, ${esc(nome)}. Você está na lista.</h3>

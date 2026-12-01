@@ -268,8 +268,14 @@ const falha = () => Promise.reject(new TypeError('Failed to fetch'));
     const abriu = n.pegar('dlg-c').innerHTML, dlg = n.pegar('dlg');
     const { g, enviar } = prepara(n, 'l-'); preencheValido(g); await enviar();
     const html = n.pegar('dlg-c').innerHTML;
-    return dlg.open && /id="l-enviar"/.test(abriu) && /Pronto, Ana\. Você está na lista\./.test(html) && /<a class="sim-btn" href="\/#sim" data-fechar>Fazer meu planejamento global<\/a>/.test(html) &&
+    return dlg.open && /id="l-enviar"/.test(abriu) && /Pronto, Ana\. Você está na lista\./.test(html) && /<a class="sim-btn" href="\/\?utm_source=site&utm_medium=pagina&utm_campaign=assinatura#sim" data-fechar>Fazer meu planejamento global<\/a>/.test(html) &&
       /São sete perguntas\./.test(html) && n.chamadas.length === 1 && n.chamadas[0].corpo.modo === 'lista de espera' && CHAVES_SIMULACAO.every(k => !(k in n.chamadas[0].corpo));
+  });
+  ta('o convite ao simulador leva a marcação de origem da página de onde a pessoa veio (o mesmo que o gerador põe nos links do corpo)', async () => {
+    const n = navegador({ fetch: ok, url: 'https://www.projeto2050.com/jovem-2050/' });
+    n.C.abrirLista(true);
+    const { g, enviar } = prepara(n, 'l-'); preencheValido(g); await enviar();
+    return /href="\/\?utm_source=site&utm_medium=pagina&utm_campaign=jovem-2050#sim" data-fechar/.test(n.pegar('dlg-c').innerHTML);
   });
   ta('a lista de quem já simulou: sem convite ao simulador, botão Fechar, e nenhum campo da simulação no envio', async () => {
     const n = navegador({ fetch: ok, sessao: { p2050_sim: SIM } });
