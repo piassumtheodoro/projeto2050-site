@@ -1822,6 +1822,36 @@ class Produtos(Base):
             self.assertIn(Correcoes.E8 % '/nao-existe/', self.recusado(estraga(PRODUTO, 'O começo é o', 'Veja [a página](/nao-existe/). O começo é o')))
             self.assertIn(Correcoes.E8 % '/nao-existe/', self.recusado(estraga(PRODUTO, 'e o resto.', 'e [o resto](/nao-existe/).')), 'também na resposta de uma pergunta')
 
+    def test_valor_que_nao_e_texto_e_recusado_com_o_nome_do_campo(self):
+        """Uma lista ou um número no lugar do texto saía na página como lista do Python (caça de erro da etapa 1)."""
+        casos = (('texto: O Projeto 2050 é a assinatura do Tiago Piassum para quem quer chegar a 2050 com a vida paga pelo próprio patrimônio.', 'texto: [um, dois]', 'texto', 'abertura'),
+                 ('frase: Quem está na lista recebe o aviso primeiro.', 'frase: [um, dois]', 'frase', 'cadastro'),
+                 ('aviso: Conteúdo educativo. Não é recomendação de investimento.', 'aviso: [2050]', 'aviso', 'cadastro'),
+                 ('  nome: Academia 2050', '  nome: [Academia]', 'nome', 'pontos'),
+                 ('  texto: 20 trilhas com aulas curtas em vídeo.', '  texto: [20]', 'texto', 'pontos'),
+                 ('- rotulo: Aprender', '- rotulo: [Aprender]', 'rotulo', 'pontos'),
+                 ('- numero: "01"', '- numero: [1]', 'numero', 'pontos'))
+        for velho, novo, campo, bloco in casos:
+            with self.subTest(bloco + ' ' + novo):
+                self.assertIn('o campo %s do bloco %s precisa ser um texto.' % (campo, bloco), self.recusado(estraga(PRODUTO, velho, novo)))
+
+    def test_sufixo_errado_no_titulo_de_secao_e_recusado(self):
+        """{x}, {Papel} e uma virada que é só o sufixo virariam texto visível e id (caça de erro da etapa 1)."""
+        for novo in ('## Quando | abre {x}', '## Como | funciona {Papel}', '## A | {papel}', '## A | virada {papel', '## A } | virada'):
+            with self.subTest(novo):
+                self.assertTrue(any('só aceita { } no fim' in m for m in self.recusado(estraga(PRODUTO, '## Como | funciona {papel}', novo))), novo)
+
+    def test_arquivo_que_falta_vira_recusa_e_nao_traceback(self):
+        for rel in ('js/cadastro.js', 'js/movimento.js', 'js/config.js', '_modelos/produto.html', '_modelos/rodape.html'):
+            with self.subTest(rel):
+                r = self.repo(artigos=False)
+                r.pagina(PRSLUG, PRODUTO)
+                (r.raiz / rel).unlink()
+                res = r.gerar()
+                self.assertFalse(res.escrito)
+                self.assertEqual(len(res.recusas), 1, res.recusas)
+                self.assertIn(rel + ': o arquivo não existe', res.recusas[0][1])
+
     def test_14_3_metodo_com_os_valores_de_exemplo(self):
         _, h = self.gerado()
         m = div(h, 'metodo rev')

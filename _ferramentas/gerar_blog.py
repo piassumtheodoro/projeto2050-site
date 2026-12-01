@@ -945,8 +945,11 @@ def ler_corpo(a, corpo):
                 a.recusa('a página de produto só tem seções ##.')
             elif a.modelo:   # "Forte | virada" e, se a seção não segue o revezamento dos fundos, "{papel}" ou "{tinta}" no fim
                 m = re.fullmatch(r'(.+?)\s*\|\s*(.+?)(?:\s+\{(papel|tinta)\})?', t)
-                if m:
+                if m and not re.search(r'[{}]', m.group(1) + m.group(2)):
                     partes, t = (m.group(1), m.group(2), m.group(3) or ''), m.group(1) + ' ' + m.group(2)
+                elif m or re.search(r'[{}]', t):
+                    a.recusa('o título da seção "%s" só aceita { } no fim e só como {papel} ou {tinta}, depois de uma virada.' % t)
+                    partes = (t, '', '')
                 else:
                     a.recusa('o título da seção "%s" precisa de duas partes, a forte e a da virada, separadas por |.' % t)
                     partes = (t, '', '')
@@ -1056,7 +1059,12 @@ def validar_produto(a):
     if secao and not secao[1]:
         vazia()
     for _, nome, d, _ in (n for n in nos if n[0] == 'bloco'):
-        if d is None:
+        valores = d.items() if nome in ('abertura', 'cadastro') and isinstance(d, dict) else [kv for i in d for kv in i.items() if isinstance(i, dict)] if nome == 'pontos' and isinstance(d, list) else []
+        ruins = [k for k, v in valores if v is not None and not isinstance(v, str)]   # uma lista ou um número saía na página como Python
+        if ruins:
+            for campo in dict.fromkeys(ruins):
+                a.recusa('o campo %s do bloco %s precisa ser um texto.' % (campo, nome))
+        elif d is None:
             fora(nome)
         elif nome == 'abertura':
             if set(d) != {'texto'} or not str(d['texto'] or '').strip():
@@ -1192,6 +1200,9 @@ def confere_links(a, mapa):
 
 class Modelos:
     def __init__(self, raiz):
+        for n in ('artigo', 'pagina', 'produto', 'indice', 'categoria', 'cabecalho', 'rodape'):
+            if not (raiz / '_modelos' / (n + '.html')).is_file():
+                raise ErroSite('_modelos/%s.html: o arquivo não existe.' % n)
         self.d = {n: Template((raiz / '_modelos' / (n + '.html')).read_text(encoding='utf-8')) for n in ('artigo', 'pagina', 'produto', 'indice', 'categoria', 'cabecalho', 'rodape')}
 
     def __call__(self, _modelo, **v):
@@ -1406,7 +1417,10 @@ JS_COMUNS = ('movimento', 'config', 'cadastro')
 
 def versao_js(raiz, nome):
     """Os 8 primeiros caracteres do sha256 do js/<nome>.js (sem diferença de fim de linha): o ?v= dos <script src>, para o cache não servir arquivo velho."""
-    return hashlib.sha256((Path(raiz) / 'js' / (nome + '.js')).read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:8]
+    arq = Path(raiz) / 'js' / (nome + '.js')
+    if not arq.is_file():
+        raise ErroSite('js/%s.js: o arquivo não existe.' % nome)
+    return hashlib.sha256(arq.read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:8]
 
 
 def html_fio(onda):
