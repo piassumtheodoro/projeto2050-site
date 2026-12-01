@@ -18,6 +18,22 @@ palavras = lambda s: len(str(s).split())
 # campo: (mínimo, máximo, o que mede); o mesmo vale para a resposta de cada pergunta
 ARTIGO = {'titulo': (20, 60), 'resumo': (120, 155), 'capa_alt': (90, 125)}
 PAGINA = {'titulo': (20, 60), 'trilha': (3, 30), 'descricao': (120, 160)}
+# página de produto (modelo: produto): palavras escritas na página, com as respostas das perguntas. A faixa de cada uma é a do PRD; o gerador não a confere.
+PRODUTO = (200, 750)
+PRODUTO_POR_SLUG = {'assinatura': (350, 650), 'consultoria-global': (350, 750), 'jovem-2050': (200, 400)}
+
+
+def palavras_do_produto(h, corpo):
+    """Abertura, seções (título e texto), pontos, cadastro e respostas das perguntas. Não conta o cabeçalho (selo, botão, H1) nem o desenho do método."""
+    n = sum(palavras(p['resposta']) for p in h.get('perguntas') or [])
+    for nome, b in re.findall(r'```(\w+)\n(.*?)```', corpo, re.S):
+        d = yaml.safe_load(b) or {}
+        if nome == 'pontos':
+            n += sum(palavras(i.get('nome', '')) + palavras(i.get('texto', '')) for i in d)
+        elif nome in ('abertura', 'cadastro'):
+            n += sum(palavras(v) for v in d.values())
+    sem_blocos = re.sub(r'```.*?```', '', corpo, flags=re.S)
+    return n + palavras(re.sub(r'(?m)^## |\{(?:papel|tinta)\}|\|', '', sem_blocos))
 
 
 def medir(arq):
@@ -28,6 +44,7 @@ def medir(arq):
         return ['o cabeçalho YAML não abre']
     h, corpo = yaml.safe_load(m.group(1)), m.group(2)
     pagina = arq.parent.name == '_paginas'
+    produto = pagina and h.get('modelo') == 'produto'   # produto não tem resposta nem as regras de pergunta do artigo
 
     def faixa(nome, valor, lo, hi, unidade='caracteres'):
         n = palavras(valor) if unidade == 'palavras' else len(str(valor))
@@ -36,7 +53,8 @@ def medir(arq):
 
     for campo, (lo, hi) in (PAGINA if pagina else ARTIGO).items():
         faixa(campo, h.get(campo, ''), lo, hi)
-    faixa('resposta', h.get('resposta', ''), 40, 60, 'palavras')
+    if not produto:
+        faixa('resposta', h.get('resposta', ''), 40, 60, 'palavras')
     if h.get('mudanca'):
         faixa('mudanca', h['mudanca'], 1, 140)
     if not pagina:
@@ -49,10 +67,17 @@ def medir(arq):
     for i, p in enumerate(perguntas, 1):
         if not p['pergunta'].strip().endswith('?') or len(p['pergunta']) > 120:
             erros.append('pergunta %d precisa terminar em ? e ter até 120 caracteres' % i)
+        if produto:
+            continue
         faixa('resposta da pergunta %d' % i, p['resposta'], 15, 80, 'palavras')
         frases = len(re.findall(r'[.!?](?:\s|$)', p['resposta'].strip()))
         if not 1 <= frases <= 3:
             erros.append('resposta da pergunta %d tem %d frases, e o certo é de 1 a 3' % (i, frases))
+    if produto:
+        lo, hi = PRODUTO_POR_SLUG.get(h.get('slug'), PRODUTO)
+        n = palavras_do_produto(h, corpo)
+        if not lo <= n <= hi:
+            erros.append('o texto da página tem %d palavras, e a página de produto pede de %d a %d' % (n, lo, hi))
     if not pagina:
         sem_blocos = re.sub(r'```.*?```', '', corpo, flags=re.S)
         total = palavras(h['resposta']) + sum(palavras(p['resposta']) for p in perguntas) + palavras(sem_blocos)

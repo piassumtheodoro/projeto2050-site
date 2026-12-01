@@ -12,11 +12,14 @@ nada mais aponte para o antigo).
 - **Artigo: o endereço não muda.** O gerador recusa (trava E4) quando um `/blog/<slug>/` do sitemap atual some. Se a busca-alvo mudou, mude o título, o
   resumo e o texto, nunca o slug. Se for mesmo indispensável trocar ou tirar um artigo, é uma mudança de código no gerador e uma decisão de quem manda
   no site: **pare e peça**, não contorne a trava.
-- **Página própria** (`/dados/`, `/dolarizar-patrimonio/`): o endereço também não muda, pelo mesmo motivo. Só se houver razão forte (o nome engana, a
+- **Página própria** (`/dados/`, `/dolarizar-patrimonio/`) **e página de produto** (`/assinatura/`, `/consultoria-global/`, `/jovem-2050/`): o endereço também não muda, pelo mesmo motivo. Só se houver razão forte (o nome engana, a
   busca principal é outra). Mude o título e a descrição antes de pensar em mudar o endereço.
 - Página **nova** com endereço errado que **ainda não foi ao ar** (não está na `main`): corrija o slug e pronto, sem redirecionamento.
 
-## 2. Trocar o endereço de uma página própria
+## 2. Trocar o endereço de uma página própria (ou de produto)
+
+Vale o mesmo para a página de produto, que também é `_paginas/<slug>.md`. Além dos pontos da lista abaixo, procure o endereço antigo nos links dos
+cartões de produto e do rodapé do `index.html` e no `rodape_html` do gerador, que citam as três páginas.
 
 Faça tudo no mesmo commit, e confira antes de abrir o PR. O roteiro foi testado numa cópia do repositório: o gerador aceita o resultado, a segunda geração não
 muda nada e os testes passam.
@@ -58,7 +61,7 @@ muda nada e os testes passam.
 7. **Anote** a data da troca. Em 4 semanas, olhe o Search Console: se o endereço novo recebe impressão e o antigo não, a transferência terminou, mas a
    página antiga continua no lugar.
 
-## 3. Tirar uma página própria do ar
+## 3. Tirar uma página própria (ou de produto) do ar
 
 Tirar é à mão (o gerador não apaga nada fora de `blog/`, para não apagar o que não é dele). É raro; decida antes se há um endereço que a substitui.
 

@@ -29,11 +29,12 @@ git diff --stat      # tem de sair vazio: a segunda rodada não mudou nenhum byt
 ```
 node _testes/testa-base-seo.js            # canonical, robots, sitemap, 404
 node _testes/testa-pagina.js              # a página inicial
+node _testes/testa-cadastro.js            # a janela de cadastro (js/cadastro.js)
 python -X utf8 -m unittest discover _testes   # o gerador, cerca de um minuto
 python -X utf8 .claude/skills/seo-do-site/scripts/medir.py   # faixas de tamanho
 ```
 
-Esperado: "N de N passaram" nos dois primeiros, `OK` no terceiro, `ok` em cada arquivo no quarto. Os testes mudam de número quando alguém acrescenta; o que importa é zero falha.
+Esperado: "N de N passaram" nos três primeiros, `OK` no quarto, `ok` em cada arquivo no quinto (o `medir.py` mede artigo, página própria e página de produto). Os testes mudam de número quando alguém acrescenta; o que importa é zero falha.
 Teste que falha por texto que você mudou **de propósito** (título ou descrição da inicial, rodapé, número de destinos) se atualiza junto com a mudança, no mesmo commit, e não se apaga.
 
 ### 1.3 Texto
@@ -61,6 +62,9 @@ python -X utf8 .claude/skills/seo-do-site/scripts/roteiro_navegador.py --saida <
 - Sem argumento abre **todas** as páginas do sitemap mais a `/404.html`, em **1.280 e 390 px**, e leva alguns minutos. Nas rodadas do dia a dia passe os caminhos tocados; no fechamento,
   rode tudo (a mudança no menu, no rodapé ou no estilo afeta todas).
 - O script serve a raiz do repositório numa porta local e **corta `script.google.com`, o pixel da Meta e os de medição antes de qualquer clique**: o formulário nunca é enviado.
+- **Páginas de produto** (`/assinatura/`, `/consultoria-global/`, `/jovem-2050/`) e a inicial: o script também **abre a janela de cadastro** (o primeiro `data-abrir`) e
+  fecha com Esc, sem digitar nem enviar nada. O `script.google.com` fica cortado em todo contexto, antes de qualquer clique, e é o que garante que nenhum envio sai.
+  Se você for além disso à mão (preencher, clicar no envio), só com `script.google.com` interceptado antes, e só para ver a tela: nunca um envio de verdade.
 - Confere em cada página: um só `h1`, canonical igual ao endereço do sitemap, JSON-LD que abre, nenhum erro de console, nenhum pedido que falhou ou deu 4xx e 5xx, nenhuma imagem quebrada,
   nenhuma rolagem horizontal. Saída `ok` ou `FALHOU` com o motivo, e a pasta dos prints.
 - **Olhe cada print, página inteira**, em 1.280 e em 390 px (abra a imagem). O script não vê o que um humano vê. Procure:
@@ -71,7 +75,7 @@ python -X utf8 .claude/skills/seo-do-site/scripts/roteiro_navegador.py --saida <
   - o menu de sete itens inteiro a 1.280 px e o rodapé a 390 px;
   - o texto da tela igual ao que você escreveu (sem `\n`, `**` ou caractere estranho).
 - **Usar a tela** quando a mudança mexe em comportamento: clique no botão de um artigo e confira que chega a `/?utm_source=blog&utm_medium=artigo&utm_campaign=<slug>#sim` com o simulador à vista; abra e feche
-  uma pergunta com clique e com teclado (Tab, Enter, Esc); veja o foco visível. **Nunca preencha nem envie o formulário.**
+  uma pergunta com clique e com teclado (Tab, Enter, Esc); veja o foco visível. **Nunca preencha nem envie o formulário** (na página de produto, o da janela de cadastro).
 - Se quiser investigar um achado (rede, console, layout), o Chrome DevTools, quando houver, serve para isso.
 
 ### 1.6 O que entra no commit
