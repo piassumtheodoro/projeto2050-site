@@ -515,14 +515,14 @@ section{position:relative}
 .faq-topo{margin-bottom:var(--e6)}
 .faq{display:grid;max-width:760px;border-bottom:1px solid var(--filete)}
 .faq details{border-top:1px solid var(--filete)}
-.faq summary,.tabela summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:16px 0;cursor:pointer;font-weight:700;font-size:18px;line-height:1.3;list-style:none}
-.faq summary::-webkit-details-marker,.tabela summary::-webkit-details-marker{display:none}
-.faq summary::after,.tabela summary::after{content:"";flex:none;width:32px;height:32px;border:1.5px solid var(--filete);border-radius:50%;background:linear-gradient(var(--texto),var(--texto)) center/14px 2px no-repeat,linear-gradient(var(--texto),var(--texto)) center/2px 14px no-repeat;transition:border-color var(--d-estado) var(--dado),background-color var(--d-estado) var(--dado)}
-.faq details[open] summary::after,.tabela[open] summary::after{border-color:var(--texto);background:linear-gradient(var(--texto),var(--texto)) center/14px 2px no-repeat}
+.faq summary,.tabela summary,.mais summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:16px 0;cursor:pointer;font-weight:700;font-size:18px;line-height:1.3;list-style:none}
+.faq summary::-webkit-details-marker,.tabela summary::-webkit-details-marker,.mais summary::-webkit-details-marker{display:none}
+.faq summary::after,.tabela summary::after,.mais summary::after{content:"";flex:none;width:32px;height:32px;border:1.5px solid var(--filete);border-radius:50%;background:linear-gradient(var(--texto),var(--texto)) center/14px 2px no-repeat,linear-gradient(var(--texto),var(--texto)) center/2px 14px no-repeat;transition:border-color var(--d-estado) var(--dado),background-color var(--d-estado) var(--dado)}
+.faq details[open] summary::after,.tabela[open] summary::after,.mais[open] summary::after{border-color:var(--texto);background:linear-gradient(var(--texto),var(--texto)) center/14px 2px no-repeat}
 /* passar do mouse: o círculo do sinal inverte, como os botões redondos de contorno (voltar, fechar) */
 @media (hover:hover){
-  .faq summary:hover::after,.tabela summary:hover::after{border-color:var(--texto);background:linear-gradient(var(--fundo),var(--fundo)) center/14px 2px no-repeat,linear-gradient(var(--fundo),var(--fundo)) center/2px 14px no-repeat var(--texto)}
-  .faq details[open] summary:hover::after,.tabela[open] summary:hover::after{background:linear-gradient(var(--fundo),var(--fundo)) center/14px 2px no-repeat var(--texto)}
+  .faq summary:hover::after,.tabela summary:hover::after,.mais summary:hover::after{border-color:var(--texto);background:linear-gradient(var(--fundo),var(--fundo)) center/14px 2px no-repeat,linear-gradient(var(--fundo),var(--fundo)) center/2px 14px no-repeat var(--texto)}
+  .faq details[open] summary:hover::after,.tabela[open] summary:hover::after,.mais[open] summary:hover::after{background:linear-gradient(var(--fundo),var(--fundo)) center/14px 2px no-repeat var(--texto)}
 }
 .faq p{padding:0 0 20px;max-width:70ch;font-size:16px;line-height:1.5;color:var(--texto)}
 .faq p + p.legal{margin-top:-8px;font-size:var(--t-fonte);line-height:1.35;color:var(--apoio)}   /* a frase de transparência da pergunta 5, no segundo parágrafo */
@@ -547,6 +547,11 @@ section{position:relative}
 .dolar-blocos{display:grid;gap:var(--e6);grid-template-columns:minmax(0,1fr);margin-top:var(--e7)}
 .dolar-blocos .passo > .btn{margin-top:var(--e2)}
 .dolar-blocos .passo p.legal{font-size:var(--t-fonte);line-height:1.35;color:var(--apoio)}
+/* "Ver mais" e "Ver um exemplo": o mesmo summary das perguntas e da tabela, no tamanho do texto do bloco */
+.mais summary{justify-content:flex-start;min-height:44px;padding:8px 0;font-size:16px}
+.mais summary::after{width:28px;height:28px}
+.mais[open] summary{margin-bottom:4px}
+.mais p + p{margin-top:12px}
 @media (min-width:760px){
   .dolar-blocos{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;align-items:start}
   .dolar-blocos .passo > .btn{justify-self:start}
@@ -1280,14 +1285,6 @@ section{position:relative}
       "author": [
         {
           "@id": "https://www.projeto2050.com/#tiago"
-        },
-        {
-          "@type": "Person",
-          "name": "Leão Serva"
-        },
-        {
-          "@type": "Person",
-          "name": "Thales Nóbrega"
         }
       ]
     },
@@ -1335,7 +1332,7 @@ section{position:relative}
           "name": "Como comprar dólar para investir?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Há dois caminhos. No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. Pelo Decreto 6.306, a transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5% (lido no site do Planalto em 29/11/2026). O outro é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre. A Rivool é uma das plataformas que fazem isso. Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool."
+            "text": "Há dois caminhos. No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. A transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5%. O outro é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre. A Rivool é uma das plataformas que fazem isso. Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool."
           }
         },
         {
@@ -1802,16 +1799,24 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
     <div class="dolar-blocos">
       <article class="passo rev">
         <h3>Comprar dólar para investir não é comprar dólar para viajar</h3>
-        <p>Quem compra dólar para viajar gasta o dinheiro lá fora, em espécie ou no cartão. Quem compra dólar para investir mantém esse dinheiro em dólar, como parte do patrimônio.</p>
-        <p>No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. Pelo <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener noreferrer">Decreto 6.306</a>, a transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5% (art. 15-B, lido no site do Planalto em 29/11/2026).</p>
-        <p>O outro caminho é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre.</p>
-        <p>A <a href="https://rivool.finance/app/link-advisor/tiago-piassum" target="_blank" rel="sponsored noopener">Rivool</a> é uma das plataformas que fazem isso, com o real entrando por Pix numa conta no nome do cliente.</p>
+        <p>Quem compra dólar para investir mantém o dinheiro em dólar, como parte do patrimônio. No caminho de sempre, paga IOF e a diferença de câmbio. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, sem IOF e com todo custo na tela antes de você confirmar.</p>
+        <details class="mais">
+          <summary>Ver mais</summary>
+          <p>Quem compra dólar para viajar gasta o dinheiro lá fora, em espécie ou no cartão. Quem compra dólar para investir mantém esse dinheiro em dólar, como parte do patrimônio.</p>
+          <p>No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. A transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5%.</p>
+          <p>O dólar digital é um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre.</p>
+          <p>A <a href="https://rivool.finance/app/link-advisor/tiago-piassum" target="_blank" rel="sponsored noopener">Rivool</a> é uma das plataformas que fazem isso, com o real entrando por Pix numa conta no nome do cliente.</p>
+        </details>
         <p class="legal">Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool.</p>
       </article>
       <article class="passo rev">
         <h3>Quanto guardar por mês</h3>
-        <p>O simulador calcula quanto guardar por mês para chegar à sua vida global na idade que você escolher, com a hipótese de retorno de 4% ao ano acima da inflação, em dólar, que pode não se confirmar. É o método que o Tiago defende, aos poucos, todo mês. A conta não tenta prever o câmbio.</p>
-        <p>Um exemplo. Para a vida de R$&nbsp;20.000 por mês em Portugal, na média do Brasil, partindo do zero e com 24 anos até a meta, são cerca de US$&nbsp;2.349 por mês, ou cerca de R$&nbsp;12.680 pelo câmbio de referência, para chegar a cerca de US$&nbsp;1,12 milhão.</p>
+        <p>O simulador calcula quanto guardar por mês para chegar à sua vida global na idade que você escolher, com a hipótese de retorno de 4% ao ano acima da inflação, em dólar, que pode não se confirmar. É o método que o Tiago defende, aos poucos, todo mês.</p>
+        <details class="mais">
+          <summary>Ver um exemplo</summary>
+          <p>A conta não tenta prever o câmbio.</p>
+          <p>Um exemplo. Para a vida de R$&nbsp;20.000 por mês em Portugal, na média do Brasil, partindo do zero e com 24 anos até a meta, são cerca de US$&nbsp;2.349 por mês, ou cerca de R$&nbsp;12.680 pelo câmbio de referência, para chegar a cerca de US$&nbsp;1,12 milhão.</p>
+        </details>
         <a class="btn" href="#sim"><span>Calcular o meu número</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <p class="legal">Conteúdo educativo. Não é recomendação de investimento, não promete retorno e não substitui consultoria regulada.</p>
       </article>
@@ -1831,7 +1836,7 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
         <h2 class="titulo rev" id="sobre-titulo"><span class="t-forte">Quem faz a conta</span> <span class="t-virada">com você</span></h2>
         <div class="rev">
           <p class="txt">Tiago Piassum é economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais. Numa conta só, no nome do cliente, ela reúne conta em dólar digital que recebe por Pix, renda em dólar com rendimento variável, mais de 400 ações e ETFs americanos tokenizados (ativos digitais que acompanham o preço de cada ação ou ETF) e, em breve, cartão internacional. O patrimônio fica em autocustódia, isto é, é do cliente, e nada sai da conta sem a autorização dele.</p>
-          <p class="txt">Fundou a Marco Investimentos, assessoria que saiu do zero ao bilhão de custódia em três anos. É coautor do livro “Declare Independência”, com Leão Serva e Thales Nóbrega, e criou o Projeto&nbsp;2050 para dar método a quem quer planejar a vida e o patrimônio em mais de uma moeda, com 20&nbsp;trilhas até&nbsp;2050.</p>
+          <p class="txt">Fundou a Marco Investimentos, assessoria que saiu do zero ao bilhão de custódia em três anos. É coautor do livro “Declare Independência” e criou o Projeto&nbsp;2050 para dar método a quem quer planejar a vida e o patrimônio em mais de uma moeda, com 20&nbsp;trilhas até&nbsp;2050.</p>
         </div>
         <ul class="fatos rev">
           <li><b>R$&nbsp;1 bilhão</b><span>sob custódia em três anos, na Marco Investimentos</span></li>
@@ -1853,7 +1858,7 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
       <details><summary>Preciso morar fora para dolarizar o patrimônio?</summary><p>Não. O lugar escolhido no simulador serve para medir a sua vida em dólar. O relatório mostra o valor para o Brasil e para o país escolhido.</p></details>
       <details><summary>Quanto do patrimônio ter em dólar?</summary><p>Para o Tiago, 20% do patrimônio em dólar é o mínimo como ponto de partida. O seu número depende da sua vida, e o simulador calcula quanto patrimônio a sua vida exige. É a posição dele, de caráter geral, e não uma recomendação para o seu caso.</p></details>
       <details><summary>Comprar dólar e investir em dólar é a mesma coisa?</summary><p>Não. Comprar dólar é trocar reais por dólar. Investir em dólar é aplicar esse dinheiro em algo cotado em dólar, com o risco do que foi escolhido. Para o Tiago, o assunto é a dolarização do patrimônio, que vai além dos investimentos e começa por medir quanto a sua vida custa em dólar. É essa conta que o simulador faz.</p></details>
-      <details><summary>Como comprar dólar para investir?</summary><p>Há dois caminhos. No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. Pelo <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener noreferrer">Decreto 6.306</a>, a transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5% (lido no site do Planalto em 29/11/2026). O outro é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre. A <a href="https://rivool.finance/app/link-advisor/tiago-piassum" target="_blank" rel="sponsored noopener">Rivool</a> é uma das plataformas que fazem isso.</p><p class="legal">Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool.</p></details>
+      <details><summary>Como comprar dólar para investir?</summary><p>Há dois caminhos. No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. A transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5%. O outro é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre. A <a href="https://rivool.finance/app/link-advisor/tiago-piassum" target="_blank" rel="sponsored noopener">Rivool</a> é uma das plataformas que fazem isso.</p><p class="legal">Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool.</p></details>
       <details><summary>Comprar dólar de uma vez ou aos poucos?</summary><p>O simulador não escolhe o momento de comprar. Ele calcula quanto guardar por mês até a idade em que você quer viver de renda. Para o Tiago, o caminho é aos poucos, todo mês. É a posição dele, de caráter geral, e não uma recomendação para o seu caso. A conta não tenta prever o câmbio.</p></details>
       <details><summary>Quanto guardar por mês para viver de renda em dólar?</summary><p>Para a vida de R$&nbsp;20.000 por mês em Portugal, na média do Brasil, partindo do zero e com 24 anos até a meta, a conta do simulador dá cerca de US$&nbsp;2.349 por mês, ou cerca de R$&nbsp;12.680 pelo câmbio de referência de R$&nbsp;5,40, com a hipótese de retorno de 4% ao ano acima da inflação, em dólar. Rendimento variável, não garantido. O seu número sai das sete perguntas, aparece em reais e muda com o estado onde você mora.</p></details>
       <details><summary>Quanto preciso ter investido para viver de renda em dólar?</summary><p>O simulador divide o custo mensal em dólar por 0,4% ao mês, a regra de retirada. Uma vida que custa US$&nbsp;4.486 por mês em Portugal pede cerca de US$&nbsp;1,12 milhão. O seu número sai das sete perguntas. É uma simulação educativa, não uma promessa de retorno.</p></details>
