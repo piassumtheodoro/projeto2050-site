@@ -1212,6 +1212,7 @@ def cabecalho_html(m, site, botao, atual=True):
 
 def rodape_html(m, site):
     fim = ['<span>© <span id="ano">%s</span> Tiago Piassum · Projeto 2050</span>' % site.ano,
+           '<a href="/assinatura/">Assinatura</a>', '<a href="/consultoria-global/">Consultoria Global</a>', '<a href="/jovem-2050/">Jovem 2050</a>',
            '<a href="/dados/">Dados</a>', '<a href="/dolarizar-patrimonio/">Dolarização</a>', '<a href="/blog/">Blog</a>']
     pol = site.config.get('POLITICA_URL')
     if pol:

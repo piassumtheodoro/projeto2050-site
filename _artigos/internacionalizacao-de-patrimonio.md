@@ -164,4 +164,4 @@ Se o câmbio, o retorno ou a retirada forem outros, o número muda.
 
 O começo é a conta, antes do produto, e quem a faz costuma seguir três passos. Mede a vida em dólar no simulador. Compara o patrimônio que a conta dá com o que já tem em cada moeda. E vê com o contador o que cada forma pede na declaração. Para outro destino, [quanto custa viver em Portugal](/blog/quanto-custa-viver-em-portugal/) traz a mesma conta.
 
-Depois do número vêm decisões que o simulador não resolve, como onde viver e em que moeda manter o patrimônio nos 24 anos, de 2026 a 2050. A [Consultoria Global do Projeto 2050](/#consultoria) trata delas, para empresários e investidores com patrimônio a partir de R$ 1 milhão. Começa por um formulário de aplicação e por uma entrevista com o Tiago, que avalia o encaixe.
+Depois do número vêm decisões que o simulador não resolve, como onde viver e em que moeda manter o patrimônio nos 24 anos, de 2026 a 2050. A [Consultoria Global do Projeto 2050](/consultoria-global/) trata delas, para empresários e investidores com patrimônio a partir de R$ 1 milhão. Começa por um formulário de aplicação e por uma entrevista com o Tiago, que avalia o encaixe.

@@ -570,7 +570,7 @@ class Quinze(Base):
         for n in range(10):
             s, t = fake(n)
             r.artigo(s, t)
-        for pasta in ('dados', 'dolarizar-patrimonio'):  # o rodapé leva a elas; o que se confere aqui é que o endereço existe
+        for pasta in ('assinatura', 'consultoria-global', 'jovem-2050', 'dados', 'dolarizar-patrimonio'):  # o rodapé leva a elas; o que se confere aqui é que o endereço existe
             (r.raiz / pasta).mkdir()
             (r.raiz / pasta / 'index.html').write_text('<!doctype html>', encoding='utf-8')
         self.assertEqual(r.gerar().recusas, [])
@@ -887,7 +887,9 @@ class Correcoes(Base):
         r, h = self.gerado()
         fim = lambda s: re.findall(r'<a href="([^"#]*)"', re.search(r'<div class="rodape-fim">(.*?)</div>', s, re.S).group(1))
         self.assertEqual(fim(h), fim(r.le('index.html')))
-        self.assertEqual(fim(h)[:3], ['/dados/', '/dolarizar-patrimonio/', '/blog/'])
+        self.assertEqual(fim(h)[:6], ['/assinatura/', '/consultoria-global/', '/jovem-2050/', '/dados/', '/dolarizar-patrimonio/', '/blog/'])
+        rotulos = re.findall(r'<a href="(/assinatura/|/consultoria-global/|/jovem-2050/)">([^<]*)</a>', re.search(r'<div class="rodape-fim">(.*?)</div>', h, re.S).group(1))
+        self.assertEqual(rotulos, [('/assinatura/', 'Assinatura'), ('/consultoria-global/', 'Consultoria Global'), ('/jovem-2050/', 'Jovem 2050')])
 
     def test_link_da_newsletter_mantem_o_aria_hidden_da_seta(self):
         _, h = self.gerado(index=lambda x: estraga(x, 'NEWSLETTER_URL: "",', 'NEWSLETTER_URL: "https://news.exemplo/x",'))
