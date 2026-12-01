@@ -1,0 +1,31 @@
+/* O que só as páginas de produto têm (PRD 10, seção 4): a trilha, a abertura com a colagem, as seções e o cadastro do fim.
+   Vem depois do css/site.css, que traz a janela, os blocos e o movimento copiados do index.html. O desenho é o da seção do PRD 10 no HTML de acompanhamento. */
+.p-topo{padding-top:var(--e5);padding-bottom:clamp(88px,10vw,112px)}
+.p-trilha{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin-bottom:var(--e4);font-size:15px;font-weight:500;color:var(--apoio)}
+.p-trilha a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:4px}
+.p-trilha [aria-current]{color:var(--texto)}
+.p-abre{display:grid;gap:var(--e6);grid-template-columns:minmax(0,1fr)}
+.p-abre .p-col{order:-1}
+.p-txt{display:grid;gap:var(--e5);justify-items:start;min-width:0}
+.p-txt .rotulo{width:100%;margin-bottom:0}
+.p-txt .txt{max-width:46ch}
+.p-col{width:100%;aspect-ratio:4/3}
+.p-col .colagem{top:6%;right:5%;height:88%}
+.p-abre .titulo .t-forte{font-size:clamp(28px,8vw,48px)}
+.p-abre .titulo .t-virada{font-size:clamp(34px,9.5vw,58px)}
+.p-selo{display:inline-block;padding:6px 12px;border-radius:var(--r-p);background:#FFFFFF;font-size:13px;font-weight:700;line-height:1.2;color:#0B0D0E}
+.p-sec{padding-block:clamp(56px,8vw,96px) calc(clamp(56px,8vw,96px) + 24px)}
+.p-sec .titulo .t-forte{font-size:clamp(24px,6.4vw,40px)}
+.p-sec .titulo .t-virada{font-size:clamp(32px,8.6vw,56px)}
+.p-sec .titulo{margin-bottom:var(--e6)}
+.p-corpo{display:grid;gap:var(--e5);justify-items:start;min-width:0}
+.p-corpo .txt{max-width:60ch}
+.p-sec .duo{gap:var(--e6)}
+.p-sec .duo-c{gap:var(--e4)}
+.p-sec .pilares li{grid-template-columns:minmax(0,116px) 1fr}
+.p-sec .pilares span span + span{margin-top:6px}
+.p-fim .txt.forte{max-width:30ch}
+@media (min-width:760px){.p-txt .btn,.p-corpo .btn{width:auto;min-width:240px}}
+@media (min-width:980px){.p-abre{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:72px;align-items:center}.p-abre .p-col{order:0}}
+.pular{position:absolute;left:var(--gut);top:8px;z-index:60;padding:12px 16px;border-radius:var(--r);background:#0B0D0E;color:#F4F5F6;font-weight:700;font-size:16px;text-decoration:underline;transform:translateY(-300%)}
+.pular:focus{transform:none;outline:3px solid var(--azul-forma);outline-offset:3px}
