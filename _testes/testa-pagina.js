@@ -74,7 +74,7 @@ const PERGUNTAS = [
   ["Comprar dólar e investir em dólar é a mesma coisa?",
    "Não. Comprar dólar é trocar reais por dólar. Investir em dólar é aplicar esse dinheiro em algo cotado em dólar, com o risco do que foi escolhido. Para o Tiago, o assunto é a dolarização do patrimônio, que vai além dos investimentos e começa por medir quanto a sua vida custa em dólar. É essa conta que o simulador faz."],
   ["Como comprar dólar para investir?",
-   "Há dois caminhos. No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. Pelo Decreto 6.306, a transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5% (lido no site do Planalto em 29/11/2026). O outro é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre. A Rivool é uma das plataformas que fazem isso. Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool."],
+   "Há dois caminhos. No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. A transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5%. O outro é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre. A Rivool é uma das plataformas que fazem isso. Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool."],
   ["Comprar dólar de uma vez ou aos poucos?",
    "O simulador não escolhe o momento de comprar. Ele calcula quanto guardar por mês até a idade em que você quer viver de renda. Para o Tiago, o caminho é aos poucos, todo mês. É a posição dele, de caráter geral, e não uma recomendação para o seu caso. A conta não tenta prever o câmbio."],
   ["Quanto guardar por mês para viver de renda em dólar?",
@@ -284,10 +284,9 @@ t('A1', '11. "' + FX + '" está igual na legenda da introdução, em #fontes e n
   const intro = texto(elementos(corpo, 'section', /class="bloco intro"/)[0].html), fontes = texto((corpo.match(/<p[^>]*id="fontes"[\s\S]*?<\/p>/) || [''])[0]);
   return intro.includes(FX) && fontes.includes(FX) && texto(bloco).includes(FX);
 });
-t('A2', '11. "novembro de 2026" na seção de dolarização e a data de leitura do decreto igual nos dois lugares', () => {
-  const d = texto(secao('dolarizar')), f = texto(secao('faq'));
-  const dt = x => (x.match(/lido no site do Planalto em (\d\d\/\d\d\/\d{4})/) || [])[1];
-  return /novembro de 2026/.test(d) && !!dt(d) && dt(d) === dt(f);
+t('A2', '11. "novembro de 2026" na seção de dolarização, e o decreto e o Planalto não aparecem na página inicial', () => {
+  const d = texto(secao('dolarizar'));
+  return /novembro de 2026/.test(d) && !/Decreto|6\.306|Planalto|planalto\.gov/.test(index) && !new RegExp('Le' + 'ão Ser' + 'va|Tha' + 'les').test(index);
 });
 
 t('A2', '11. a pergunta 5 (Como comprar dólar para investir?) traz "novembro de 2026"', () => {
@@ -362,7 +361,7 @@ t('A1', '3.10 o bloco do Tiago: rótulo, dois parágrafos, três fatos com links
   const redes = elementos(s, 'a', /rel="me noopener"/).map(a => [a.txt, (a.attrs.match(/href="([^"]*)"/) || [])[1], /target="_blank"/.test(a.attrs)]);
   return /<span>Tiago Piassum, economista<\/span><span>05<\/span>/.test(s) &&
     ps[0] === 'Tiago Piassum é economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais. Numa conta só, no nome do cliente, ela reúne conta em dólar digital que recebe por Pix, renda em dólar com rendimento variável, mais de 400 ações e ETFs americanos tokenizados (ativos digitais que acompanham o preço de cada ação ou ETF) e, em breve, cartão internacional. O patrimônio fica em autocustódia, isto é, é do cliente, e nada sai da conta sem a autorização dele.' &&
-    ps[1] === 'Fundou a Marco Investimentos, assessoria que saiu do zero ao bilhão de custódia em três anos. É coautor do livro “Declare Independência”, com Leão Serva e Thales Nóbrega, e criou o Projeto 2050 para dar método a quem quer planejar a vida e o patrimônio em mais de uma moeda, com 20 trilhas até 2050.' &&
+    ps[1] === 'Fundou a Marco Investimentos, assessoria que saiu do zero ao bilhão de custódia em três anos. É coautor do livro “Declare Independência” e criou o Projeto 2050 para dar método a quem quer planejar a vida e o patrimônio em mais de uma moeda, com 20 trilhas até 2050.' &&
     JSON.stringify(fatos) === JSON.stringify(['R$ 1 bilhão sob custódia em três anos, na Marco Investimentos', 'Rivool CEO da plataforma de patrimônio global em dólar', 'Declare Independência coautor do livro sobre como a matemática muda vidas no Brasil']) &&
     JSON.stringify(redes) === JSON.stringify([['Instagram', 'https://www.instagram.com/tiagopiassum/', true], ['LinkedIn', 'https://www.linkedin.com/in/tiagopiassum/', true], ['YouTube', 'https://www.youtube.com/@TiagoPiassumCanal', true]]);
 });
@@ -375,7 +374,6 @@ t('A1', '3.12 "Conecte-se comigo!" é <p>; o rodapé não tem <h2>; o link da po
 
 // ========== 3.9 e 3.11: a seção de dolarização e as 17 perguntas, como o PRD escreve ==========
 titulo('3.9 e 3.11. Dolarização e perguntas');
-const PLANALTO = 'https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm';
 const atr = (a, n) => (a.match(new RegExp('\\b' + n + '="([^"]*)"')) || [])[1];
 t('A2', '3.9 #dolarizar: section.bloco entre #conta e #sobre, fundo papel, sem data-menu, rótulo "Dolarização" sem número, H2 em duas partes, dois H3, botão para #sim, fio no fim', () => {
   const m = index.match(/<section class="bloco" id="dolarizar"([^>]*)>/), s = secao('dolarizar');
@@ -387,25 +385,38 @@ t('A2', '3.9 #dolarizar: section.bloco entre #conta e #sobre, fundo papel, sem d
     JSON.stringify(h3) === JSON.stringify(['Comprar dólar para investir não é comprar dólar para viajar', 'Quanto guardar por mês']) &&
     btn.length === 1 && btn[0].txt === 'Calcular o meu número' && atr(btn[0].attrs, 'href') === '#sim' && /class="fio rev"/.test(s);
 });
-t('A2', '3.9 #dolarizar: os dez parágrafos são os do PRD (com os números refeitos do código), o decreto e a Rivool são links, e os dois avisos são .legal', () => {
+t('A2', '3.9 #dolarizar: os parágrafos são os do PRD (com os números refeitos do código), sem o decreto; a Rivool é link; o aviso .legal da Rivool fica fora do details; os dois "Ver mais" são details.mais', () => {
   const s = secao('dolarizar'), ps = elementos(s, 'p').map(p => p.txt);
-  const dec = elementos(s, 'a').find(a => a.txt === 'Decreto 6.306'), riv = elementos(s, 'a').find(a => a.txt === 'Rivool');
+  const riv = elementos(s, 'a').find(a => a.txt === 'Rivool');
+  const mais = elementos(s, 'details', /class="mais"/), sumarios = mais.map(d => elementos(d.html, 'summary')[0].txt);
+  const fora = s.replace(/<details class="mais"[\s\S]*?<\/details>/g, '');
   const esperados = [
     'Dolarizar o patrimônio é manter parte do que você tem em dólar, em vez de tudo em reais. Não exige morar fora. A conta começa pela sua vida, e o simulador mede quanto ela custa em dólar e quanto patrimônio em dólar paga essa vida. Entenda o que é dolarizar e como começar.',
     'Para o Tiago, 20% do patrimônio em dólar é o mínimo como ponto de partida. O seu número depende da sua vida, e o simulador calcula quanto patrimônio a sua vida exige.',
+    'Quem compra dólar para investir mantém o dinheiro em dólar, como parte do patrimônio. No caminho de sempre, paga IOF e a diferença de câmbio. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, sem IOF e com todo custo na tela antes de você confirmar.',
     'Quem compra dólar para viajar gasta o dinheiro lá fora, em espécie ou no cartão. Quem compra dólar para investir mantém esse dinheiro em dólar, como parte do patrimônio.',
-    'No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. Pelo Decreto 6.306, a transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5% (art. 15-B, lido no site do Planalto em 29/11/2026).',
-    'O outro caminho é o dólar digital, um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Em novembro de 2026, como o Tiago explica, no dólar digital o Pix vira dólar numa conta no seu nome, não tem IOF, e todo custo aparece na tela antes de você confirmar. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre.',
+    'No caminho de sempre, o custo tem duas partes, o imposto e a diferença entre o preço cobrado e a cotação de referência. A transferência para fora do país com finalidade de investimento paga 1,1% de IOF, e a compra de dólar em espécie, o cartão no exterior e o cartão pré-pago de viagem pagam 3,5%.',
+    'O dólar digital é um ativo digital que acompanha o valor do dólar, que no mercado se chama stablecoin. Sem o IOF e com o custo à vista, ele sai mais barato que o caminho de sempre.',
     'A Rivool é uma das plataformas que fazem isso, com o real entrando por Pix numa conta no nome do cliente.',
     TRANSPARENCIA,
-    'O simulador calcula quanto guardar por mês para chegar à sua vida global na idade que você escolher, com a hipótese de retorno de ' + esperado.retorno + ' ao ano acima da inflação, em dólar, que pode não se confirmar. É o método que o Tiago defende, aos poucos, todo mês. A conta não tenta prever o câmbio.',
+    'O simulador calcula quanto guardar por mês para chegar à sua vida global na idade que você escolher, com a hipótese de retorno de ' + esperado.retorno + ' ao ano acima da inflação, em dólar, que pode não se confirmar. É o método que o Tiago defende, aos poucos, todo mês.',
+    'A conta não tenta prever o câmbio.',
     'Um exemplo. Para a vida de R$ 20.000 por mês em Portugal, na média do Brasil, partindo do zero e com 24 anos até a meta, são cerca de US$ ' + esperado.aporteUsd + ' por mês, ou cerca de R$ ' + esperado.aporteBrl + ' pelo câmbio de referência, para chegar a cerca de US$ ' + esperado.numeroPrt + '.',
     'Conteúdo educativo. Não é recomendação de investimento, não promete retorno e não substitui consultoria regulada.'
   ];
+  const dentro = mais.map(d => elementos(d.html, 'p').map(p => p.txt));
   return JSON.stringify(ps) === JSON.stringify(esperados) &&
-    !!dec && atr(dec.attrs, 'href') === PLANALTO && atr(dec.attrs, 'target') === '_blank' && atr(dec.attrs, 'rel') === 'noopener noreferrer' &&
+    JSON.stringify(sumarios) === JSON.stringify(['Ver mais', 'Ver um exemplo']) &&
+    JSON.stringify(dentro) === JSON.stringify([esperados.slice(3, 7), esperados.slice(9, 11)]) &&
+    !/Decreto|Planalto/.test(s) &&
     !!riv && atr(riv.attrs, 'href') === CONFIG.CONTA_GLOBAL_URL && atr(riv.attrs, 'rel') === 'sponsored noopener' && atr(riv.attrs, 'target') === '_blank' &&
-    elementos(s, 'p', /class="legal\b/).map(p => p.txt).join('|') === TRANSPARENCIA + '|' + esperados[9];
+    mais.length === 2 && !/<summary[^>]*>[\s\S]*<\/summary>[\s\S]*<p class="legal"/.test(mais[0].html) &&
+    elementos(fora, 'p', /class="legal\b/).map(p => p.txt).join('|') === TRANSPARENCIA + '|' + esperados[11] &&
+    elementos(mais[0].html, 'p', /class="legal\b/).length === 0 && elementos(mais[1].html, 'a').length === 0;
+});
+t('A2', '3.9 #dolarizar: "Ver um exemplo" abre só o exemplo, e o botão "Calcular o meu número" fica fora do details', () => {
+  const s = secao('dolarizar'), mais = elementos(s, 'details', /class="mais"/);
+  return mais.length === 2 && !/class="btn"/.test(mais[1].html) && /class="btn"/.test(s.replace(/<details class="mais"[\s\S]*?<\/details>/g, '')) && /<article class="passo rev">[\s\S]*<details class="mais">/.test(s);
 });
 const detFaq = elementos(secao('faq'), 'details').map(d => ({ attrs: d.attrs, pergunta: texto(d.html.match(/<summary[^>]*>([\s\S]*?)<\/summary>/)[1]), html: d.html.replace(/<summary[\s\S]*?<\/summary>/, '') }))
   .map(d => ({ ...d, resposta: texto(d.html.replace(/<\/p>\s*<p/g, '</p> <p')) }));
@@ -414,11 +425,11 @@ t('A2', '3.11 as 17 perguntas, na ordem do PRD, cada pergunta e cada resposta co
   if (ruins.length) console.log('      diferem do PRD: ' + ruins.join(', '));
   return detFaq.length === 17 && PERGUNTAS.length === 17 && ruins.length === 0 && detFaq.every((d, i) => /\bopen\b/.test(d.attrs) === (i === 0));
 });
-t('A2', '3.11 os links das respostas: 5 (decreto, Rivool, transparência em segundo <p class="legal">), 10 e 13 (fontes, no teste 6), 13 (#conta), 17 (/privacidade/); "e-mail" em nq', () => {
+t('A2', '3.11 os links das respostas: 5 (Rivool, transparência em segundo <p class="legal">), 10 e 13 (fontes, no teste 6), 13 (#conta), 17 (/privacidade/); "e-mail" em nq', () => {
   const a = (i, nome) => elementos(detFaq[i].html, 'a').find(x => x.txt === nome);
   const p5 = elementos(detFaq[4].html, 'p');
-  return atr(a(4, 'Decreto 6.306').attrs, 'href') === PLANALTO && atr(a(4, 'Rivool').attrs, 'href') === CONFIG.CONTA_GLOBAL_URL && /\bsponsored\b/.test(atr(a(4, 'Rivool').attrs, 'rel')) &&
-    elementos(detFaq[4].html, 'a').length === 2 && p5.length === 2 && /class="legal"/.test(p5[1].attrs) && p5[1].txt === TRANSPARENCIA && !p5[0].txt.includes('O simulador é gratuito e não exige') &&
+  return atr(a(4, 'Rivool').attrs, 'href') === CONFIG.CONTA_GLOBAL_URL && /\bsponsored\b/.test(atr(a(4, 'Rivool').attrs, 'rel')) &&
+    elementos(detFaq[4].html, 'a').length === 1 && p5.length === 2 && /class="legal"/.test(p5[1].attrs) && p5[1].txt === TRANSPARENCIA && !p5[0].txt.includes('O simulador é gratuito e não exige') &&
     atr(a(12, 'Como a conta é feita').attrs, 'href') === '#conta' && atr(a(16, 'política de privacidade').attrs, 'href') === '/privacidade/' &&
     [13, 16].every(i => /<span class="nq">e-mail<\/span>/.test(detFaq[i].html));
 });
