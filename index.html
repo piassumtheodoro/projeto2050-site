@@ -210,8 +210,8 @@ section{position:relative}
 /* celular: o cabeçalho leva só a pílula. A ação fica com o botão do topo, a barra fixa e o botão do fecho, um de cada vez; o botão do cabeçalho (250px) não cabe ao lado da pílula. */
 @media (max-width:759px){ .topo .btn.peq{display:none} }
 @media (min-width:760px){ .marca{font-size:15px} }
-/* seis itens, a marca e o botão cabem numa linha a partir de 1230px (medido no navegador); abaixo disso não há menu, como antes */
-@media (min-width:1230px){ .menu{display:flex;align-items:center} }
+/* sete itens, a marca e o botão cabem numa linha a partir de 1211px (medido no navegador, 1220px com folga); abaixo disso não há menu, como antes */
+@media (min-width:1220px){ .menu{display:flex;align-items:center} }
 /* celular, ao rolar para baixo: fica só a pílula */
 .sem-topo .topo{background-color:transparent;border-color:transparent;pointer-events:none}
 .sem-topo .topo[data-fundo]{background-color:transparent;border-bottom-color:transparent}
@@ -1456,9 +1456,10 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
     <a href="#simulador"><span>Simulador</span><sup>01</sup></a>
     <a href="#produtos"><span>Produtos</span><sup>02</sup></a>
     <a href="#consultoria"><span>Consultoria</span><sup>03</sup></a>
-    <a href="#conta"><span>Como a conta é feita</span><sup>04</sup></a>
+    <a href="#conta"><span>A conta</span><sup>04</sup></a>
     <a href="#sobre"><span>Sobre</span><sup>05</sup></a>
     <a href="#faq"><span>Perguntas</span><sup>06</sup></a>
+    <a href="/blog/"><span>Blog</span><sup>07</sup></a>
   </nav>
   <a class="btn peq" href="#sim"><span>Fazer meu planejamento global</span><svg class="seta" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </header>
@@ -1898,6 +1899,7 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
   <div class="fio rev" data-fio="fim" data-onda="a" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,4 667,36 1000,20"/></svg></div>
   <div class="rodape-fim">
     <span>© <span id="ano">2026</span> Tiago Piassum · Projeto 2050</span>
+    <a href="/blog/">Blog</a>
     <a href="/privacidade/" id="politica-link">Política de privacidade</a>
     <a href="#inicio">Voltar ao topo <svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
   </div>

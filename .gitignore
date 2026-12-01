@@ -3,3 +3,5 @@
 # credencial do clasp: nunca vai para o repositório
 .clasprc.json
 .DS_Store
+# arquivos compilados do Python (gerador e testes do blog)
+__pycache__/
