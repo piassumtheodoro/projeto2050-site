@@ -1,9 +1,6 @@
 /* O que o blog tem além do site (PRD 8, 8.5). Só tokens e componentes do site; os dois tamanhos de título são os únicos tokens novos. */
 :root{--t-h1:clamp(32px,3vw + 20px,48px);--t-h2:clamp(26px,2vw + 18px,34px)}
 
-/* "Pular para o conteúdo": só aparece no foco do teclado */
-.pular{position:absolute;left:var(--gut);top:8px;z-index:60;padding:12px 16px;border-radius:var(--r);background:#0B0D0E;color:#F4F5F6;font-weight:700;font-size:16px;text-decoration:underline;transform:translateY(-300%)}
-.pular:focus{transform:none;outline:3px solid var(--azul-forma);outline-offset:3px}
 .topo .btn.peq{white-space:nowrap}
 
 /* a página de artigo: papel, sem quadriculado, coluna de leitura de 680 px dentro de 880 */

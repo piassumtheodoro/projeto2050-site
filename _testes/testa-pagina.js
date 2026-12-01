@@ -22,7 +22,9 @@ const privacidade = ler('privacidade/index.html');
 const sitemap = ler('sitemap.xml') || '';
 const semComentario = index.replace(/<!--[\s\S]*?-->/g, '');
 const head = (semComentario.match(/<head>[\s\S]*?<\/head>/) || [''])[0];
-const scriptPrincipal = (index.match(/<script>\s*\(function\(\)\{[\s\S]*?<\/script>/) || [''])[0];
+const cadastro = ler('js/cadastro.js') || '', configJs = ler('js/config.js') || '';   // o formulário e o CONFIG saíram do index.html (PRD 10, seção 8)
+const scriptPrincipal = (index.match(/<script>\s*\(function\(\)\{[\s\S]*?<\/script>/) || [''])[0] + '\n' + cadastro;   // o código da página: o script da home e o do cadastro
+const codigoDoFormulario = index + '\n' + cadastro;
 const corpo = semComentario.replace(head, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
 const entidades = { '&nbsp;': ' ', '&amp;': '&', '&quot;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>' };
 const norm = s => s.replace(/&nbsp;|&amp;|&quot;|&#39;|&lt;|&gt;/g, e => entidades[e]).replace(/[ \s]+/g, ' ').trim();
@@ -30,9 +32,9 @@ const texto = html => norm(html.replace(/<[^>]*>/g, ' ').replace(/ +/g, ' ').rep
 const secao = id => (corpo.match(new RegExp('<section[^>]*\\bid="' + id + '"[\\s\\S]*?</section>')) || [''])[0];
 const rodape = (corpo.match(/<footer[\s\S]*?<\/footer>/) || [''])[0];
 const elementos = (html, tag, filtro) => [...html.matchAll(new RegExp('<' + tag + '\\b([^>]*)>([\\s\\S]*?)</' + tag + '>', 'g'))].filter(m => !filtro || filtro.test(m[1])).map(m => ({ attrs: m[1], html: m[2], txt: texto(m[2]) }));
-const evalBloco = nome => new Function('return ' + index.match(new RegExp('const ' + nome + ' = (\\{[\\s\\S]*?\\n\\});'))[1])();
-const CONFIG = evalBloco('CONFIG'), PAISES = evalBloco('PAISES');
-const TEXTO_ACEITE = (index.match(/const TEXTO_ACEITE = "([^"]*)"/) || [])[1], TEXTO_ACEITE_CONS = (index.match(/const TEXTO_ACEITE_CONS = "([^"]*)"/) || [])[1];
+const evalBloco = (nome, fonte = index) => new Function('return ' + fonte.match(new RegExp('const ' + nome + ' = (\\{[\\s\\S]*?\\n\\});'))[1])();
+const CONFIG = evalBloco('CONFIG', configJs), PAISES = evalBloco('PAISES');
+const TEXTO_ACEITE = (cadastro.match(/const TEXTO_ACEITE = "([^"]*)"/) || [])[1], TEXTO_ACEITE_CONS = (cadastro.match(/const TEXTO_ACEITE_CONS = "([^"]*)"/) || [])[1];
 
 // ---------- as contas, refeitas do código ----------
 const inteiro = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -96,7 +98,7 @@ const PERGUNTAS = [
   ["Isso é recomendação de investimento?",
    "Não. Tudo no Projeto 2050 é conteúdo educativo. O simulador tem hipóteses de retorno e de retirada que ficam à vista, e as posições do Tiago citadas aqui são de caráter geral. O Projeto 2050 não faz custódia, não executa ordens e não dá recomendação individual de investimento."],
   ["O que é o Projeto 2050?",
-   "Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro."],
+   "Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro. Os detalhes estão na página da assinatura."],
   ["O que acontece com os meus dados?",
    "Usamos seu nome, e-mail e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Os dados ficam numa planilha do Google do Tiago Piassum, com uma cópia no sistema da Rivool, onde quem tem acesso à área de vendas vê a lista. Não vendemos seus dados. Para sair ou pedir a exclusão, responda qualquer e-mail do Projeto 2050. A política de privacidade explica o resto."]
 ];
@@ -517,14 +519,14 @@ t('A3', '3.14 TEXTO_DADOS é o da seção 3.14 e o link da política aparece no 
 
 // o envio leva o aceite que a pessoa marcou: a montagem do payload, extraída do index.html e rodada com contatos de exemplo
 const montar = contato => {
-  const src = (index.match(/function payload\(modo\)\{[\s\S]*?\r?\n\}/) || [])[0];
-  if (!src) throw new Error('não achei function payload(modo) no index.html');
-  const faz = new Function('contato', 'leadId', 'origem', 'urlBase', 'simulacaoCompleta', 'navigator', src + '; return payload;');
-  return faz(contato, 'S1', { utm_source: '', utm_medium: '', utm_campaign: '', utm_content: '', ref: '', indicado_por: '', referrer: '' }, () => 'https://www.projeto2050.com/', () => false, { userAgent: 'teste' });
+  const src = (cadastro.match(/function payload\(modo\)\{[\s\S]*?\r?\n\}/) || [])[0];
+  if (!src) throw new Error('não achei function payload(modo) em js/cadastro.js');
+  const faz = new Function('contato', 'leadId', 'origem', 'urlBase', 'ganchos', 'navigator', src + '; return payload;');
+  return faz(contato, 'S1', { utm_source: '', utm_medium: '', utm_campaign: '', utm_content: '', ref: '', indicado_por: '', referrer: '' }, () => 'https://www.projeto2050.com/', {}, { userAgent: 'teste' });
 };
 const base = { nome: 'Teste', email: 'teste@exemplo.com', whatsapp: '', aceites: [] };
-const extrai = (nome, params) => new Function(...params, 'return ' + (index.match(new RegExp('const ' + nome + ' = ([^;\r\n]*);')) || [, 'undefined'])[1]);
-const comAceite = extrai('comAceite', [])(), aceitesDe = extrai('aceitesDe', [])();
+const extrai = (nome, params, fonte = index) => new Function(...params, 'return ' + (fonte.match(new RegExp('const ' + nome + ' = ([^;\r\n]*);')) || [, 'undefined'])[1]);
+const comAceite = extrai('comAceite', [], cadastro)(), aceitesDe = extrai('aceitesDe', [], cadastro)();
 const aceiteAtual = c => extrai('aceiteAtual', ['contato', 'TEXTO_ACEITE'])(c, TEXTO_ACEITE)();
 t('A3', '3.15 payload: com o aceite atual guardado, consentimento "sim" e o texto atual', () => {
   const p = montar({ ...base, aceites: [TEXTO_ACEITE] })('simulador');
@@ -548,15 +550,15 @@ t('A3', '3.15 Consultoria sozinha não libera o plano; o mesmo texto marcado de 
   return aceiteAtual({ email: 'a@b.co', aceites: soCons }) === false && dois.length === 1 && comAceite(comAceite(soCons, TEXTO_ACEITE), TEXTO_ACEITE_CONS).length === 2;
 });
 t('A3', '3.15 o receptor corta consentimento_texto em 500 caracteres: os textos de aceite e os separadores juntos cabem', () => {
-  const todos = [...index.matchAll(/const (TEXTO_ACEITE\w*) = "([^"]*)";/g)].map(m => m[2]);
+  const todos = [...cadastro.matchAll(/const (TEXTO_ACEITE\w*) = "([^"]*)";/g)].map(m => m[2]);
   return todos.length >= 2 && todos.join(' | ').length <= 500;
 });
 t('A3', '3.15 o aceite guardado: lista sem repetição, gravada por formulário; contato do formato anterior migra; aceite: true sem texto não vale', () => {
-  const ligar = [...index.matchAll(/ligarForm\("([clk])-", \{([^}]*?)(?:, extra:[^}]*)?\}, async/g)];
+  const ligar = [...codigoDoFormulario.matchAll(/ligarForm\("([clk])-", \{([^}]*?)(?:, extra:[^}]*)?\}, async/g)];
   const textos = Object.fromEntries(ligar.map(m => [m[1], (m[2].match(/texto: (\w+)/) || [])[1]]));
   return textos.c === 'TEXTO_ACEITE' && textos.l === 'TEXTO_ACEITE' && textos.k === 'TEXTO_ACEITE_CONS' &&
-    /contato = \{[^}]*aceites: comAceite\(contato\.aceites, o\.texto\)[^}]*\};/.test(index) && /gravar\("p2050_lead", \{[^}]*aceites: contato\.aceites \} \}\);/.test(index) &&
-    /contato\.aceites = aceitesDe\(contato\);/.test(index) &&
+    /Object\.assign\(contato, \{[^}]*aceites: comAceite\(contato\.aceites, o\.texto\)[^}]*\}\);/.test(cadastro) && /gravar\("p2050_lead", \{[^}]*aceites: contato\.aceites \} \}\);/.test(cadastro) &&
+    /contato\.aceites = aceitesDe\(contato\);/.test(cadastro) &&
     /plano: aceiteAtual\(\)/.test(index) && /btnSeguir\(true, aceiteAtual\(\) \? "Ver meu relatório completo" : "Receber meu relatório completo", aceiteAtual\(\) \? "plano" : "contato"\)/.test(index) &&
     JSON.stringify(aceitesDe({ aceiteTexto: 'x' })) === '["x"]' && JSON.stringify(aceitesDe({ aceites: ['a', 'b'] })) === '["a","b"]' &&
     aceitesDe({ aceite: true }).length === 0 && aceitesDe({}).length === 0 &&
@@ -572,6 +574,65 @@ t('A3', '7. a frase do PDF é a do PRD, só desenhada quando o botão leva à Ri
   const i = index.indexOf('/* PDF-INICIO */'), f = index.indexOf('/* PDF-FIM */'), pdfGs = ler('receptor/Pdf.gs') || '';
   const regra = /if \(d\.ctaUrl !== "https:\/\/" \+ d\.site\) quebra\(transparencia, "texto", 5\.6, lf\)\.slice\(0, 2\)\.forEach\(\(l, i\) => txt\(l, M, 292\.2 \+ i \* 2\.2, \{ s:5\.6, c:C\.apoioT \}\)\);/;
   return [index.slice(i, f), pdfGs].every(c => c.includes('const transparencia = "' + FRASE + '";') && regra.test(c) && c.includes('caber(frase, M, 282.6,') && c.includes('caber(refaz, M, 288,') && c.includes('doc.link(M, 284.7, lf, 4.6'));
+});
+
+t('A3', 'PRD 10, 8: nenhuma função de js/cadastro.js é declarada no index.html, o CONFIG e o movimento saíram dele, e os três arquivos vêm antes do script da home', () => {
+  const nomes = [...cadastro.matchAll(/^(?:async )?function (\w+)\(/gm)].map(m => m[1]).concat([...cadastro.matchAll(/^const (\w+) = (?:async )?(?:\([^)]*\)|\w+) =>/gm)].map(m => m[1]));
+  const repetidas = nomes.filter(n => new RegExp('^\\s*(?:async\\s+)?function\\s+' + n.replace('$', '\\$') + '\\s*\\(|^\\s*(?:const|let|var)\\s+' + n.replace('$', '\\$') + '\\s*=', 'm').test(index));
+  if (repetidas.length) console.log('      repetidas no index.html: ' + repetidas.join(', '));
+  const fonteIndex = index.replace(/\r\n/g, '\n');   // os três com / na frente e ?v= (o hash é conferido em testa_gerador.py)
+  const ordem = [/<script src="\/js\/movimento\.js\?v=[0-9a-f]{8}"><\/script>/, /<script src="\/js\/config\.js\?v=[0-9a-f]{8}"><\/script>/, /<script src="\/js\/cadastro\.js\?v=[0-9a-f]{8}"><\/script>/, /<script>\n\(function\(\)\{\n"use strict";/].map(x => fonteIndex.search(x));
+  return nomes.length >= 15 && ['payload', 'enviar', 'ligarForm', 'abrirLista', 'abrirConsultoria', 'camposContato', 'campoAceite', 'fecharDlg', 'evento'].every(n => nomes.includes(n)) && repetidas.length === 0 &&
+    !/\bconst CONFIG = /.test(index) && !/classList\.add\("mov"\)/.test(index) && ordem.every((x, i) => x >= 0 && (i === 0 || x > ordem[i - 1]));
+});
+
+// ========== PRD 10, seção 9: o que muda na página inicial (tarefa T5) ==========
+titulo('PRD 10, 9. A página inicial leva às páginas de produto');
+const SETA_BTN = /<svg class="seta"[^>]*aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"\/><\/svg>/;
+t('T5', '9.1 o botão de cada cartão de produto é um link para a página, o cartão continua clicável e o do simulador não muda', () => {
+  const cartoes = elementos(secao('produtos'), 'article', /class="cartao clicavel/), por = h3 => cartoes.find(c => elementos(c.html, 'h3')[0].txt === h3);
+  const quer = [['Projeto 2050', '/assinatura/', 'Conhecer a assinatura'], ['Consultoria Global', '/consultoria-global/', 'Conhecer a Consultoria'], ['Jovem 2050', '/jovem-2050/', 'Conhecer o Jovem 2050']];
+  const sim = por('Simulador Sua vida global');
+  return cartoes.length === 4 && quer.every(([h3, href, rotulo]) => {
+    const c = por(h3), acao = c && { html: (c.html.match(/<div class="acao">([\s\S]*?)<\/div>/) || [, ''])[1] };
+    return !!acao && !/<button/.test(c.html) && elementos(acao.html, 'a').length === 1 && elementos(acao.html, 'a')[0].attrs.includes('class="link"') && atr(elementos(acao.html, 'a')[0].attrs, 'href') === href && elementos(acao.html, 'a')[0].txt === rotulo;
+  }) && !!sim && elementos(sim.html, 'a')[0].txt === 'Fazer meu planejamento global' && atr(elementos(sim.html, 'a')[0].attrs, 'href') === '#sim';
+});
+t('T5', '9.2 #projeto encurta: título, um parágrafo, o preço, o botão-link "Conhecer a assinatura" e a frase legal; saem os pilares e o desenho do método 20/50', () => {
+  const s = secao('projeto'), a = elementos(s, 'a', /class="btn/)[0];
+  return elementos(s, 'h2')[0].txt === '20 trilhas. Um plano até 2050.' && elementos(s, 'p', /class="txt/).length === 1 && elementos(s, 'p', /class="txt/)[0].txt.startsWith('Uma comunidade por assinatura que junta educação') &&
+    /class="preco[^"]*"><b class="num">R\$&nbsp;149<\/b><span>por mês · assinatura única · abre em breve<\/span>/.test(s) &&
+    !!a && atr(a.attrs, 'href') === '/assinatura/' && a.txt === 'Conhecer a assinatura' && SETA_BTN.test(a.html) && elementos(s, 'button').length === 0 &&
+    elementos(s, 'p', /class="legal/)[0].txt === 'O Projeto 2050 é educação e acompanhamento: não faz custódia, não executa ordens e não dá recomendação individual de investimento.' &&
+    !/pilares|class="metodo|class="seg|class="trilho|Academia 2050|7 de 20 trilhas|Valores de exemplo/.test(s) && /class="colagem/.test(s);
+});
+t('T5', '9.3 #consultoria encurta: título, subtítulo, o primeiro parágrafo e dois botões ("Conhecer a Consultoria" é link, "Quero aplicar" abre a janela); saem as três etapas e o segundo parágrafo', () => {
+  const s = secao('consultoria'), ps = elementos(s, 'p', /class="txt/), link = elementos(s, 'a', /class="btn/)[0], abre = elementos(s, 'button')[0];
+  return elementos(s, 'h2')[0].txt === 'Consultoria de planejamento patrimonial' && elementos(s, 'p', /class="sub2/)[0].txt === 'Do número ao plano de vida' &&
+    ps.length === 1 && ps[0].txt.startsWith('Para empresários e investidores com patrimônio a partir de R$ 1 milhão') &&
+    !!link && atr(link.attrs, 'href') === '/consultoria-global/' && link.txt === 'Conhecer a Consultoria' && SETA_BTN.test(link.html) &&
+    !!abre && abre.txt === 'Quero aplicar' && atr(abre.attrs, 'data-abrir') === 'consultoria' && atr(abre.attrs, 'type') === 'button' && elementos(s, 'button').length === 1 &&
+    !/<ol|class="etapas|Aplicação|Entrevista|Encontros|O simulador dá o número/.test(s);
+});
+t('T5', '9.4 nada na home abre a lista nem o Jovem; a janela da consultoria (o botão da seção e o do relatório) e o formulário do simulador ficam', () => {
+  const abrir = [...index.matchAll(/data-abrir="([^"]*)"/g)].map(m => m[1]);
+  return !abrir.includes('lista') && !abrir.includes('jovem') && abrir.length === 2 && abrir.every(a => a === 'consultoria') && /data-abrir="consultoria">Quero aplicar<\/button>/.test(index) &&
+    /ligarForm\("c-"/.test(index) && /function abrirLista\(/.test(cadastro) && /function abrirConsultoria\(/.test(cadastro);
+});
+t('T5', '9.5 o link "Conhecer o Projeto 2050" do relatório leva a /assinatura/, e nada na página leva mais a #projeto', () =>
+  /<a class="link" href="\/assinatura\/">Conhecer o Projeto 2050<span aria-hidden="true">\$\{SETA16\}<\/span><\/a>/.test(index) && !/href="#projeto"|href="\/#projeto"/.test(index));
+t('T5', '9.6 o rodapé traz Assinatura, Consultoria Global e Jovem 2050 antes de Dados', () => {
+  const fim = elementos(rodape, 'div', /class="rodape-fim"/)[0], ls = elementos(fim.html, 'a').map(a => [a.txt, atr(a.attrs, 'href')]);
+  return JSON.stringify(ls.slice(0, 6)) === JSON.stringify([['Assinatura', '/assinatura/'], ['Consultoria Global', '/consultoria-global/'], ['Jovem 2050', '/jovem-2050/'], ['Dados', '/dados/'], ['Dolarização', '/dolarizar-patrimonio/'], ['Blog', '/blog/']]);
+});
+t('T5', '9.7 a pergunta "O que é o Projeto 2050?" termina em "Os detalhes estão na página da assinatura." (com o link na tela, sem ele no FAQPage)', () => {
+  const d = elementos(secao('faq'), 'details').find(x => /<summary[^>]*>O que é o Projeto 2050\?<\/summary>/.test(x.html));
+  const q = grafo()['@graph'].find(n => n['@type'] === 'FAQPage').mainEntity.find(x => x.name === 'O que é o Projeto 2050?');
+  return !!d && !!q && /Os detalhes estão na <a href="\/assinatura\/">página da assinatura<\/a>\.<\/p>/.test(d.html) && q.acceptedAnswer.text.endsWith(' Os detalhes estão na página da assinatura.') && !/href/.test(q.acceptedAnswer.text);
+});
+t('T5', '9.8 o nó Service dos dados estruturados aponta para /consultoria-global/', () => {
+  const sv = grafo()['@graph'].find(n => n['@type'] === 'Service');
+  return sv.url === 'https://www.projeto2050.com/consultoria-global/';
 });
 
 console.log('\n' + (feitos - falhas) + ' de ' + feitos + ' passaram' + (so ? ' (só ' + so + ')' : '') + '.');

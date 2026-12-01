@@ -1,6 +1,6 @@
 /**
  * Gera a tabela dos destinos de "Como a conta é feita" (PRD 7, seção 4) a partir do próprio index.html.
- * Lê o objeto PAISES e o CONFIG, monta o <details class="tabela"> e o escreve entre os marcadores
+ * Lê o objeto PAISES (do index.html) e o CONFIG (de js/config.js), monta o <details class="tabela"> e o escreve entre os marcadores
  * <!-- TABELA-DESTINOS-INICIO --> e <!-- TABELA-DESTINOS-FIM -->. Nenhum número é digitado à mão.
  *
  * Uso:  node _ferramentas/gerar_tabela_destinos.js
@@ -20,7 +20,8 @@ const OWID = 'https://ourworldindata.org/grapher/gdp-price-levels-relative-to-th
 const CC = 'https://creativecommons.org/licenses/by/4.0/deed.pt-br';
 
 function montar(html, eol) {
-  const CONFIG = bloco(html, 'CONFIG'), PAISES = bloco(html, 'PAISES');
+  // o CONFIG mora em js/config.js (PRD 10, seção 8); um texto que traga o próprio CONFIG vale no lugar dele
+  const CONFIG = bloco(/const CONFIG = /.test(html) ? html : fs.readFileSync(path.join(__dirname, '..', 'js', 'config.js'), 'utf8'), 'CONFIG'), PAISES = bloco(html, 'PAISES');
   const linhas = Object.values(PAISES)
     .map(([nome, , nivel]) => ({ nome, nivel, mes: CUSTO / CONFIG.PPC * nivel }))
     .sort((a, b) => a.mes - b.mes || a.nome.localeCompare(b.nome, 'pt-BR'));

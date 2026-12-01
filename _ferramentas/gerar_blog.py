@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Gerador do blog do Projeto 2050 (PRD 8).
 
-Lê _artigos/*.md, _paginas/*.md (as páginas próprias do PRD 9, que podem não existir), os modelos de _modelos/ e, do
-index.html, o menu, o rodapé, o CONFIG, o PAISES e o dateModified.
+Lê _artigos/*.md, _paginas/*.md (as páginas próprias do PRD 9 e as de produto do PRD 10, que podem não existir), os modelos de
+_modelos/ e, do index.html, o menu, o rodapé, o PAISES, as colagens dos cartões e o dateModified e, de js/config.js, o CONFIG.
 Escreve a pasta blog/ (dona dela: apaga e escreve de novo), /<slug>/index.html de cada página (só escreve, nunca apaga) e o
 sitemap.xml. Nunca escreve no index.html, robots.txt, 404.html, css/, img/, _artigos/ nem _paginas/.
 
 Uso: python -X utf8 _ferramentas/gerar_blog.py          (de qualquer pasta; a raiz é a do repositório)
 Sai com código 1 e escreve nada quando há recusa (PRD 8, seção 8.4).
 """
+import hashlib
 import html
 import json
 import math
@@ -83,6 +84,11 @@ BLOCOS_PAGINA = ('destinos', 'destinos-frases')   # só valem em página própri
 GASTOS_DESTINOS = (10000, 20000, 30000)   # a tabela é a de R$ 20 mil; as frases e a regra do número digitado usam os três (PRD 9, 5.2 e 5.3)
 TITULO_FRASES = 'O que a tabela mostra?'
 OBRIGATORIOS_PAGINA = ['titulo', 'slug', 'trilha', 'descricao', 'resposta', 'publicado', 'atualizado', 'revisao']
+# a página de produto (PRD 10, seção 10): o mesmo cabeçalho, sem a resposta curta e com os textos fixos da abertura
+OBRIGATORIOS_PRODUTO = ['titulo', 'slug', 'trilha', 'descricao', 'rotulo', 'h1_forte', 'h1_virada', 'selo', 'botao', 'colagem', 'cadastro',
+                        'publicado', 'atualizado', 'revisao']
+CADASTROS = ('lista', 'consultoria', 'jovem')
+BLOCOS_PRODUTO = ('abertura', 'pontos', 'metodo', 'cadastro')   # só valem no modelo de produto
 SLUG_PAGINA = r'[a-z0-9]+(-[a-z0-9]+)*'   # sem "--": o slug vai dentro de um comentário HTML
 # a marca que o modelo pagina.html deixa na página; é ela que diz que a pasta é do gerador (PRD 9, 8.3)
 MARCA = re.compile(r'﻿?<!doctype html>\r?\n<!-- gerado-por: _ferramentas/gerar_blog\.py, pagina: (%s)\.' % SLUG_PAGINA)   # só vale na linha logo depois do doctype
@@ -187,6 +193,7 @@ class Site:
     aviso_legal: str
     date_modified: str
     og_alt: str
+    colagens: dict = None   # {'col-mala': (estilo, papel pardo, texto alternativo)}, lidas dos cartões da página inicial
     raiz: Path = None
 
     @property
@@ -199,10 +206,11 @@ class Site:
     def retirada(self): return float(self.config['RETIRADA_MES'])
 
 
-def ler_config(idx):
-    m = re.search(r'const CONFIG = \{(.*?)\n\};', idx, re.S)
+def ler_config(cfg_js):
+    """O bloco CONFIG, que mora em js/config.js (PRD 10, seção 8); o index.html e as páginas de produto o carregam de lá."""
+    m = re.search(r'const CONFIG = \{(.*?)\n\};', cfg_js, re.S)
     if not m:
-        raise ErroSite('index.html: não achei o bloco CONFIG.')
+        raise ErroSite('js/config.js: não achei o bloco CONFIG.')
     cfg, textos = {}, set()
     for l in re.finditer(r"""^[ \t]*([A-Z_0-9]+):[ \t]*(?:"([^"]*)"|'([^']*)'|([^,\n]*?))[ \t]*(?:,|//|$)""", m.group(1), re.M):
         cfg[l.group(1)] = next(g for g in l.groups()[1:] if g is not None).strip()
@@ -210,12 +218,12 @@ def ler_config(idx):
             textos.add(l.group(1))
     for k in ('CAMBIO', 'PPC', 'RETORNO_REAL_ANO', 'RETIRADA_MES'):
         if k not in cfg:
-            raise ErroSite('index.html: falta CONFIG.%s.' % k)
+            raise ErroSite('js/config.js: falta CONFIG.%s.' % k)
         if not re.fullmatch(r'\d+(\.\d+)?', cfg[k]):
-            raise ErroSite('index.html: CONFIG.%s precisa ser um número escrito por inteiro (achei "%s"), e não uma conta nem notação científica.' % (k, cfg[k]))
+            raise ErroSite('js/config.js: CONFIG.%s precisa ser um número escrito por inteiro (achei "%s"), e não uma conta nem notação científica.' % (k, cfg[k]))
     for k in ('CONTA_GLOBAL_URL', 'LIVRO_URL', 'POLITICA_URL', 'NEWSLETTER_URL'):
         if k in cfg and k not in textos:
-            raise ErroSite('index.html: CONFIG.%s precisa ser um texto entre aspas (achei "%s").' % (k, cfg[k]))
+            raise ErroSite('js/config.js: CONFIG.%s precisa ser um texto entre aspas (achei "%s").' % (k, cfg[k]))
     return cfg
 
 
@@ -281,16 +289,26 @@ def ler_rodape(idx, cfg):
     return redes, perfis, ano.group(1), legal.group(1)
 
 
+def ler_colagens(idx):
+    """A colagem de cada cartão de produto da página inicial: o estilo, o papel pardo e o texto alternativo. A página de produto usa a mesma."""
+    rx = (r'<div class="cartao-v"[^>]*>\s*<figure class="colagem[^"]*" style="([^"]*)">\s*<img class="col-pardo" src="img/([^"]+)"[^>]*>\s*'
+          r'<img class="col-obj" src="img/([^"]+)\.webp" alt="([^"]*)"')
+    return {m.group(3): (m.group(1), m.group(2), html.unescape(m.group(4))) for m in re.finditer(rx, idx)}
+
+
 def ler_site(raiz):
     idx = (raiz / 'index.html').read_text(encoding='utf-8')
-    cfg = ler_config(idx)
+    cfg_js = raiz / 'js' / 'config.js'
+    if not cfg_js.exists():
+        raise ErroSite('js/config.js: o arquivo não existe (o CONFIG saiu do index.html para ele).')
+    cfg = ler_config(cfg_js.read_text(encoding='utf-8'))
     redes, perfis, ano, legal = ler_rodape(idx, cfg)
     dm = re.search(r'"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})', idx)
     if not dm:
         raise ErroSite('index.html: não achei o dateModified do bloco de dados estruturados.')
     alt = re.search(r'<meta property="og:image:alt" content="([^"]*)"', idx)
     return Site(cfg, ler_paises(idx), set(re.findall(r'\bid="([^"]+)"', idx)), ler_menu(idx), redes, perfis, ano, legal, dm.group(1),
-                alt.group(1) if alt else '', raiz)
+                alt.group(1) if alt else '', ler_colagens(idx), raiz)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -326,6 +344,52 @@ def comparar_tokens(index_html, site_css):
                 dif.append('%s%s falta no index.html (css/site.css=%s)' % (nome, onde, b[ctx][nome]))
             elif a[ctx][nome] != b[ctx][nome]:
                 dif.append('%s%s mudou: index.html=%s, css/site.css=%s' % (nome, onde, a[ctx][nome], b[ctx][nome]))
+    return dif
+
+
+MARCA_REGRAS = 'páginas de produto: regras copiadas do index.html'   # o comentário que abre a seção copiada do css/site.css
+
+
+def regras_de(css):
+    """Cada regra de primeiro nível (e cada @media, @supports ou @keyframes inteiro) do CSS, sem comentário e com o espaço normalizado."""
+    css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+    regras, i = [], 0
+    while i < len(css):
+        if css[i].isspace():
+            i += 1
+            continue
+        j, prof = i, 0
+        while j < len(css):
+            if css[j] == '{':
+                prof += 1
+            elif css[j] == '}':
+                prof -= 1
+                if prof == 0:
+                    j += 1
+                    break
+            j += 1
+        regras.append(re.sub(r'\s+', ' ', css[i:j]).strip())
+        i = j
+    return regras
+
+
+def secao_copiada(site_css):
+    """As regras da seção do css/site.css que abre em MARCA_REGRAS (o comentário inteiro), ou None se a seção não existe."""
+    i = site_css.find(MARCA_REGRAS)
+    return regras_de(site_css[site_css.rfind('/*', 0, i):]) if i >= 0 else None
+
+
+def comparar_regras(index_html, site_css):
+    """Lista de diferenças entre as regras copiadas para o css/site.css (a seção que abre em MARCA_REGRAS) e as do index.html."""
+    copiadas = secao_copiada(site_css)
+    if copiadas is None:
+        return ['css/site.css: falta a seção "%s".' % MARCA_REGRAS]
+    casa = regras_de('\n'.join(re.findall(r'<style>(.*?)</style>', index_html, re.S)))
+    seletor = lambda r: r.split('{')[0].strip()
+    dif = ['%s: a regra do css/site.css é diferente da do index.html, ou não existe mais lá' % seletor(r) for r in copiadas if r not in casa]
+    donos = {seletor(r) for r in copiadas if not r.startswith('@')}
+    dif += ['%s: o index.html tem uma regra que o css/site.css não copiou (%s)' % (seletor(r), r[:60]) for r in casa
+            if not r.startswith('@') and seletor(r) in donos and r not in copiadas]
     return dif
 
 
@@ -620,6 +684,15 @@ class Artigo:
     trilha: str = ''
     descricao: str = ''
     continue_: list = field(default_factory=list)   # os slugs de artigo do "Continue lendo" fixo da página
+    modelo: str = ''                           # 'produto' (PRD 10) ou '' (a página do PRD 9)
+    rotulo: str = ''
+    h1_forte: str = ''
+    h1_virada: str = ''
+    selo: str = ''
+    botao: str = ''
+    colagem: str = ''
+    cadastro: str = ''
+    abertura: str = ''                         # o parágrafo do bloco abertura
 
     @property
     def utm(self):
@@ -680,7 +753,11 @@ def ler_artigo(caminho, raiz, pagina=False):
     def campo(nome):
         a.recusa('falta o campo %s, ou a data %s não está em AAAA-MM-DD.' % (nome, nome))
 
-    for nome in (OBRIGATORIOS_PAGINA if pagina else OBRIGATORIOS):
+    modelo = str(h.get('modelo') or '').strip() if pagina else ''
+    if modelo and modelo != 'produto':
+        a.recusa('o campo modelo só aceita produto.')
+    a.modelo = 'produto' if modelo == 'produto' else ''
+    for nome in (OBRIGATORIOS_PRODUTO if a.modelo else OBRIGATORIOS_PAGINA if pagina else OBRIGATORIOS):
         v = h.get(nome)
         if nome in ('publicado', 'atualizado'):
             d = para_a_data(v)
@@ -699,7 +776,9 @@ def ler_artigo(caminho, raiz, pagina=False):
         campo('atualizado')
 
     fontes = h.get('fontes')
-    if pagina and fontes in (None, '', []):
+    if a.modelo and (fontes not in (None, '', []) or h.get('continue') not in (None, '', [])):
+        a.recusa('a página de produto não leva fontes nem continue.')
+    elif pagina and fontes in (None, '', []):
         pass   # PRD 9, 4.1: a página pode não ter fontes
     elif not isinstance(fontes, list) or not fontes:
         campo('fontes')
@@ -743,11 +822,15 @@ def ler_artigo(caminho, raiz, pagina=False):
         valida_pagina(a, h.get('continue'))
 
     # os textos que as regras T1 a T7 leem: cabeçalho e corpo, sem endereço
-    for nome in (('descricao', 'trilha', 'resposta', 'mudanca') if pagina else ('resumo', 'resposta', 'numero', 'mudanca', 'capa_alt')):
+    for nome in (('descricao', 'trilha', 'resposta', 'mudanca') + (('rotulo', 'h1_forte', 'h1_virada', 'selo', 'botao') if a.modelo else ())
+                 if pagina else ('resumo', 'resposta', 'numero', 'mudanca', 'capa_alt')):
         a.textos.append((getattr(a, nome), False))
     a.textos.append((a.titulo, True))
     for p in a.perguntas:
-        a.textos += [(p['pergunta'], True), (p['resposta'], False)]
+        # na página de produto a resposta pode levar link [texto](/endereço/): o endereço não é texto, e o link entra na conferência de links
+        a.textos += [(p['pergunta'], True), (tira_markdown(p['resposta']) if a.modelo else p['resposta'], False)]
+        if a.modelo:
+            a.links += re.findall(r'\]\(([^)]+)\)', p['resposta'])
     for f in a.fontes:
         a.textos.append((f['nome'], False))
 
@@ -771,6 +854,8 @@ def valida_pagina(a, continue_):
         n = len(getattr(a, nome))
         if getattr(a, nome) and not lo <= n <= hi:
             a.recusa('o campo %s precisa ter de %d a %d caracteres, e tem %d.' % (nome, lo, hi, n))
+    if a.cadastro and a.cadastro not in CADASTROS:
+        a.recusa('o campo cadastro precisa ser lista, consultoria ou jovem.')
     n = palavras(a.resposta)
     if a.resposta and not 40 <= n <= 60:
         a.recusa('o campo resposta precisa ter de 40 a 60 palavras, e tem %d.' % n)
@@ -791,16 +876,16 @@ def ler_corpo(a, corpo):
     E5 = 'o corpo fora do formato do PRD 8, seção 7.2.'
     linhas = corpo.split('\n')
     prosa, i = [], 0
-    ids = {'conteudo'} | ({'perguntas-frequentes'} if a.perguntas else set())   # os ids que o modelo e o bloco de perguntas já usam
+    ids = {'conteudo'} | ({'perguntas-frequentes'} if a.perguntas else set()) | ({'cadastro'} if a.modelo else set())   # os ids que o modelo e o bloco de perguntas já usam
 
-    def abre_h2(t):
+    def abre_h2(t, *partes):
         id_ = sem_acento(t) or 'secao'
         base, n = id_, 2
         while id_ in ids:
             id_ = '%s-%d' % (base, n); n += 1
         ids.add(id_)
         a.h2s.append((t, id_))
-        a.nodes.append(('h2', t, id_))
+        a.nodes.append(('h2', t, id_) + partes)
 
     def fecha_prosa():
         if any(l.strip() for l in prosa):
@@ -811,6 +896,8 @@ def ler_corpo(a, corpo):
                 a.textos.append((tira_markdown(re.sub(r'(?m)^[ \t]*(?:>[ \t]?)+', '', par) if q else par), q))
             h = MD.convert(md)
             MD.reset()
+            if a.modelo and re.search(r'<(?!/?(?:p|a|strong|em)\b)[a-z]', h):
+                a.recusa('a página de produto aceita só parágrafos, com link e ênfase.')
             a.links += [html.unescape(x) for x in re.findall(r'<a\b[^>]*?\bhref="([^"]*)"', h)]
             a.imagens += [html.unescape(x) for x in re.findall(r'<img\b[^>]*?\bsrc="([^"]*)"', h)]
         prosa.clear()
@@ -825,17 +912,21 @@ def ler_corpo(a, corpo):
                 buf.append(linhas[j]); j += 1
             if j >= len(linhas):
                 a.recusa(E5); break
-            if nome not in BLOCOS + BLOCOS_PAGINA:
+            if nome not in BLOCOS + BLOCOS_PAGINA + BLOCOS_PRODUTO:
                 a.recusa(E5)
+            elif nome in BLOCOS_PRODUTO and not a.modelo:
+                a.recusa('o bloco %s só vale na página de produto (modelo: produto).' % nome)
+            elif a.modelo and nome not in BLOCOS_PRODUTO:
+                a.recusa('o bloco %s não vale na página de produto.' % nome)
             elif nome in BLOCOS_PAGINA and not a.eh_pagina:
                 a.recusa('o bloco %s só vale em página própria, e não em artigo.' % nome)
             else:
-                if nome in BLOCOS_PAGINA:
+                if nome in BLOCOS_PAGINA or nome == 'metodo':
                     d = {} if not any(l.strip() for l in buf) else None   # sem campo: o gerador monta tudo dos dados do index.html
                 else:
                     try:
                         d = yaml.load('\n'.join(buf), Loader=Carregador)
-                        if not isinstance(d, dict):
+                        if not isinstance(d, list if nome == 'pontos' else dict):
                             raise yaml.YAMLError('não é uma lista de campos')
                     except yaml.YAMLError:
                         d = None
@@ -849,9 +940,22 @@ def ler_corpo(a, corpo):
         if h2 or h3:
             fecha_prosa()
             t = (h2 or h3).group(1)
+            partes = ()
+            if a.modelo and h3:
+                a.recusa('a página de produto só tem seções ##.')
+            elif a.modelo:   # "Forte | virada" e, se a seção não segue o revezamento dos fundos, "{papel}" ou "{tinta}" no fim
+                m = re.fullmatch(r'(.+?)\s*\|\s*(.+?)(?:\s+\{(papel|tinta)\})?', t)
+                if m and not re.search(r'[{}]', m.group(1) + m.group(2)):
+                    partes, t = (m.group(1), m.group(2), m.group(3) or ''), m.group(1) + ' ' + m.group(2)
+                elif m or re.search(r'[{}]', t):
+                    a.recusa('o título da seção "%s" só aceita { } no fim e só como {papel} ou {tinta}, depois de uma virada.' % t)
+                    partes = (t, '', '')
+                else:
+                    a.recusa('o título da seção "%s" precisa de duas partes, a forte e a da virada, separadas por |.' % t)
+                    partes = (t, '', '')
             a.textos.append((t, True))
             if h2:
-                abre_h2(t)
+                abre_h2(t, *partes)
             else:
                 a.nodes.append(('h3', t))
         else:
@@ -880,6 +984,8 @@ def texto_do_corpo(a):
 
 def validar_blocos(a):
     """As regras de forma dos blocos (E6 e E7). Os destinos são conferidos depois, com o PAISES na mão (confere_destinos)."""
+    if a.modelo:
+        return validar_produto(a)
     blocos = [n for n in a.nodes if n[0] == 'bloco']
     cont = {b: [n for n in blocos if n[1] == b] for b in BLOCOS}
     def fora(b): a.recusa('o bloco %s está fora da regra da seção %s.' % (b, '8.2 do PRD 9' if b in BLOCOS_PAGINA else '7.2'))
@@ -927,6 +1033,72 @@ def validar_blocos(a):
                 a.textos += [(str(d['legenda']), False), (str(d['fonte']), False)] + [(str(c), False) for c in cols] + [(str(c), False) for l in linhas for c in l]
 
 
+def validar_produto(a):
+    """A forma do corpo da página de produto (PRD 10, seção 10): abertura, seções ## com texto, pontos e método, e o cadastro no fim."""
+    nos = a.nodes
+    de = lambda nome: [n for n in nos if n[0] == 'bloco' and n[1] == nome]
+    fora = lambda nome: a.recusa('o bloco %s está fora da regra da seção 10 do PRD 10.' % nome)
+    if len(de('abertura')) != 1 or not (nos and nos[0] is de('abertura')[0]):
+        a.recusa('a página de produto abre com um bloco abertura, um só.')
+    if len(de('cadastro')) != 1 or nos[-1] is not de('cadastro')[0]:
+        a.recusa('a página de produto fecha com um bloco cadastro, um só.')
+    if len(de('metodo')) > 1:
+        fora('metodo')
+    secao = None   # [o título, quantos itens tem]
+    vazia = lambda: a.recusa('a seção "%s" não tem texto nem bloco.' % secao[0][1])
+    for n in nos[1:-1]:
+        if n[0] == 'h2':
+            if secao and not secao[1]:
+                vazia()
+            secao = [n, 0]
+        elif secao is None:
+            a.recusa('o texto e os blocos da página de produto ficam dentro de uma seção, que abre com ## e o título em duas partes.')
+            break
+        else:
+            secao[1] += 1
+    if secao and not secao[1]:
+        vazia()
+    for _, nome, d, _ in (n for n in nos if n[0] == 'bloco'):
+        valores = d.items() if nome in ('abertura', 'cadastro') and isinstance(d, dict) else [kv for i in d for kv in i.items() if isinstance(i, dict)] if nome == 'pontos' and isinstance(d, list) else []
+        ruins = [k for k, v in valores if v is not None and not isinstance(v, str)]   # uma lista ou um número saía na página como Python
+        if ruins:
+            for campo in dict.fromkeys(ruins):
+                a.recusa('o campo %s do bloco %s precisa ser um texto.' % (campo, nome))
+        elif d is None:
+            fora(nome)
+        elif nome == 'abertura':
+            if set(d) != {'texto'} or not str(d['texto'] or '').strip():
+                fora(nome)
+            else:
+                a.abertura = str(d['texto']).strip()
+                a.textos.append((a.abertura, False))
+        elif nome == 'cadastro':
+            if not str(d.get('frase') or '').strip() or set(d) - {'frase', 'aviso'}:
+                fora(nome)
+            else:
+                a.textos += [(str(d[k]), False) for k in ('frase', 'aviso') if d.get(k)]
+        elif nome == 'pontos':
+            chaves = {frozenset(i) if isinstance(i, dict) else None for i in d}
+            tipo = 'rotulo' if chaves == {frozenset(('rotulo', 'nome', 'texto'))} else 'numero' if chaves == {frozenset(('numero', 'nome', 'texto'))} else None
+            if not d or not tipo or not all(str(v or '').strip() for i in d for v in i.values()):
+                fora(nome)
+            else:
+                a.textos += [(str(v), False) for i in d for v in i.values()]
+        elif nome == 'metodo' and d != {}:
+            fora(nome)
+
+
+def confere_produto(a, site):
+    if not a.modelo or not a.colagem:
+        return
+    if a.colagem not in site.colagens:
+        a.recusa('o campo colagem leva a %s, que não é a colagem de um cartão da página inicial.' % a.colagem)
+    else:
+        for img in (a.colagem + '.webp', site.colagens[a.colagem][1]):
+            if not (site.raiz / 'img' / img).is_file():
+                a.recusa('falta a imagem img/%s.' % img)
+
+
 def confere_destinos(a, site):
     for n in a.nodes:
         if n[0] == 'bloco' and n[1] == 'conta' and isinstance(n[2], dict) and (not isinstance(n[2].get('destino'), str) or n[2]['destino'] not in site.paises):
@@ -958,7 +1130,7 @@ class Mapa:
 
     def __init__(self, raiz, site, artigos, paginas=()):
         self.raiz, self.site = raiz, site
-        ids_de = lambda a: {i for _, i in a.h2s} | ({'perguntas-frequentes'} if a.perguntas else set())
+        ids_de = lambda a: {i for _, i in a.h2s} | ({'perguntas-frequentes'} if a.perguntas else set()) | ({'cadastro'} if a.modelo else set())
         self.ids = {a.slug: ids_de(a) for a in artigos if a.slug}
         self.proprias = {p.slug: ids_de(p) for p in paginas if p.slug}   # as páginas de _paginas/ desta rodada ainda não estão em disco
         self.categorias = categorias_com_pagina(artigos)
@@ -1028,10 +1200,14 @@ def confere_links(a, mapa):
 
 class Modelos:
     def __init__(self, raiz):
-        self.d = {n: Template((raiz / '_modelos' / (n + '.html')).read_text(encoding='utf-8')) for n in ('artigo', 'pagina', 'indice', 'categoria', 'cabecalho', 'rodape')}
+        for n in ('artigo', 'pagina', 'produto', 'indice', 'categoria', 'cabecalho', 'rodape'):
+            if not (raiz / '_modelos' / (n + '.html')).is_file():
+                raise ErroSite('_modelos/%s.html: o arquivo não existe.' % n)
+        self.d = {n: Template((raiz / '_modelos' / (n + '.html')).read_text(encoding='utf-8')) for n in ('artigo', 'pagina', 'produto', 'indice', 'categoria', 'cabecalho', 'rodape')}
+        self.css = {'v_' + n: versao_arq(raiz, 'css/%s.css' % n) for n in ('site', 'blog', 'produto')}   # o ?v= dos <link> dos modelos
 
     def __call__(self, _modelo, **v):
-        return self.d[_modelo].substitute(**v)
+        return self.d[_modelo].substitute(**self.css, **v)
 
 
 def menu_html(site, atual=True):
@@ -1048,6 +1224,7 @@ def cabecalho_html(m, site, botao, atual=True):
 
 def rodape_html(m, site):
     fim = ['<span>© <span id="ano">%s</span> Tiago Piassum · Projeto 2050</span>' % site.ano,
+           '<a href="/assinatura/">Assinatura</a>', '<a href="/consultoria-global/">Consultoria Global</a>', '<a href="/jovem-2050/">Jovem 2050</a>',
            '<a href="/dados/">Dados</a>', '<a href="/dolarizar-patrimonio/">Dolarização</a>', '<a href="/blog/">Blog</a>']
     pol = site.config.get('POLITICA_URL')
     if pol:
@@ -1125,7 +1302,7 @@ def dados_pagina(p, site):
                       'dateModified': p.atualizado.isoformat()})
     grafo.append(no_migalhas([('Início', SITE + '/'), (p.trilha, None)]))
     if p.perguntas:
-        grafo.append(no_faq(p.perguntas))
+        grafo.append(no_faq([{**q, 'resposta': tira_markdown(q['resposta'])} for q in p.perguntas] if p.modelo else p.perguntas))
     return json_ld(grafo)
 
 
@@ -1235,6 +1412,118 @@ def pagina_propria(m, site, p, artigos, tem_cat, colagem, previa):
              continue_lendo=html_continue([por_slug[s] for s in p.continue_], tem_cat), rodape=rodape_html(m, site))
 
 
+FIO_CURVAS = {'a': 'M0,20 C333,4 667,36 1000,20', 'b': 'M0,20 C333,36 667,4 1000,20', 'c': 'M0,20 C250,8 750,8 1000,20'}
+JS_COMUNS = ('movimento', 'config', 'cadastro')
+
+
+def versao_arq(raiz, rel):
+    """Os 8 primeiros caracteres do sha256 de js/<nome>.js ou css/<nome>.css (sem diferença de fim de linha): o ?v= dos <script src> e <link>, para o cache não servir arquivo velho."""
+    arq = Path(raiz) / rel
+    if not arq.is_file():
+        raise ErroSite('%s: o arquivo não existe.' % rel)
+    return hashlib.sha256(arq.read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:8]
+
+
+def html_fio(onda):
+    return ('<div class="fio rev" data-fio="corre" data-onda="%s" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none">'
+            '<path pathLength="1" d="%s"/></svg></div>' % (onda, FIO_CURVAS[onda]))
+
+
+def html_titulo(forte, virada, tag='h2', id_=None):
+    return '<%s class="titulo rev"%s><span class="t-forte">%s</span> <span class="t-virada">%s</span></%s>' % (
+        tag, ' id="%s"' % id_ if id_ else '', esc(forte), esc(virada), tag)
+
+
+def html_botao_cadastro(p):
+    return '<button type="button" class="btn rev" data-abrir="%s"><span>%s</span>%s</button>' % (p.cadastro, esc(p.botao), SETA % (18, 18))
+
+
+def html_abertura(site, p):
+    estilo, pardo, alt = site.colagens[p.colagem]
+    (ow, oh), (pw, ph) = tamanho(site.raiz / 'img' / (p.colagem + '.webp')), tamanho(site.raiz / 'img' / pardo)
+    return ('<section class="bloco p-topo" data-fundo="tinta">'
+            '<nav class="p-trilha" aria-label="Trilha"><a href="/">Início</a><span aria-hidden="true">/</span><span aria-current="page">%s</span></nav>'
+            '<div class="p-abre"><div class="cartao-v p-col" data-fundo="tinta"><figure class="colagem rev" style="%s">'
+            '<img class="col-pardo" src="/img/%s" alt="" width="%d" height="%d" decoding="async">'
+            '<img class="col-obj" src="/img/%s.webp" alt="%s" width="%d" height="%d" decoding="async"></figure></div>'
+            '<div class="p-txt"><div class="rotulo"><span>%s</span></div>%s<p class="txt rev">%s</p><span class="p-selo rev">%s</span>%s</div></div>%s</section>'
+            % (esc(p.trilha), attr(estilo), pardo, pw, ph, p.colagem, attr(alt), ow, oh, esc(p.rotulo), html_titulo(p.h1_forte, p.h1_virada, 'h1'),
+               esc(p.abertura), esc(p.selo), html_botao_cadastro(p), html_fio('c')))
+
+
+def html_pontos(itens):
+    if 'rotulo' in itens[0]:
+        lis = ''.join('<li><span class="k">%s</span><span><b>%s</b><span>%s</span></span></li>' % (esc(i['rotulo']), esc(i['nome']), esc(i['texto'])) for i in itens)
+        return '<ul class="pilares rev">%s</ul>' % lis
+    lis = ''.join('<li><span class="n">%s</span><b>%s</b><span>%s</span></li>' % (esc(i['numero']), esc(i['nome']), esc(i['texto'])) for i in itens)
+    return '<ol class="etapas rev">%s</ol>' % lis
+
+
+def html_metodo():
+    """O desenho 20/50 da página inicial, com os mesmos valores de exemplo (PRD 10, seção 5)."""
+    seg = '<i class="on"></i>' * 7 + '<i></i>' * 13
+    return ('<div class="metodo rev" aria-label="Método 20/50, com valores de exemplo">'
+            '<div class="metodo-c"><div class="n">20<span>Formação</span></div><div class="medida"><div class="seg" role="img" aria-label="Exemplo: 7 de 20 trilhas concluídas">%s</div>'
+            '<span class="medida-v num" aria-hidden="true">7 de 20 trilhas</span></div><p>Trilhas concluídas de 20. Mede o que você aprendeu e praticou.</p></div>'
+            '<div class="metodo-c"><div class="n">50<span>Patrimônio</span></div><div class="medida"><div class="trilho" role="img" aria-label="Exemplo: 21%% da meta"><i></i></div>'
+            '<span class="medida-v num" aria-hidden="true">21%% da meta</span></div><p>Patrimônio atual comparado à sua meta para 2050, em valores de hoje.</p></div>'
+            '<p class="exemplo">Valores de exemplo.</p></div>' % seg)
+
+
+def html_texto(site, p, md):
+    return corpo_inline(site, p, md).replace('<p>', '<p class="txt">')
+
+
+def corpo_produto(site, p):
+    """A abertura, as seções ## (fundo que alterna, fio que gira entre a, b e c), as perguntas e o cadastro (PRD 10, seção 4)."""
+    secoes = []
+    for n in p.nodes[1:-1]:   # a abertura e o cadastro são o primeiro e o último
+        if n[0] == 'h2':
+            secoes.append((n, []))
+        else:
+            secoes[-1][1].append(n)
+    partes, tom, onda = [html_abertura(site, p)], 'tinta', 'c'
+    alterna = lambda x: 'papel' if x == 'tinta' else 'tinta'
+    for i, (h, itens) in enumerate(secoes, 1):
+        tem_metodo = any(n[0] == 'bloco' and n[1] == 'metodo' for n in itens)
+        tom = h[5] or ('tinta' if tem_metodo else alterna(tom))   # o método é desenhado para a tinta
+        onda = 'abc'[('abc'.index(onda) + 1) % 3]
+        dentro, k = [], 0
+        while k < len(itens):
+            n = itens[k]
+            if n[0] == 'prosa':
+                dentro.append('<div class="p-corpo rev">%s</div>' % html_texto(site, p, n[1]))
+            elif n[1] == 'pontos':
+                dentro.append(html_pontos(n[2]))
+            else:   # o método, com o texto que vem depois dele ao lado
+                texto = []
+                while k + 1 < len(itens) and itens[k + 1][0] == 'prosa':
+                    k += 1
+                    texto.append(html_texto(site, p, itens[k][1]))
+                dentro.append('<div class="duo alto">%s<div class="duo-c rev">%s</div></div>' % (html_metodo(), ''.join(texto)))
+            k += 1
+        partes.append('<section class="bloco p-sec" data-fundo="%s"><div class="rotulo"><span>%s</span><span>%02d</span></div>%s%s%s</section>'
+                      % (tom, esc(p.rotulo), i, html_titulo(h[3], h[4], 'h2', h[2]), ''.join(dentro), html_fio(onda)))
+    if p.perguntas:
+        tom = alterna(tom)
+        its = ''.join('<details%s><summary>%s</summary><p>%s</p></details>' % (' open' if i == 0 else '', esc(q['pergunta']), md_para_html(q['resposta']))
+                      for i, q in enumerate(p.perguntas))
+        partes.append('<section class="bloco p-sec" data-fundo="%s">%s<div class="faq rev">%s</div></section>'
+                      % (tom, html_titulo('Perguntas', 'frequentes', 'h2', 'perguntas-frequentes'), its))
+    d = p.nodes[-1][2]
+    partes.append('<section class="bloco p-sec p-fim" id="cadastro" data-fundo="%s"><div class="p-corpo rev"><p class="txt forte">%s</p>%s%s</div></section>'
+                  % (alterna(tom), esc(d['frase']), html_botao_cadastro(p), '<p class="legal">%s</p>' % esc(d['aviso']) if d.get('aviso') else ''))
+    return '\n'.join(partes)
+
+
+def pagina_produto(m, site, p, previa, versoes):
+    """A página de produto (PRD 10): a cara da página inicial, com a janela de cadastro e os três scripts comuns."""
+    return m('produto', slug=p.slug, titulo_pagina=esc(p.titulo), descricao=attr(p.descricao), url='%s/%s/' % (SITE, p.slug), titulo=attr(p.titulo),
+             og_imagem=SITE + '/img/previa.jpg', og_largura=previa[0], og_altura=previa[1], og_alt=attr(site.og_alt), dados_estruturados=dados_pagina(p, site),
+             cabecalho=cabecalho_html(m, site, p.utm, atual=False), corpo=corpo_produto(site, p), rodape=rodape_html(m, site),
+             **{'v_' + k: v for k, v in versoes.items()})
+
+
 def chave_ordem(a):
     return (-a.publicado.toordinal(), a.titulo.casefold())
 
@@ -1303,6 +1592,7 @@ def gerar(raiz, hoje=None):
         paginas = [ler_artigo(f, raiz, True) for f in sorted((raiz / '_paginas').glob('*.md'))] if (raiz / '_paginas').is_dir() else []
         mapa = Mapa(raiz, site, artigos, paginas)
         for a in artigos + paginas:
+            confere_produto(a, site)
             confere_destinos(a, site)
             confere_links(a, mapa)
         res.recusas += confere_paginas(raiz, paginas, artigos)
@@ -1361,7 +1651,9 @@ def montar_paginas(raiz, site, modelos, paginas, artigos):
     if not paginas:
         return {}
     tem_cat, previa, colagem = bool(categorias_com_pagina(artigos)), tamanho(raiz / 'img' / 'previa.jpg'), colagem_de(raiz)
-    return {'%s/index.html' % p.slug: pagina_propria(modelos, site, p, artigos, tem_cat, colagem, previa) for p in paginas}
+    versoes = {k: versao_arq(raiz, 'js/%s.js' % k) for k in JS_COMUNS} if any(p.modelo for p in paginas) else {}
+    return {'%s/index.html' % p.slug: pagina_produto(modelos, site, p, previa, versoes) if p.modelo else pagina_propria(modelos, site, p, artigos, tem_cat, colagem, previa)
+            for p in paginas}
 
 
 def montar_blog(raiz, site, modelos, artigos):

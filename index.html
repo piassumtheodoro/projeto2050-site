@@ -442,6 +442,8 @@ section{position:relative}
 .preco{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
 .preco b{font-family:var(--serifa);font-weight:400;font-size:64px;line-height:1;letter-spacing:-.03em}
 .preco span{font-size:var(--t-apoio);color:var(--apoio)}
+.botoes{display:grid;gap:12px;width:100%}
+@media (min-width:760px){ .botoes{display:flex;flex-wrap:wrap} }
 @media (min-width:980px){
   .duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px}
   .duo.alto{align-items:start}
@@ -1264,7 +1266,7 @@ section{position:relative}
       "@id": "https://www.projeto2050.com/#consultoria",
       "name": "Consultoria Global",
       "serviceType": "Consultoria de planejamento patrimonial",
-      "url": "https://www.projeto2050.com/#consultoria",
+      "url": "https://www.projeto2050.com/consultoria-global/",
       "description": "Para empresários e investidores com patrimônio a partir de R$ 1 milhão que buscam clareza, estrutura e decisões alinhadas aos seus projetos de vida, dentro e fora do Brasil. Por aplicação, seguida de uma conversa individual com o Tiago.",
       "provider": {
         "@id": "https://www.projeto2050.com/#tiago"
@@ -1420,7 +1422,7 @@ section{position:relative}
           "name": "O que é o Projeto 2050?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro."
+            "text": "Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro. Os detalhes estão na página da assinatura."
           }
         },
         {
@@ -1438,14 +1440,7 @@ section{position:relative}
 </script>
 </head>
 <body>
-<script>
-/* Liga as animações (classe "mov") só se o aparelho não pede "reduzir movimento".
-   Para ver o movimento num aparelho com essa opção ligada, abra a página com ?movimento=1 no endereço. */
-(function(){var d=document.documentElement,q=location.search;
-var r=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
-if(/[?&]movimento=1(&|#|$)/.test(q))r=false;
-d.classList.add("js");if(!r)d.classList.add("mov");})();
-</script>
+<script src="/js/movimento.js?v=2721d149"></script>
 
 <header class="topo" data-fundo="tinta">
   <a class="marca" href="#inicio" aria-label="Tiago Piassum, início da página"><img src="img/tiago-avatar.webp" alt="" width="28" height="28" decoding="async"><span>Tiago Piassum</span></a>
@@ -1571,7 +1566,7 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
         <div class="cartao-c">
           <h3>Projeto 2050</h3>
           <p>20 trilhas de formação, o Plano de Voo até 2050, orçamento e patrimônio num só lugar e uma comunidade sem saldos à mostra.</p>
-          <div class="acao"><button type="button" class="link" data-abrir="lista">Entrar na lista de espera<span aria-hidden="true"><svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>
+          <div class="acao"><a class="link" href="/assinatura/">Conhecer a assinatura<span aria-hidden="true"><svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
         </div>
       </article>
       <article class="cartao clicavel rev">
@@ -1585,7 +1580,7 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
         <div class="cartao-c">
           <h3>Consultoria Global</h3>
           <p>Para empresários e investidores com patrimônio a partir de R$&nbsp;1 milhão que querem organizar a vida e o patrimônio em mais de uma moeda.</p>
-          <div class="acao"><button type="button" class="link" data-abrir="consultoria">Quero aplicar<span aria-hidden="true"><svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>
+          <div class="acao"><a class="link" href="/consultoria-global/">Conhecer a Consultoria<span aria-hidden="true"><svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
         </div>
       </article>
       <article class="cartao clicavel rev">
@@ -1599,7 +1594,7 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
         <div class="cartao-c">
           <h3>Jovem 2050</h3>
           <p>Formação para jovens de 12 a 25 anos se tornarem cidadãos globais e livres. Os pais assinam; o jovem usa.</p>
-          <div class="acao"><button type="button" class="link" data-abrir="jovem">Avise-me quando abrir<span aria-hidden="true"><svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>
+          <div class="acao"><a class="link" href="/jovem-2050/">Conhecer o Jovem 2050<span aria-hidden="true"><svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
         </div>
       </article>
       <article class="cartao largo rev" id="livro">
@@ -1618,34 +1613,15 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
   <section class="bloco" id="projeto" aria-labelledby="proj-titulo" data-fundo="tinta" data-menu="produtos">
     <div class="rotulo"><span>Projeto 2050</span></div>
     <div class="duo alto">
-      <div class="metodo rev" aria-label="Método 20/50, com valores de exemplo">
-        <div class="metodo-c">
-          <div class="n">20<span>Formação</span></div>
-          <div class="medida"><div class="seg" role="img" aria-label="Exemplo: 7 de 20 trilhas concluídas"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="medida-v num" aria-hidden="true">7 de 20 trilhas</span></div>
-          <p>Trilhas concluídas de 20. Mede o que você aprendeu e praticou.</p>
-        </div>
-        <div class="metodo-c">
-          <div class="n">50<span>Patrimônio</span></div>
-          <div class="medida"><div class="trilho" role="img" aria-label="Exemplo: 21% da meta"><i></i></div><span class="medida-v num" aria-hidden="true">21% da meta</span></div>
-          <p>Patrimônio atual comparado à sua meta para 2050, em valores de hoje.</p>
-        </div>
-        <p class="exemplo">Valores de exemplo. As duas medidas são independentes: concluir as 20 trilhas não significa atingir a liberdade financeira.</p>
-      </div>
+      <figure class="colagem duo-col rev" style="--giro:1.5deg;--pr:-6deg;--px:-8%;--py:14%;--ps:70%">
+        <img class="col-pardo" src="img/papel-pardo-a.webp" alt="" width="640" height="316" loading="lazy" decoding="async" onerror="this.remove()">
+        <img class="col-obj" src="img/col-estrada.webp" alt="Colagem de uma estrada reta até o horizonte, com um marco de pedra e uma pessoa de costas levando uma mala" width="655" height="417" loading="lazy" decoding="async" onerror="this.remove()">
+      </figure>
       <div class="duo-c">
-        <figure class="colagem duo-col rev" style="--giro:1.5deg;--pr:-6deg;--px:-8%;--py:14%;--ps:70%">
-          <img class="col-pardo" src="img/papel-pardo-a.webp" alt="" width="640" height="316" loading="lazy" decoding="async" onerror="this.remove()">
-          <img class="col-obj" src="img/col-estrada.webp" alt="Colagem de uma estrada reta até o horizonte, com um marco de pedra e uma pessoa de costas levando uma mala" width="655" height="417" loading="lazy" decoding="async" onerror="this.remove()">
-        </figure>
         <h2 class="titulo rev" id="proj-titulo"><span class="t-forte"><span class="hv">20</span> trilhas.</span> <span class="t-forte t-leve">Um plano até</span> <span class="t-virada g">2050.</span></h2>
         <p class="txt rev">Uma comunidade por assinatura que junta educação, um Plano de Voo de longo prazo, o seu patrimônio consolidado e os gastos do dia a dia. O resultado do simulador é o começo desse plano.</p>
-        <ul class="pilares rev">
-          <li><span class="k">Aprender</span><span><b>Academia 2050</b><span>20 trilhas com aulas curtas, quizzes, desafios e certificados.</span></span></li>
-          <li><span class="k">Planejar</span><span><b>Plano de Voo</b><span>Meta para 2050 em valores de hoje, aportes, três cenários e revisão mensal.</span></span></li>
-          <li><span class="k">Organizar</span><span><b>Orçamento e patrimônio</b><span>O orçamento do mês e o patrimônio consolidado, com Open Finance ou à mão.</span></span></li>
-          <li><span class="k">Evoluir junto</span><span><b>Comunidade</b><span>Grupos, eventos ao vivo e desafios, sem nenhum saldo à mostra.</span></span></li>
-        </ul>
         <div class="preco rev"><b class="num">R$&nbsp;149</b><span>por mês · assinatura única · abre em breve</span></div>
-        <button type="button" class="btn rev" data-abrir="lista"><span>Entrar na lista de espera</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <a class="btn rev" href="/assinatura/"><span>Conhecer a assinatura</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <p class="legal rev">O Projeto 2050 é educação e acompanhamento: não faz custódia, não executa ordens e não dá recomendação individual de investimento.</p>
       </div>
     </div>
@@ -1662,14 +1638,11 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
         <p class="sub2 rev">Do número ao plano de vida</p>
         <div class="rev">
           <p class="txt">Para empresários e investidores com patrimônio a partir de R$&nbsp;1 milhão que buscam clareza, estrutura e decisões alinhadas aos seus projetos de vida, dentro e fora do Brasil.</p>
-          <p class="txt">O simulador dá o número. A consultoria trata do que vem depois: onde viver, em que moeda manter o patrimônio e como organizar tudo até 2050.</p>
         </div>
-        <ol class="etapas">
-          <li class="rev"><span class="n">01</span><b>Aplicação</b><span>Um formulário curto sobre o seu momento e o que você quer resolver.</span></li>
-          <li class="rev"><span class="n">02</span><b>Entrevista</b><span>Uma conversa individual com o Tiago para avaliar perfil, desafios e encaixe.</span></li>
-          <li class="rev"><span class="n">03</span><b>Encontros</b><span>Encontros estratégicos e personalizados, com foco em planejamento patrimonial, organização financeira e decisões de alto impacto.</span></li>
-        </ol>
-        <button type="button" class="btn rev" data-abrir="consultoria"><span>Quero aplicar</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <div class="botoes">
+          <a class="btn rev" href="/consultoria-global/"><span>Conhecer a Consultoria</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <button type="button" class="btn rev" data-abrir="consultoria"><span>Quero aplicar</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
       </div>
     </div>
     <div class="fio rev" data-fio="corre" data-onda="b" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,36 667,4 1000,20"/></svg></div>
@@ -1869,7 +1842,7 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
       <details><summary>De onde vêm os dados?</summary><p>O nível de preços dos 65 destinos e a paridade de poder de compra do Brasil vêm do <a href="https://data.worldbank.org/indicator/PA.NUS.PPPC.RF" target="_blank" rel="noopener noreferrer">Banco Mundial</a>, Programa de Comparação Internacional (2024), via <a href="https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us" target="_blank" rel="noopener noreferrer">Our World in Data</a>. O câmbio de referência de R$&nbsp;5,40 é uma premissa fixa do simulador. A tabela com os 65 destinos está em <a href="#conta">Como a conta é feita</a>, e as demais premissas aparecem no relatório.</p></details>
       <details><summary>O simulador é gratuito mesmo?</summary><p>Sim. Você responde sete perguntas e vê a sua vida global na hora. Para liberar o relatório completo, com o plano mensal e as alavancas, pedimos seu nome e <span class="nq">e-mail</span>. O WhatsApp é opcional.</p></details>
       <details><summary>Isso é recomendação de investimento?</summary><p>Não. Tudo no Projeto 2050 é conteúdo educativo. O simulador tem hipóteses de retorno e de retirada que ficam à vista, e as posições do Tiago citadas aqui são de caráter geral. O Projeto 2050 não faz custódia, não executa ordens e não dá recomendação individual de investimento.</p></details>
-      <details><summary>O que é o Projeto 2050?</summary><p>Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro.</p></details>
+      <details><summary>O que é o Projeto 2050?</summary><p>Uma comunidade por assinatura com 20 trilhas de formação, o Plano de Voo até 2050, orçamento, patrimônio consolidado e comunidade. Abre em breve. Quem faz a simulação entra na lista de espera e recebe o aviso primeiro. Os detalhes estão na <a href="/assinatura/">página da assinatura</a>.</p></details>
       <details><summary>O que acontece com os meus dados?</summary><p>Usamos seu nome, <span class="nq">e-mail</span> e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Os dados ficam numa planilha do Google do Tiago Piassum, com uma cópia no sistema da Rivool, onde quem tem acesso à área de vendas vê a lista. Não vendemos seus dados. Para sair ou pedir a exclusão, responda qualquer <span class="nq">e-mail</span> do Projeto 2050. A <a href="/privacidade/">política de privacidade</a> explica o resto.</p></details>
     </div>
     <div class="fio rev" data-fio="corre" data-onda="b" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,36 667,4 1000,20"/></svg></div>
@@ -1904,6 +1877,9 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
   <div class="fio rev" data-fio="fim" data-onda="a" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,4 667,36 1000,20"/></svg></div>
   <div class="rodape-fim">
     <span>© <span id="ano">2026</span> Tiago Piassum · Projeto 2050</span>
+    <a href="/assinatura/">Assinatura</a>
+    <a href="/consultoria-global/">Consultoria Global</a>
+    <a href="/jovem-2050/">Jovem 2050</a>
     <a href="/dados/">Dados</a>
     <a href="/dolarizar-patrimonio/">Dolarização</a>
     <a href="/blog/">Blog</a>
@@ -1919,31 +1895,13 @@ d.classList.add("js");if(!r)d.classList.add("mov");})();
 <div class="toast" id="toast" role="status" hidden></div>
 
 
+<script src="/js/config.js?v=e38fd49e"></script>
+<script src="/js/cadastro.js?v=4bd66627"></script>
 <script>
 (function(){
 "use strict";
 
-/* ===== CONFIGURAÇÃO: edite só este bloco ===== */
-const CONFIG = {
-  ENDPOINT: "https://script.google.com/macros/s/AKfycbzx5rFXEl-zj0Bbe2Mu2nfc_7mu_Ty9dZHv-_YACLjeYYdsJq6os5KVjT07s-FunHGf/exec",   // App da Web do Apps Script ligado à planilha "Projeto 2050 · Leads" (apps-script.gs). Vazio = nada é salvo nem enviado por e-mail; o visitante não vê aviso, só o console do navegador registra.
-  ENVIA_EMAIL: true,       // deixe igual a ENVIAR_RESULTADO no Apps Script. Com false, a página deixa de prometer o relatório por e-mail.
-  WHATSAPP_GRUPO: "",      // link do grupo ou comunidade do lançamento (opcional)
-  CONSULTORIA_URL: "",     // se preenchido, "Quero aplicar" abre este link (formulário externo, WhatsApp ou agenda) em vez do formulário da página
-  CONSULTORIA_MIN_BRL: 1000000, // a partir deste valor investido, o relatório destaca a Consultoria Global
-  LIVRO_URL: "https://www.amazon.com.br/Declare-independ%C3%AAncia-matem%C3%A1tica-vidas-Brasil/dp/6586788072", // link do livro na Amazon. Vazio = o botão não aparece.
-  NEWSLETTER_URL: "",      // link da newsletter. Vazio = a linha não aparece no rodapé.
-  POLITICA_URL: "/privacidade/", // política de privacidade (recomendado pela LGPD)
-  SITE_NOME: "projeto2050.com", // endereço escrito no rodapé do relatório em PDF
-  CONTA_GLOBAL_URL: "https://rivool.finance/app/link-advisor/tiago-piassum",    // para onde vai o botão "Abra sua conta global" do PDF. Vazio = leva ao site acima.
-  META_PIXEL_ID: "",       // Pixel da Meta (opcional)
-  FONTES_ESTADOS: "",      // PREENCHA ANTES DE DIVULGAR: fonte dos índices de custo de vida por estado (Brasil e EUA)
-  CAMBIO: 5.40,            // R$ por US$
-  PPC: 2.49,               // R$ por dólar internacional (PPC do Brasil, Banco Mundial 2024)
-  RETORNO_REAL_ANO: 0.04,
-  RETIRADA_MES: 0.004,
-  ANO_ALVO: 2050
-};
-/* ============================================== */
+const Cadastro = window.Cadastro;   // o cadastro e o envio ao receptor ficam em js/cadastro.js; o CONFIG, em js/config.js
 
 /* ---------- dados (os mesmos do simulador do Projeto 2050) ---------- */
 const IDX_BR = {"SP":121.9,"MT":119.6,"RJ":118.4,"SC":116.8,"DF":114.2,"RS":112.5,"MS":110.3,"PR":108.7,"ES":106.1,"GO":104.9,"MG":103.6,"TO":102.2,"PA":101.5,"CE":99.4,"AP":97.8,"RR":96.3,"AM":95.1,"RO":94.6,"AC":93.2,"RN":91.8,"PE":90.5,"PB":89.9,"AL":89.1,"BA":88.4,"PI":87.2,"MA":85.6,"SE":83.0};
@@ -1976,15 +1934,11 @@ const OPC_CUSTO = [[5000,"R$ 5 mil"],[8000,"R$ 8 mil"],[12000,"R$ 12 mil"],[2000
 const OPC_INVEST = [[0,"Do zero"],[20000,"R$ 20 mil"],[100000,"R$ 100 mil"],[300000,"R$ 300 mil"],[1000000,"R$ 1 mi"]];
 const OPC_DOLAR = [[0,"Nada"],[5,"Menos de 10%"],[17.5,"10% a 25%"],[40,"Mais de 25%"]];
 const OPC_APORTE = [[0,"Ainda não"],[500,"R$ 500"],[1000,"R$ 1 mil"],[2000,"R$ 2 mil"],[4000,"R$ 4 mil"],[8000,"R$ 8 mil"]];
-const FAIXAS_PATRIMONIO = ["Até R$ 300 mil","De R$ 300 mil a R$ 1 milhão","De R$ 1 a 5 milhões","De R$ 5 a 20 milhões","Acima de R$ 20 milhões"];
 const ANO = new Date().getFullYear();
-const TEXTO_ACEITE = "Aceito receber meu plano e conteúdos do Projeto 2050 por e-mail e WhatsApp, e que meus dados fiquem também no sistema da Rivool, como explica a política de privacidade. Posso sair quando quiser.";
-const TEXTO_ACEITE_CONS = "Aceito ser contatado pela equipe do Tiago Piassum e pelo time da Rivool por e-mail e WhatsApp sobre a Consultoria Global. Posso sair quando quiser.";
 const TEXTO_DADOS = "Usamos seu nome, e-mail e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Suas respostas ficam guardadas para montar seu Plano de Voo quando você entrar. Os dados ficam numa planilha do Google do Tiago Piassum, com uma cópia no sistema da Rivool, onde quem tem acesso à área de vendas vê a lista. Não vendemos seus dados. Para sair ou pedir a exclusão, responda qualquer e-mail do Projeto 2050.";
 
 /* ---------- formatação ---------- */
-const $ = (q, el) => (el || document).querySelector(q);
-const $$ = (q, el) => Array.from((el || document).querySelectorAll(q));
+const { $, $$, esc, nq, digitos, VISTO, ler, gravar, evento, urlBase, TEXTO_ACEITE, contato, camposContato, campoAceite, ligarForm, payload, enviar } = Cadastro;
 const fmt = v => Math.round(v).toLocaleString("pt-BR");
 const usd = v => "US$\u00a0" + fmt(v);
 const brl = v => "R$\u00a0" + fmt(v);
@@ -1998,14 +1952,9 @@ const pct = v => Math.round(v*100) + "%";
 const pctCfg = v => (v*100).toLocaleString("pt-BR") + "%";
 const cambioTxt = () => "R$\u00a0" + CONFIG.CAMBIO.toLocaleString("pt-BR",{minimumFractionDigits:2});
 const arred = (v, passo) => Math.round(v/passo)*passo;
-const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const digitos = t => String(t || "").replace(/\D/g, "");
-const nq = t => String(t).replace(/e-mail/g, '<span class="nq">e-mail</span>');   // na tela, "e-mail" não parte no hífen; o texto enviado com o lead segue puro
 const SETA = '<svg class="seta" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const SETA16 = SETA.replace('width="18" height="18"', 'width="16" height="16"');
-const FECHAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const VOLTA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
-const VISTO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const reduz = !document.documentElement.classList.contains("mov");   // decidido no script do início do <body>
 
 /* ---------- modelo (o mesmo do simulador original) ---------- */
@@ -2030,99 +1979,41 @@ function calcular(x){
 }
 
 /* ---------- estado (o navegador pode bloquear o armazenamento; a página funciona sem ele) ---------- */
-function loja(tipo){ return tipo === "sessao" ? window.sessionStorage : window.localStorage; }
-function ler(k, tipo){ try{ return JSON.parse(loja(tipo).getItem(k) || "null"); }catch(e){ return null; } }
-function gravar(k, v, tipo){ try{ loja(tipo).setItem(k, JSON.stringify(v)); }catch(e){} }
 const PADRAO = { uf:"", custo:null, custoOutro:false, chute:null, pais:"", st:"FL", age:35, ret:60, investido:null, investidoOutro:false, dolar:null, aporte:null, aporteOutro:false, alav:{mais:false, anos:false, regua:false} };
 let s = Object.assign({}, PADRAO, ler("p2050_sim", "sessao") || {});
 s.alav = Object.assign({}, PADRAO.alav, s.alav || {});
 if (s.pais && !PAISES[s.pais]) s.pais = "";
-const leadSalvo = ler("p2050_lead") || {};
-// Aceites: a lista dos textos que a pessoa marcou, na ordem, sem repetição. O formato anterior guardava um só (aceiteTexto); contato de antes do texto (aceite: true) fica sem aceite e marca de novo.
-const aceitesDe = c => Array.isArray(c.aceites) ? c.aceites : c.aceiteTexto ? [c.aceiteTexto] : [];
-const comAceite = (lista, texto) => lista.includes(texto) ? lista : [...lista, texto];
-let contato = Object.assign({}, leadSalvo.contato);
-contato.aceites = aceitesDe(contato);
-let leadId = leadSalvo.id || null;
-// Chave secreta deste navegador: o receptor só deixa escrever na linha de quem a manda. O id vai no link de compartilhar; a chave nunca vai.
-// Começa com letra, para a planilha não ler como número. Sem crypto no navegador, vale o sorteio comum: a página não pode parar por isso.
-const novaChave = () => { try{ return "k" + Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join(""); }catch(e){ return "k" + (Math.random().toString(36) + Math.random().toString(36) + Math.random().toString(36)).replace(/[^a-z0-9]/g, "").slice(0, 32); } };
-const leadChave = leadSalvo.chave || novaChave();
-if (leadId && !leadSalvo.chave) gravar("p2050_lead", Object.assign({}, leadSalvo, { chave: leadChave }));
 let envio = null, ultimaSimEnviada = "", pdfAvisado = false;
 function salvar(){ gravar("p2050_sim", s, "sessao"); }
 
-/* ---------- origem do visitante ---------- */
-const origem = (function(){
-  let q = {}; try{ q = Object.fromEntries(new URLSearchParams(location.search)); }catch(e){}
-  const agora = { utm_source:q.utm_source||"", utm_medium:q.utm_medium||"", utm_campaign:q.utm_campaign||"", utm_content:q.utm_content||"", ref:q.ref||"", indicado_por:q.ref_lead||"", referrer:document.referrer||"" };
-  const primeira = ler("p2050_origem");
-  if (!primeira && (agora.utm_source || agora.ref || agora.indicado_por)) gravar("p2050_origem", agora);
-  return primeira || agora;
-})();
-
-/* ---------- Pixel da Meta (opcional) ---------- */
-if (CONFIG.META_PIXEL_ID){
-  !function(f,b,e,v,n,t,z){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;z=b.getElementsByTagName(e)[0];z.parentNode.insertBefore(t,z)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-  try{ fbq('init', CONFIG.META_PIXEL_ID); fbq('track','PageView'); }catch(e){}
-}
-function evento(nome, dados, custom){ try{ if (window.fbq) fbq(custom ? 'trackCustom' : 'track', nome, dados || {}); }catch(e){} }
-
-/* ---------- envio do lead (mesmo formato do apps-script.gs do simulador) ---------- */
-const urlBase = () => String(location.href).split(/[?#]/)[0];
-const novoId = () => "S" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,6).toUpperCase();
-const ESPERA_RECEPTOR_MS = 3000;   // o receptor grava, desenha o PDF e manda e-mail antes de responder: a tela não espera mais que isso
-async function enviar(p){
-  if (!CONFIG.ENDPOINT){ try{ console.warn("Projeto 2050: ENDPOINT vazio em CONFIG. O contato não foi salvo."); }catch(e){} return "demo"; }
-  const req = fetch(CONFIG.ENDPOINT, { method:"POST", mode:"no-cors", keepalive:true, headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ chave: leadChave }, p)) })
-    .then(() => "ok", () => {
-      const fila = ler("p2050_pendentes") || []; fila.push(p); gravar("p2050_pendentes", fila.slice(-5));
-      return "pendente";
-    });
-  // passou do prazo: segue como "ok" e o fetch continua por trás (se falhar, entra na fila do mesmo jeito)
-  return Promise.race([req, new Promise(ok => setTimeout(() => ok("ok"), ESPERA_RECEPTOR_MS))]);
-}
-(async function reenviar(){
-  const fila = ler("p2050_pendentes"); if (!fila || !fila.length || !CONFIG.ENDPOINT) return;
-  gravar("p2050_pendentes", []); for (const p of fila) await enviar(p);
-})();
 // Aceite de quem já deixou contato: vale só se o texto atual do simulador está na lista. Só outro formulário, texto antigo ou nenhum texto: a tela de contato volta.
 const aceiteAtual = () => !!contato.email && contato.aceites.includes(TEXTO_ACEITE);
 function assinaturaSim(){ return JSON.stringify([s.uf, s.custo, s.chute, s.pais, s.st, s.age, s.ret, s.investido, s.dolar, s.aporte]); }
 function simulacaoCompleta(){ return !!(s.uf && s.custo && s.chute !== null && s.pais && s.investido !== null && (s.investido === 0 || s.dolar !== null) && s.aporte !== null); }
-function payload(modo){
+/* O que só a home sabe, para o arquivo comum (js/cadastro.js) usar no envio e nas janelas. */
+Cadastro.ganchos.dadosDaSimulacao = function(){
+  if (!simulacaoCompleta()) return null;
+  const k = calcular(s), op = opcoesChute();
   const p = {
-    id: leadId, empresa: contato.empresa || "",
-    nome: contato.nome || "", email: contato.email || "", whatsapp: contato.whatsapp || "",
-    utm_source: origem.utm_source, utm_medium: origem.utm_medium, utm_campaign: origem.utm_campaign, utm_content: origem.utm_content,
-    ref: origem.ref, indicado_por: origem.indicado_por, referrer: origem.referrer, pagina: urlBase(),
-    dispositivo: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "celular" : "computador",
-    instagram_app: /Instagram/i.test(navigator.userAgent) ? "sim" : "não"
+    estado_brasil: NOME_BR[s.uf], custo_mensal_brl: s.custo, chute_usd: op[s.chute].v, acertou_chute: s.chute === 2 ? "sim" : "não",
+    destino: PAISES[s.pais][0], destino_em: lugarEm(s.pais, s.st), estado_eua: s.pais === "USA" ? NOME_US[s.st] : "", nivel_preco: Math.round(PAISES[s.pais][2]*100), usd_mes: Math.round(k.mes), idade: s.age, idade_renda: s.ret, anos: k.anos,
+    investido_brl: s.investido, pct_dolar: s.investido ? s.dolar : 0, aporte_brl: s.aporte,
+    vida_global_usd: Math.round(k.numero), vida_global_brl: Math.round(k.numero * CONFIG.CAMBIO), projecao_usd: Math.round(k.proj),
+    ritmo_pct: Math.round(k.ritmo*100), aporte_extra_brl: k.extraBRL, vida_global_brasil_usd: Math.round(k.numeroBrasil),
+    // premissas da conta: o e-mail do plano cita estes números em vez de repeti-los à mão
+    cambio: CONFIG.CAMBIO, retorno_real_pct: Math.round(CONFIG.RETORNO_REAL_ANO * 1e4) / 100, retirada_mes_pct: Math.round(CONFIG.RETIRADA_MES * 1e4) / 100
   };
-  if (modo) p.modo = modo;
-  // os textos que a pessoa marcou (o receptor corta em 500 caracteres); sem nenhum (contato guardado antes de o texto ser guardado) o envio não afirma aceite nenhum
-  if (contato.aceites.length){ p.consentimento = "sim"; p.consentimento_texto = contato.aceites.join(" | "); }
-  if (simulacaoCompleta()){
-    const k = calcular(s), op = opcoesChute();
-    Object.assign(p, {
-      estado_brasil: NOME_BR[s.uf], custo_mensal_brl: s.custo, chute_usd: op[s.chute].v, acertou_chute: s.chute === 2 ? "sim" : "não",
-      destino: PAISES[s.pais][0], destino_em: lugarEm(s.pais, s.st), estado_eua: s.pais === "USA" ? NOME_US[s.st] : "", nivel_preco: Math.round(PAISES[s.pais][2]*100), usd_mes: Math.round(k.mes), idade: s.age, idade_renda: s.ret, anos: k.anos,
-      investido_brl: s.investido, pct_dolar: s.investido ? s.dolar : 0, aporte_brl: s.aporte,
-      vida_global_usd: Math.round(k.numero), vida_global_brl: Math.round(k.numero * CONFIG.CAMBIO), projecao_usd: Math.round(k.proj),
-      ritmo_pct: Math.round(k.ritmo*100), aporte_extra_brl: k.extraBRL, vida_global_brasil_usd: Math.round(k.numeroBrasil),
-      // premissas da conta: o e-mail do plano cita estes números em vez de repeti-los à mão
-      cambio: CONFIG.CAMBIO, retorno_real_pct: Math.round(CONFIG.RETORNO_REAL_ANO * 1e4) / 100, retirada_mes_pct: Math.round(CONFIG.RETIRADA_MES * 1e4) / 100
-    });
-    // números do relatório: com eles o receptor desenha o mesmo PDF e o anexa ao e-mail do plano (o arquivo não sai daqui)
-    const al = alavancas(), rel = dadosRelatorio();
-    p.relatorio = {
-      estado_em: rel.estadoEm, usd_mes: k.mes, cambio_mes: k.cambioMes, numero: k.numero, inv: k.inv, ap: k.ap, proj: k.proj, ritmo: k.ritmo, extra_brl: k.extraBRL,
-      alav: al.lista.map(a => a.id === "mais" ? { id:a.id, r:a.r, extra:al.extra } : a.id === "regua" ? { id:a.id, r:a.r, de:lugarNome(s.pais, s.st), para:al.troca.nome } : { id:a.id, r:a.r }),
-      lugares: rel.lugares.map(l => ({ nome:l.nome, usd:l.usd, sel:!!l.sel }))
-    };
-  }
+  // números do relatório: com eles o receptor desenha o mesmo PDF e o anexa ao e-mail do plano (o arquivo não sai daqui)
+  const al = alavancas(), rel = dadosRelatorio();
+  p.relatorio = {
+    estado_em: rel.estadoEm, usd_mes: k.mes, cambio_mes: k.cambioMes, numero: k.numero, inv: k.inv, ap: k.ap, proj: k.proj, ritmo: k.ritmo, extra_brl: k.extraBRL,
+    alav: al.lista.map(a => a.id === "mais" ? { id:a.id, r:a.r, extra:al.extra } : a.id === "regua" ? { id:a.id, r:a.r, de:lugarNome(s.pais, s.st), para:al.troca.nome } : { id:a.id, r:a.r }),
+    lugares: rel.lugares.map(l => ({ nome:l.nome, usd:l.usd, sel:!!l.sel }))
+  };
   return p;
-}
+};
+Cadastro.ganchos.aoGravarContato = fase => { if (fase === "gravado") pintaDegraus(); else if (atual === "vida") render(); };
+Cadastro.ganchos.faixaSugerida = () => { const F = Cadastro.FAIXAS_PATRIMONIO; return s.investido === null ? "" : s.investido >= 20e6 ? F[4] : s.investido >= 5e6 ? F[3] : s.investido >= 1e6 ? F[2] : s.investido >= 3e5 ? F[1] : F[0]; };
 
 /* ---------- simulador: navegação ---------- */
 const raiz = $("#sim"), topo = $("#sim-top"), corpo = $("#sim-corpo"), acao = $("#sim-acao");
@@ -2716,7 +2607,7 @@ const TELAS = {
         <h4>Você está na lista de espera.</h4>
         <p>Este plano é o começo do seu Plano de Voo. O Projeto 2050 junta 20 trilhas em vídeo, o Plano de Voo até 2050 e uma comunidade para acompanhar o caminho todo mês. Quando abrir, seu plano já vai estar na sua conta.</p>
         ${CONFIG.WHATSAPP_GRUPO ? `<a class="sim-btn" href="${esc(CONFIG.WHATSAPP_GRUPO)}" target="_blank" rel="noopener">Entrar no grupo do lançamento</a>` : ""}
-        <a class="link" href="#projeto">Conhecer o Projeto 2050<span aria-hidden="true">${SETA16}</span></a>
+        <a class="link" href="/assinatura/">Conhecer o Projeto 2050<span aria-hidden="true">${SETA16}</span></a>
       </div>`;
     return {
       html: `
@@ -3053,7 +2944,7 @@ async function baixarPDF(botao){
     doc.setProperties({ title:"Sua vida global · Projeto 2050", author:"Projeto 2050" });
     const nomeArq = "vida-global-projeto-2050.pdf", blob = doc.output("blob");
     evento("BaixarPDF", {}, true);
-    if (!pdfAvisado && leadId && contato.email){ pdfAvisado = true; enviar({ id: leadId, email: contato.email, baixou_pdf: "sim" }); }   // sem await: o PDF não espera
+    if (!pdfAvisado && Cadastro.leadId && contato.email){ pdfAvisado = true; enviar({ id: Cadastro.leadId, email: contato.email, baixou_pdf: "sim" }); }   // sem await: o PDF não espera
     // no celular, abre a folha de compartilhar (salvar em Arquivos, mandar por WhatsApp); no computador, baixa
     const arquivo = typeof File === "function" ? new File([blob], nomeArq, { type:"application/pdf" }) : null;
     if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) && arquivo && navigator.canShare && navigator.canShare({ files:[arquivo] })){
@@ -3071,48 +2962,6 @@ async function baixarPDF(botao){
   }
 }
 
-/* ---------- formulários de contato ---------- */
-function camposContato(pre, o){
-  return `
-    <div class="campo"><label for="${pre}nome">Nome</label><input id="${pre}nome" type="text" autocomplete="name" value="${esc(contato.nome || "")}" aria-describedby="${pre}nome-erro"><span class="erro" id="${pre}nome-erro" role="alert"></span></div>
-    <div class="campo"><label for="${pre}email">E-mail</label><input id="${pre}email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" value="${esc(contato.email || "")}" aria-describedby="${pre}email-erro"><span class="erro" id="${pre}email-erro" role="alert"></span></div>
-    <div class="campo"><label for="${pre}whats">WhatsApp${o.whatsOpcional ? " (opcional)" : ""}</label><input id="${pre}whats" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(48) 99999-9999" value="${esc(contato.whatsapp || "")}" aria-describedby="${pre}whats-erro"><span class="erro" id="${pre}whats-erro" role="alert"></span></div>
-    <div class="pote" aria-hidden="true"><label for="${pre}empresa">Empresa</label><input id="${pre}empresa" type="text" tabindex="-1" autocomplete="off"></div>`;
-}
-function campoAceite(pre, texto){
-  return `<div><label class="check" for="${pre}aceite"><input id="${pre}aceite" type="checkbox" aria-describedby="${pre}aceite-erro"><span class="cx" aria-hidden="true">${VISTO}</span><span>${nq(texto)}</span></label><span class="erro" id="${pre}aceite-erro" role="alert"></span></div>`;
-}
-function ligarForm(pre, o, depois){
-  const g = id => document.getElementById(pre + id);
-  const form = g("nome").closest("form");
-  ["nome","email","whats","aceite"].forEach(id => g(id).addEventListener("input", () => { g(id).setAttribute("aria-invalid", "false"); g(id + "-erro").textContent = ""; }));
-  form.addEventListener("submit", async e => {
-    e.preventDefault();
-    let primeiro = null;
-    const marca = (el, msg) => {
-      el.setAttribute("aria-invalid", msg ? "true" : "false");
-      document.getElementById(el.id + "-erro").textContent = msg ? "Erro: " + msg : "";
-      if (!msg) return;
-      if (!primeiro) primeiro = el;
-      const alvo = el.closest(".check") || el;      // o campo com erro treme uma vez
-      if (!reduz){ alvo.classList.remove("treme"); void alvo.offsetWidth; alvo.classList.add("treme"); }
-    };
-    marca(g("nome"), g("nome").value.trim().length < 2 ? "escreva seu nome." : "");
-    marca(g("email"), /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(g("email").value.trim()) ? "" : "confira o e-mail, ele precisa ter @ e domínio.");
-    const wd = digitos(g("whats").value);
-    const whatsOk = wd.length === 10 || wd.length === 11 || (o.whatsOpcional && wd.length === 0);
-    marca(g("whats"), whatsOk ? "" : "use DDD + número, como (48) 99999-9999.");
-    if (o.extra) o.extra(marca);
-    marca(g("aceite"), g("aceite").checked ? "" : "marque o aceite para continuar.");
-    if (primeiro){ primeiro.focus(); return; }
-    contato = { nome: g("nome").value.trim(), email: g("email").value.trim().toLowerCase(), whatsapp: wd, aceites: comAceite(contato.aceites, o.texto), empresa: g("empresa").value };
-    if (!leadId) leadId = novoId();
-    gravar("p2050_lead", { id: leadId, chave: leadChave, contato: { nome: contato.nome, email: contato.email, whatsapp: contato.whatsapp, aceites: contato.aceites } });
-    pintaDegraus();
-    const b = document.getElementById(pre + "enviar"); if (b){ b.disabled = true; b.textContent = "Enviando…"; }
-    await depois();
-  });
-}
 async function enviarSimulacao(){
   if (!aceiteAtual() || !simulacaoCompleta()) return;
   const assinatura = assinaturaSim();
@@ -3122,93 +2971,9 @@ async function enviarSimulacao(){
   if (!envio) envio = r;
 }
 
-/* ---------- diálogos: lista de espera e consultoria ---------- */
-const dlg = $("#dlg"), dlgC = $("#dlg-c");
-let tFechar = null;
-function abrirDlg(html){
-  clearTimeout(tFechar); dlg.classList.remove("saindo");
-  dlgC.innerHTML = html;
-  if (!dlg.open){ if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
-  dlg.scrollTop = 0;
-  $$("[data-fechar]", dlg).forEach(b => b.addEventListener("click", fecharDlg));
-  const t = $("#dlg-t"); if (t){ t.tabIndex = -1; t.style.outline = "none"; t.focus(); }
-}
-function fecharDlg(){
-  const fecha = () => { dlg.classList.remove("saindo"); if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
-  if (reduz || !dlg.open){ fecha(); return; }
-  dlg.classList.add("saindo"); clearTimeout(tFechar); tFechar = setTimeout(fecha, 200);   // espera a folha descer antes de fechar
-}
-dlg.addEventListener("click", e => { if (e.target === dlg) fecharDlg(); });
-const dlgTopo = rotulo => `<div class="dlg-topo"><span class="olho">${rotulo}</span><button type="button" class="dlg-x" data-fechar aria-label="Fechar">${FECHAR}</button></div>`;
-const avisoEnvio = r => r === "pendente" ? `<p class="demo">Não conseguimos registrar seu contato agora. Tentamos de novo na sua próxima visita.</p>` : "";
-
-function abrirLista(jovem){
-  const titulo = jovem ? "Avisamos quando o Jovem 2050 abrir." : "Entre na lista de espera.";
-  const texto = jovem
-    ? "O Jovem 2050 é a formação para jovens de 12 a 25 anos se tornarem cidadãos globais e livres. Deixe seu contato e avisamos você primeiro."
-    : "O Projeto 2050 abre em breve: 20 trilhas em vídeo, o Plano de Voo até 2050 e uma comunidade. Quem está na lista recebe o aviso primeiro.";
-  abrirDlg(`
-    ${dlgTopo(jovem ? "Jovem 2050" : "Projeto 2050")}
-    <h3 id="dlg-t">${titulo}</h3>
-    <p>${texto}</p>
-    <form id="f-lista" novalidate>
-      ${camposContato("l-", { whatsOpcional:true })}
-      ${campoAceite("l-", TEXTO_ACEITE)}
-      <div class="acao-fixa"><button type="submit" class="sim-btn" id="l-enviar">${jovem ? "Quero ser avisado" : "Entrar na lista"}</button></div>
-    </form>`);
-  ligarForm("l-", { whatsOpcional:true, texto: TEXTO_ACEITE }, async () => {
-    const p = payload(simulacaoCompleta() ? "lista + simulador" : "lista de espera");
-    if (jovem) p.interesse_jovem = "sim";
-    const r = await enviar(p);
-    evento("Lead", { content_name: jovem ? "Lista Jovem 2050" : "Lista de espera" });
-    const nome = contato.nome.split(" ")[0];
-    abrirDlg(`
-      ${dlgTopo(jovem ? "Jovem 2050" : "Projeto 2050")}
-      <h3 id="dlg-t">Pronto, ${esc(nome)}. Você está na lista.</h3>
-      <div class="fio vis" data-fio="fim" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,4 667,36 1000,20"/></svg></div>
-      <p>Avisamos você assim que as inscrições abrirem.${simulacaoCompleta() ? "" : " Enquanto isso, descubra a sua vida global: onde você quer viver e quanto custa, em dólar. São sete perguntas."}</p>
-      ${avisoEnvio(r)}
-      ${CONFIG.WHATSAPP_GRUPO ? `<a class="sim-btn claro" href="${esc(CONFIG.WHATSAPP_GRUPO)}" target="_blank" rel="noopener">Entrar no grupo do lançamento</a>` : ""}
-      ${simulacaoCompleta() ? `<button type="button" class="sim-btn" data-fechar>Fechar</button>` : `<a class="sim-btn" href="#sim" data-fechar>Fazer meu planejamento global</a>`}`);
-    if (atual === "vida") render();
-  });
-}
-
-function abrirConsultoria(){
-  if (CONFIG.CONSULTORIA_URL){ window.open(CONFIG.CONSULTORIA_URL, "_blank", "noopener"); return; }
-  const sugerida = s.investido === null ? "" : s.investido >= 20e6 ? FAIXAS_PATRIMONIO[4] : s.investido >= 5e6 ? FAIXAS_PATRIMONIO[3] : s.investido >= 1e6 ? FAIXAS_PATRIMONIO[2] : s.investido >= 3e5 ? FAIXAS_PATRIMONIO[1] : FAIXAS_PATRIMONIO[0];
-  abrirDlg(`
-    ${dlgTopo("Consultoria Global")}
-    <h3 id="dlg-t">Aplicação para a Consultoria Global</h3>
-    <p>Etapa 1 de 2. Depois da aplicação, quem tem o perfil é chamado para uma entrevista individual com o Tiago.</p>
-    <form id="f-cons" novalidate>
-      ${camposContato("k-", { whatsOpcional:false })}
-      <div class="campo"><label for="k-faixa">Patrimônio investido hoje</label><select id="k-faixa" aria-describedby="k-faixa-erro"><option value="">Escolha uma faixa</option>${FAIXAS_PATRIMONIO.map(f => `<option${f === sugerida ? " selected" : ""}>${f}</option>`).join("")}</select><span class="erro" id="k-faixa-erro" role="alert"></span></div>
-      <div class="campo"><label for="k-msg">O que você quer resolver? (opcional)</label><textarea id="k-msg" maxlength="500"></textarea></div>
-      ${campoAceite("k-", TEXTO_ACEITE_CONS)}
-      <div class="acao-fixa"><button type="submit" class="sim-btn" id="k-enviar">Enviar aplicação</button></div>
-    </form>`);
-  const faixa = $("#k-faixa");
-  faixa.addEventListener("change", () => { faixa.setAttribute("aria-invalid", "false"); $("#k-faixa-erro").textContent = ""; });
-  const eraNovo = !leadId;
-  ligarForm("k-", { whatsOpcional:false, texto: TEXTO_ACEITE_CONS, extra: marca => marca(faixa, faixa.value ? "" : "escolha a faixa de patrimônio.") }, async () => {
-    const p = payload(eraNovo ? "consultoria global" : "");
-    Object.assign(p, { interesse_consultoria:"sim", patrimonio_faixa: faixa.value, consultoria_mensagem: $("#k-msg").value.trim() });
-    const r = await enviar(p);
-    evento("Lead", { content_name:"Consultoria Global" });
-    abrirDlg(`
-      ${dlgTopo("Consultoria Global")}
-      <h3 id="dlg-t">Aplicação recebida, ${esc(contato.nome.split(" ")[0])}.</h3>
-      <div class="fio vis" data-fio="fim" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,4 667,36 1000,20"/></svg></div>
-      <p>O próximo passo é a entrevista individual. Entramos em contato pelo WhatsApp ou pelo <span class="nq">e-mail</span> que você informou.</p>
-      ${avisoEnvio(r)}
-      <button type="button" class="sim-btn" data-fechar>Fechar</button>`);
-  });
-}
-
 /* ---------- compartilhar ---------- */
 async function compartilhar(){
-  const url = urlBase() + "?utm_source=indicacao&utm_medium=compartilhar" + (leadId ? "&ref_lead=" + encodeURIComponent(leadId) : "");
+  const url = urlBase() + "?utm_source=indicacao&utm_medium=compartilhar" + (Cadastro.leadId ? "&ref_lead=" + encodeURIComponent(Cadastro.leadId) : "");
   const texto = `Pelo câmbio, ${brl(20000)} por mês são ${usd(20000 / CONFIG.CAMBIO)}. Para viver igual nos Estados Unidos, são ${usd(20000 / CONFIG.PPC)}. Faça a sua conta, leva 2 minutos:`;
   evento("Compartilhar", {}, true);
   try{ if (navigator.share){ await navigator.share({ title:"Planeje sua vida global", text:texto, url }); return; } }
@@ -3221,8 +2986,6 @@ function aviso(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; c
 
 /* ---------- cliques gerais ---------- */
 document.addEventListener("click", e => {
-  const ab = e.target.closest("[data-abrir]");
-  if (ab){ e.preventDefault(); if (ab.dataset.abrir === "consultoria") abrirConsultoria(); else abrirLista(ab.dataset.abrir === "jovem"); return; }
   const b = e.target.closest("#sim [data-ir]");
   if (b && !b.disabled){
     if (b.dataset.ir === "custo" && atual === "onde") evento("SimuladorInicio", {}, true);
@@ -3398,8 +3161,7 @@ document.addEventListener("click", e => {
   };
 
   if ("IntersectionObserver" in window){
-    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ en.target.classList.add("vis"); io.unobserve(en.target); contaAoEntrar(en.target); } }), { rootMargin:"0px 0px -8% 0px" });
-    $$(".rev").forEach(el => io.observe(el));
+    window.Movimento.aoEntrar = contaAoEntrar;   // js/movimento.js mostra as entradas .rev e chama isto quando cada uma aparece
     // barra fixa (celular): só aparece quando nenhum outro botão com a mesma ação está na tela
     const fixo = $("#fixo"); let heroVisivel = true, introVisivel = false, simVisivel = false, fimVisivel = false, fechoVisivel = false;
     const pinta = () => fixo.classList.toggle("on", !heroVisivel && !introVisivel && !simVisivel && !fimVisivel && !fechoVisivel);
@@ -3436,8 +3198,6 @@ document.addEventListener("click", e => {
     if (traco){ window.addEventListener("resize", () => poeTraco(false)); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => poeTraco(false)); }
     const ioMenu = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) marcaMenu(e.target.dataset.menu); }), { rootMargin:"-30% 0px -69% 0px" });
     $$("main > [data-fundo], footer[data-fundo]").forEach(s => ioMenu.observe(s));
-  } else {
-    $$(".rev").forEach(el => el.classList.add("vis"));
   }
 })();
 

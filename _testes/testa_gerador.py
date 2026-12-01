@@ -26,7 +26,8 @@ SLUG = 'quanto-comprar-de-dolar-por-mes'
 SITE = 'https://www.projeto2050.com'
 UTM_ART = '/?utm_source=blog&utm_medium=artigo&utm_campaign=%s#sim' % SLUG
 UTM_IDX = '/?utm_source=blog&utm_medium=indice#sim'
-IMGS = ['tiago-avatar.webp', 'col-calculadora.webp', 'papel-pardo-a.webp', 'icone.png', 'icone-180.png', 'previa.jpg']
+IMGS = ['tiago-avatar.webp', 'col-calculadora.webp', 'papel-pardo-a.webp', 'papel-pardo-b.webp', 'col-plano-de-voo.webp', 'col-mala.webp', 'col-mochila.webp',
+        'icone.png', 'icone-180.png', 'previa.jpg']
 CATEGORIAS = ['dolarizacao', 'comprar-dolar-para-investir', 'planejamento-patrimonial', 'viver-fora-e-custo-de-vida',
               'dolar-digital-e-ativos-tokenizados']
 TRANSPARENCIA = ('Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é '
@@ -69,7 +70,7 @@ class Repo:
     def __init__(self, caso, artigos=True, index=None):
         self.raiz = Path(tempfile.mkdtemp(prefix='blog-teste-'))
         caso.addCleanup(shutil.rmtree, str(self.raiz), True)
-        for nome in ('_modelos', 'css', 'fontes', 'privacidade'):
+        for nome in ('_modelos', 'css', 'fontes', 'privacidade', 'js'):
             shutil.copytree(RAIZ / nome, self.raiz / nome)
         shutil.copy(RAIZ / 'index.html', self.raiz / 'index.html')
         (self.raiz / 'sitemap.xml').write_text(SITEMAP_BASE, encoding='utf-8', newline='\n')
@@ -83,8 +84,19 @@ class Repo:
             self.artigo(SLUG, exemplo())
 
     def index(self, mutar):
-        p = self.raiz / 'index.html'
-        p.write_text(mutar(p.read_text(encoding='utf-8')), encoding='utf-8', newline='\n')
+        """Aplica a mudança ao index.html e ao js/config.js (o CONFIG mora lá). O trecho tem de existir em ao menos um dos dois."""
+        aplicou = False
+        for rel in ('index.html', 'js/config.js'):
+            p = self.raiz / rel
+            antes = p.read_text(encoding='utf-8')
+            try:
+                depois = mutar(antes)
+            except AssertionError:   # o trecho que a mudança procura está no outro arquivo
+                continue
+            aplicou = True
+            if depois != antes:
+                p.write_text(depois, encoding='utf-8', newline='\n')
+        assert aplicou, 'o trecho que a mudança procura não está nem no index.html nem no js/config.js'
 
     def artigo(self, slug, texto, capa=True):
         (self.raiz / '_artigos' / (slug + '.md')).write_text(texto, encoding='utf-8', newline='\n')
@@ -558,7 +570,7 @@ class Quinze(Base):
         for n in range(10):
             s, t = fake(n)
             r.artigo(s, t)
-        for pasta in ('dados', 'dolarizar-patrimonio'):  # o rodapé leva a elas; o que se confere aqui é que o endereço existe
+        for pasta in ('assinatura', 'consultoria-global', 'jovem-2050', 'dados', 'dolarizar-patrimonio'):  # o rodapé leva a elas; o que se confere aqui é que o endereço existe
             (r.raiz / pasta).mkdir()
             (r.raiz / pasta / 'index.html').write_text('<!doctype html>', encoding='utf-8')
         self.assertEqual(r.gerar().recusas, [])
@@ -875,7 +887,9 @@ class Correcoes(Base):
         r, h = self.gerado()
         fim = lambda s: re.findall(r'<a href="([^"#]*)"', re.search(r'<div class="rodape-fim">(.*?)</div>', s, re.S).group(1))
         self.assertEqual(fim(h), fim(r.le('index.html')))
-        self.assertEqual(fim(h)[:3], ['/dados/', '/dolarizar-patrimonio/', '/blog/'])
+        self.assertEqual(fim(h)[:6], ['/assinatura/', '/consultoria-global/', '/jovem-2050/', '/dados/', '/dolarizar-patrimonio/', '/blog/'])
+        rotulos = re.findall(r'<a href="(/assinatura/|/consultoria-global/|/jovem-2050/)">([^<]*)</a>', re.search(r'<div class="rodape-fim">(.*?)</div>', h, re.S).group(1))
+        self.assertEqual(rotulos, [('/assinatura/', 'Assinatura'), ('/consultoria-global/', 'Consultoria Global'), ('/jovem-2050/', 'Jovem 2050')])
 
     def test_link_da_newsletter_mantem_o_aria_hidden_da_seta(self):
         _, h = self.gerado(index=lambda x: estraga(x, 'NEWSLETTER_URL: "",', 'NEWSLETTER_URL: "https://news.exemplo/x",'))
@@ -1367,7 +1381,7 @@ def milhar(x):
 
 
 def dados_do_index(idx):
-    """O CONFIG e o PAISES lidos do index.html por conta própria: as três premissas e {nome: nível}."""
+    """O CONFIG (de js/config.js) e o PAISES (do index.html), lidos por conta própria, num texto só: as três premissas e {nome: nível}."""
     cfg = {k: float(re.search(r'\b%s:\s*([\d.]+)' % k, idx).group(1)) for k in ('CAMBIO', 'PPC', 'RETIRADA_MES')}
     return cfg, {n: float(v) for n, v in re.findall(r'[A-Z]{3}:\["([^"]+)","[^"]+",([\d.]+),"[a-z]+"\]', idx)}
 
@@ -1401,7 +1415,7 @@ class DestinosEmPagina(Base):
         idx = r.le('index.html')
         casa = idx.split('<!-- TABELA-DESTINOS-INICIO -->')[1].split('<!-- TABELA-DESTINOS-FIM -->')[0]
         esperadas = re.findall(r'<tr><th scope="row">(.*?)</th><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', casa)
-        _, paises = dados_do_index(idx)
+        _, paises = dados_do_index(idx + r.le('js/config.js'))
         self.assertEqual(len(esperadas), len(paises))
         tabela = re.search(r'<div class="tb" role="region" tabindex="0" aria-label="([^"]*)"><table>(.*?)</table></div>', h, re.S)
         self.assertTrue(tabela, 'a tabela dentro da moldura que rola e tem foco')
@@ -1417,7 +1431,7 @@ class DestinosEmPagina(Base):
 
     def test_15_1_p08_frases_batem_com_a_conta_sem_partir_do_arredondado(self):
         r, h = self.gerado()
-        cfg, paises = dados_do_index(r.le('index.html'))
+        cfg, paises = dados_do_index(r.le('index.html') + r.le('js/config.js'))
         ppc = cfg['PPC']
         ordem = sorted(paises, key=lambda n: (20000 / ppc * paises[n], n))
         acima = [n for n in ordem if paises[n] > 1]
@@ -1472,7 +1486,7 @@ class DestinosEmPagina(Base):
 
     def test_15_1_p09_valor_em_dolar_que_a_tabela_nao_gera_e_recusado(self):
         r, _ = self.gerado()
-        cfg, paises = dados_do_index(r.le('index.html'))
+        cfg, paises = dados_do_index(r.le('index.html') + r.le('js/config.js'))
         custo_pt = meio(20000 / cfg['PPC'] * paises['Portugal'])
         pat_pt = meio(20000 / cfg['PPC'] * paises['Portugal'] / cfg['RETIRADA_MES'])
         idn_10 = meio(10000 / cfg['PPC'] * paises['Indonésia'])
@@ -1502,7 +1516,7 @@ class DestinosEmPagina(Base):
     def test_15_1_p09c_so_destinos_frases_tambem_confere(self):
         frases = estraga(PAGINA, '```acao', '```destinos-frases\n```\n\n```acao')
         r, _ = self.gerado(frases)
-        total = len(dados_do_index(r.le('index.html'))[1])
+        total = len(dados_do_index(r.le('index.html') + r.le('js/config.js'))[1])
         titulo = 'titulo: Custo de vida em dólar em %d destinos'
         e = 'o campo %s diz %d destinos, e o PAISES do index.html tem %d.'
         self.assertIn(e % ('titulo', total + 1, total), self.recusado(estraga(frases, linha(frases, 'titulo'), titulo % (total + 1))))
@@ -1521,7 +1535,7 @@ class DestinosEmPagina(Base):
 
     def test_15_1_p09b_numero_de_destinos_do_titulo_e_da_descricao(self):
         r, _ = self.gerado()
-        total = len(dados_do_index(r.le('index.html'))[1])
+        total = len(dados_do_index(r.le('index.html') + r.le('js/config.js'))[1])
         titulo = 'titulo: Custo de vida em dólar em %d destinos'
         descricao = 'descricao: ' + DESCRICAO_DADOS
         certo = estraga(estraga(DADOS, linha(DADOS, 'titulo'), titulo % total), linha(DADOS, 'descricao'), descricao % total)
@@ -1549,11 +1563,453 @@ class DestinosEmPagina(Base):
         self.assertTrue(50 <= len(d['description']) <= 5000)
         self.assertEqual(d['creator'], g['WebPage']['author'])
         self.assertEqual((d['temporalCoverage'], d['spatialCoverage'], d['dateModified']),
-                         ('2024', '%d destinos' % len(dados_do_index(r.le('index.html'))[1]), '2026-11-29'))
+                         ('2024', '%d destinos' % len(dados_do_index(r.le('index.html') + r.le('js/config.js'))[1]), '2026-11-29'))
         self.assertEqual(d['isBasedOn'], ['https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us', 'https://data.worldbank.org/indicator/PA.NUS.PPPC.RF'])
         self.assertNotIn('license', d)
         self.assertNotIn('license', h)
         self.assertNotIn('Dataset', self.gerado(PAGINA)[1], 'sem o bloco destinos não há Dataset')
+
+
+# ------------------------------------------------------------------------------------------------------------
+# PRD 10, 14: o modelo de produto (testes 1 a 4, 6 e 9) e os scripts comuns (versão e janela)
+# ------------------------------------------------------------------------------------------------------------
+PRSLUG = 'produto-teste'
+PRODUTO = """---
+modelo: produto
+titulo: Projeto 2050, 20 trilhas e um plano para se aposentar
+slug: produto-teste
+trilha: Assinatura
+rotulo: Projeto 2050 · assinatura
+h1_forte: 20 trilhas e um plano
+h1_virada: para se aposentar até 2050.
+selo: R$ 149 por mês · abre em breve
+botao: Entrar na lista de espera
+colagem: col-plano-de-voo
+cadastro: lista
+descricao: 20 trilhas, um Plano de Voo até 2050 e uma comunidade para planejar a aposentadoria em dólar. Assinatura do Tiago Piassum, R$ 149 por mês.
+publicado: 2026-11-29
+atualizado: 2026-11-29
+revisao: trimestral
+perguntas:
+  - pergunta: Preciso fazer o simulador antes?
+    resposta: Não é obrigatório, mas é por onde o plano começa.
+  - pergunta: Para quem é o Projeto 2050?
+    resposta: Para quem quer planejar a aposentadoria até 2050.
+  - pergunta: Qual a diferença para a política?
+    resposta: Veja a [política de privacidade](/privacidade/) e o resto.
+---
+
+```abertura
+texto: O Projeto 2050 é a assinatura do Tiago Piassum para quem quer chegar a 2050 com a vida paga pelo próprio patrimônio.
+```
+
+## O que é o | Projeto 2050?
+
+Aposentar em 2050 depende de três coisas. O começo é o [simulador gratuito](/#sim).
+
+## O que vem | na assinatura
+
+```pontos
+- rotulo: Aprender
+  nome: Academia 2050
+  texto: 20 trilhas com aulas curtas em vídeo.
+- rotulo: Planejar
+  nome: Plano de Voo
+  texto: A sua meta para 2050 em valores de hoje.
+```
+
+## Como você mede | o avanço?
+
+```metodo
+```
+
+O Projeto 2050 mede duas coisas, separadas.
+
+## Como | funciona {papel}
+
+```pontos
+- numero: "01"
+  nome: Aplicação
+  texto: Um formulário curto.
+- numero: "02"
+  nome: Entrevista
+  texto: Uma conversa individual.
+```
+
+```cadastro
+frase: Quem está na lista recebe o aviso primeiro.
+aviso: Conteúdo educativo. Não é recomendação de investimento.
+```
+"""
+E_BLOCO_P = 'o bloco %s só vale na página de produto (modelo: produto).'
+E_FORA_P = 'o bloco %s não vale na página de produto.'
+E_REGRA_P = 'o bloco %s está fora da regra da seção 10 do PRD 10.'
+
+
+def scripts_de(h):
+    return re.findall(r'<script src="(/js/[a-z]+\.js)\?v=([0-9a-f]{8})"></script>', h)
+
+
+def css_de(h):
+    return re.findall(r'<link rel="stylesheet" href="(/css/[a-z]+\.css)\?v=([0-9a-f]{8})">', h)
+
+
+def versao(raiz, nome):
+    return sha(Path(raiz) / 'js' / nome)[:8]
+
+
+class Produtos(Base):
+    def gerado(self, texto=PRODUTO, slug=PRSLUG, artigos=False, **kw):
+        r = self.repo(artigos=artigos, **kw)
+        r.pagina(slug, texto)
+        res = r.gerar()
+        self.assertEqual(res.recusas, [], res.recusas)
+        return r, r.le('%s/index.html' % slug)
+
+    def recusado(self, texto=PRODUTO, slug=PRSLUG, r=None):
+        r = r or self.repo(artigos=False)
+        r.pagina(slug, texto)
+        res = r.gerar()
+        self.assertFalse(res.escrito, 'com recusa nada pode ser escrito')
+        self.assertFalse(r.existe(slug), 'com recusa a pasta não nasce')
+        return [m for _, m in res.recusas]
+
+    def test_14_1_pagina_de_produto(self):
+        r, h = self.gerado()
+        self.assertEqual(h.count('<h1'), 1)
+        self.assertIn('<h1 class="titulo rev"><span class="t-forte">20 trilhas e um plano</span> <span class="t-virada">para se aposentar até 2050.</span></h1>', h)
+        self.assertIn('<title>Projeto 2050, 20 trilhas e um plano para se aposentar</title>', h, 'sem o sufixo do site')
+        self.assertNotIn('| Projeto 2050</title>', h)
+        self.assertIn('<meta name="description" content="20 trilhas, um Plano de Voo até 2050', h)
+        self.assertIn('<link rel="canonical" href="%s/%s/">' % (SITE, PRSLUG), h)
+        self.assertIn('<!-- gerado-por: _ferramentas/gerar_blog.py, pagina: %s.' % PRSLUG, h)
+        self.assertIn('<nav class="p-trilha" aria-label="Trilha"><a href="/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Assinatura</span></nav>', h)
+        self.assertNotIn('aria-current="page"><span>Blog', h, 'o menu não marca item atual')
+        marcas = ['<script src="/js/movimento.js?v=', 'class="pular"', '<header class="topo"', 'class="p-trilha"', 'class="p-abre"', '<h1', 'class="p-selo',
+                  'id="o-que-e-o-projeto-2050"', 'class="pilares', 'class="metodo', 'class="etapas', 'id="perguntas-frequentes"', 'id="cadastro"',
+                  '<footer class="rodape"', '<dialog class="dlg" id="dlg"', '<div class="toast" id="toast"', '<script src="/js/config.js?v=', '<script src="/js/cadastro.js?v=']
+        pos = [h.index(m) for m in marcas]
+        self.assertEqual(pos, sorted(pos), list(zip(marcas, pos)))
+        self.assertEqual([s for s, _ in scripts_de(h)], ['/js/movimento.js', '/js/config.js', '/js/cadastro.js'])
+        for caminho, v in scripts_de(h):
+            self.assertEqual(v, versao(r.raiz, caminho.split('/')[-1]), caminho)
+        self.assertIn('<dialog class="dlg" id="dlg" aria-labelledby="dlg-t" data-fundo="papel"><div class="dlg-c" id="dlg-c"></div></dialog>', h)
+        self.assertIn('<div class="toast" id="toast" role="status" hidden></div>', h)
+        self.assertEqual(h.count('data-abrir="lista"'), 2, 'o botão da abertura e o do fim')
+        self.assertIn('<span class="p-selo rev">R$ 149 por mês · abre em breve</span>', h)
+        self.assertIn('<button type="button" class="btn rev" data-abrir="lista"><span>Entrar na lista de espera</span>', h)
+        self.assertIn('<img class="col-obj" src="/img/col-plano-de-voo.webp" alt="Colagem de um avião de hélice sobre uma carta de navegação"', h)
+        self.assertIn('<img class="col-pardo" src="/img/papel-pardo-a.webp"', h)
+        self.assertIn('style="--giro:-4deg;--pr:-5deg;--px:-4%;--py:-12%;--ps:84%"', h)
+        for fora in ('class="acao-bloco"', 'class="faixa"', 'class="art"', 'blog.css', 'class="capa"', 'class="sumario"', 'Continue lendo', 'class="fontes"', 'Atualizado em'):
+            self.assertNotIn(fora, h, fora)
+        self.assertEqual([c for c, _ in css_de(h)], ['/css/site.css', '/css/produto.css'])
+        self.assertEqual(re.findall(r'<div class="rotulo"><span>[^<]*</span>(?:<span>(\d\d)</span>)?', h), ['', '01', '02', '03', '04'])
+        self.assertIn('href="%s"' % (UTM_PAG % PRSLUG), h, 'o link /#sim leva a origem')
+        self.assertFalse(r.existe('blog'))
+
+    def test_14_1b_secoes_fundos_e_fios(self):
+        _, h = self.gerado()
+        fundos = re.findall(r'<section class="bloco[^"]*"(?: id="[^"]*")? data-fundo="(papel|tinta)"', h)
+        # abertura tinta, depois alterna; a seção do método fica em tinta; {papel} manda; a pergunta e o fim alternam a partir da anterior
+        self.assertEqual(fundos, ['tinta', 'papel', 'tinta', 'tinta', 'papel', 'tinta', 'papel'])
+        self.assertEqual(re.findall(r'data-onda="(\w)"', h), ['c', 'a', 'b', 'c', 'a'])
+        self.assertIn('<h2 class="titulo rev" id="o-que-e-o-projeto-2050"><span class="t-forte">O que é o</span> <span class="t-virada">Projeto 2050?</span></h2>', h)
+        self.assertIn('<h2 class="titulo rev" id="perguntas-frequentes"><span class="t-forte">Perguntas</span> <span class="t-virada">frequentes</span></h2>', h)
+
+    def test_14_1c_pontos_metodo_e_faq(self):
+        _, h = self.gerado()
+        self.assertIn('<ul class="pilares rev"><li><span class="k">Aprender</span><span><b>Academia 2050</b><span>20 trilhas com aulas curtas em vídeo.</span></span></li>', h)
+        self.assertIn('<ol class="etapas rev"><li><span class="n">01</span><b>Aplicação</b><span>Um formulário curto.</span></li>', h)
+        self.assertIn('<div class="duo alto"><div class="metodo rev"', h)
+        self.assertIn('<div class="duo-c rev"><p class="txt">O Projeto 2050 mede duas coisas, separadas.</p></div>', h)
+        self.assertEqual(h.count('<details'), 3)
+        self.assertEqual(h.count('<details open>'), 1, 'a primeira pergunta abre, como no #faq da home')
+        self.assertIn('<p>Veja a <a href="/privacidade/">política de privacidade</a> e o resto.</p>', h)
+        self.assertIn('<p class="txt">Aposentar em 2050 depende de três coisas. O começo é o <a href=', h)
+        self.assertIn('<p class="legal">Conteúdo educativo. Não é recomendação de investimento.</p>', h)
+        self.assertIn('<p class="txt forte">Quem está na lista recebe o aviso primeiro.</p>', h)
+
+    def test_14_1d_dados_estruturados(self):
+        _, h = self.gerado()
+        bruto = re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S).group(1)
+        g = {n['@type']: n for n in json.loads(bruto)['@graph']}
+        self.assertEqual(sorted(g), ['BreadcrumbList', 'FAQPage', 'WebPage'], 'nada de Product, Offer nem Service')
+        self.assertEqual(g['WebPage']['author']['@type'], 'Person')
+        self.assertEqual(g['WebPage']['name'], 'Projeto 2050, 20 trilhas e um plano para se aposentar')
+        self.assertEqual([(i['name'], i.get('item')) for i in g['BreadcrumbList']['itemListElement']], [('Início', SITE + '/'), ('Assinatura', None)])
+        self.assertEqual(g['FAQPage']['mainEntity'][2]['acceptedAnswer']['text'], 'Veja a política de privacidade e o resto.', 'no JSON a resposta vai sem o endereço do link')
+        for fora in ('Product', 'Offer', 'Service'):
+            self.assertNotIn('"%s"' % fora, bruto)
+        sem = PRODUTO[:PRODUTO.index('perguntas:')] + PRODUTO[PRODUTO.index('---\n\n```abertura'):]
+        _, h2 = self.gerado(sem)
+        self.assertNotIn('FAQPage', h2)
+        self.assertNotIn('id="perguntas-frequentes"', h2)
+
+    def test_14_2_campo_que_falta_ou_fora_da_faixa(self):
+        msg = 'falta o campo %s, ou a data %s não está em AAAA-MM-DD.'
+        for campo in ('modelo', 'titulo', 'slug', 'trilha', 'descricao', 'rotulo', 'h1_forte', 'h1_virada', 'selo', 'botao', 'colagem', 'cadastro', 'publicado', 'atualizado', 'revisao'):
+            with self.subTest('sem ' + campo):
+                ms = self.recusado(PRODUTO.replace(linha(PRODUTO, campo) + '\n', '', 1))
+                self.assertTrue(ms, ms)
+                if campo != 'modelo':   # sem "modelo" a página vira a do PRD 9, e as recusas são outras
+                    self.assertIn(msg % (campo, campo), ms)
+        for campo, valor, esperado in (('titulo', 'Conta curta', E_FAIXA % ('titulo', 20, 60, 'caracteres', 11)),
+                                       ('trilha', 'Um', E_FAIXA % ('trilha', 3, 30, 'caracteres', 2)),
+                                       ('descricao', 'Curta demais.', E_FAIXA % ('descricao', 120, 160, 'caracteres', 13))):
+            with self.subTest('faixa de ' + campo):
+                self.assertIn(esperado, self.recusado(PRODUTO.replace(linha(PRODUTO, campo), '%s: %s' % (campo, valor), 1)))
+        with self.subTest('resposta não é exigida'):
+            self.gerado()
+        with self.subTest('cadastro fora da lista'):
+            self.assertIn('o campo cadastro precisa ser lista, consultoria ou jovem.', self.recusado(estraga(PRODUTO, 'cadastro: lista', 'cadastro: outro')))
+        with self.subTest('modelo desconhecido'):
+            self.assertIn('o campo modelo só aceita produto.', self.recusado(estraga(PRODUTO, 'modelo: produto', 'modelo: outro')))
+        with self.subTest('duas perguntas'):
+            duas = PRODUTO.replace('  - pergunta: Qual a diferença para a política?\n    resposta: Veja a [política de privacidade](/privacidade/) e o resto.\n', '')
+            self.assertIn('a página precisa de nenhuma pergunta ou de 3 a 6, e tem 2.', self.recusado(duas))
+        with self.subTest('fontes e continue'):
+            self.assertIn('a página de produto não leva fontes nem continue.', self.recusado(estraga(PRODUTO, 'revisao: trimestral\n', 'revisao: trimestral\n' + FONTES)))
+            self.assertIn('a página de produto não leva fontes nem continue.', self.recusado(estraga(PRODUTO, 'revisao: trimestral\n', 'revisao: trimestral\ncontinue: [x]\n')))
+        with self.subTest('colagem que não é de um cartão da página inicial'):
+            ms = self.recusado(estraga(PRODUTO, 'colagem: col-plano-de-voo', 'colagem: col-nada'))
+            self.assertIn('o campo colagem leva a col-nada, que não é a colagem de um cartão da página inicial.', ms)
+        with self.subTest('T1 e T2 no texto do cabeçalho e dos blocos'):
+            self.assertTrue(any(m.startswith('troque o travessão') for m in self.recusado(estraga(PRODUTO, 'selo: R$ 149', 'selo: R$ — 149'))))
+            self.assertTrue(any(m.startswith('o texto tem dois-pontos') for m in self.recusado(estraga(PRODUTO, 'frase: Quem está na lista recebe o aviso primeiro.', 'frase: "Veja assim: quem está na lista."'))))
+            self.assertTrue(any(m.startswith('o texto tem dois-pontos') for m in self.recusado(estraga(PRODUTO, 'texto: Um formulário curto.', 'texto: "Um formulário: curto."'))))
+
+    def test_14_2b_blocos_novos_so_no_modelo_de_produto(self):
+        corpos = {'abertura': '```abertura\ntexto: Oi.\n```', 'pontos': '```pontos\n- rotulo: A\n  nome: B\n  texto: C\n```', 'metodo': '```metodo\n```',
+                  'cadastro': '```cadastro\nfrase: Oi.\n```'}
+        for nome, bloco in corpos.items():
+            with self.subTest('artigo ' + nome):
+                self.assertIn(E_BLOCO_P % nome, self.recusas(estraga(exemplo(), '```acao', bloco + '\n\n```acao'))[0])
+            with self.subTest('página do PRD 9 ' + nome):
+                ms = self.recusado(estraga(PAGINA, '```acao', bloco + '\n\n```acao'), slug=PSLUG)
+                self.assertIn(E_BLOCO_P % nome, ms)
+        for nome in ('acao', 'conta', 'tabela', 'rivool', 'destinos', 'destinos-frases'):
+            with self.subTest('produto com ' + nome):
+                self.assertIn(E_FORA_P % nome, self.recusado(estraga(PRODUTO, '```cadastro', '```%s\n```\n\n```cadastro' % nome)))
+
+    def test_14_2c_forma_do_corpo_do_produto(self):
+        with self.subTest('sem cadastro'):
+            sem = PRODUTO[:PRODUTO.index('```cadastro')]
+            self.assertIn('a página de produto fecha com um bloco cadastro, um só.', self.recusado(sem))
+        with self.subTest('cadastro que não é o último'):
+            self.assertIn('a página de produto fecha com um bloco cadastro, um só.', self.recusado(PRODUTO + '\n## Mais | uma seção\n\nTexto.\n'))
+        with self.subTest('sem abertura'):
+            sem = PRODUTO.replace(PRODUTO[PRODUTO.index('```abertura'):PRODUTO.index('## O que é o')], '')
+            self.assertIn('a página de produto abre com um bloco abertura, um só.', self.recusado(sem))
+        with self.subTest('texto antes da primeira seção'):
+            self.assertIn('o texto e os blocos da página de produto ficam dentro de uma seção, que abre com ## e o título em duas partes.',
+                          self.recusado(estraga(PRODUTO, '## O que é o | Projeto 2050?', 'Texto solto.\n\n## O que é o | Projeto 2050?')))
+        with self.subTest('título sem duas partes'):
+            self.assertIn('o título da seção "O que é o Projeto 2050?" precisa de duas partes, a forte e a da virada, separadas por |.',
+                          self.recusado(estraga(PRODUTO, '## O que é o | Projeto 2050?', '## O que é o Projeto 2050?')))
+        with self.subTest('seção vazia'):
+            self.assertIn('a seção "Vazia aqui" não tem texto nem bloco.', self.recusado(estraga(PRODUTO, '## Como | funciona {papel}', '## Vazia | aqui\n\n## Como | funciona {papel}')))
+        for velho, novo, nome in (('texto: O Projeto 2050 é a assinatura', 'extra: x\ntexto: O Projeto 2050 é a assinatura', 'abertura'),
+                                  ('frase: Quem está', 'extra: x\nfrase: Quem está', 'cadastro'),
+                                  ('  nome: Academia 2050', '  nome: Academia 2050\n  extra: x', 'pontos'),
+                                  ('- rotulo: Aprender\n  nome: Academia 2050', '- nome: Academia 2050', 'pontos'),
+                                  ('- numero: "02"', '- rotulo: Dois', 'pontos'),
+                                  ('- numero: "01"\n  nome: Aplicação\n  texto: Um formulário curto.\n- numero: "02"\n  nome: Entrevista\n  texto: Uma conversa individual.', 'nome: A', 'pontos'),
+                                  ('```metodo\n```', '```metodo\nx: 1\n```', 'metodo'),
+                                  ('## Como | funciona {papel}', '## Outro | método\n\n```metodo\n```\n\n## Como | funciona {papel}', 'metodo')):
+            with self.subTest(nome + ' ' + novo[:14]):
+                self.assertIn(E_REGRA_P % nome, self.recusado(estraga(PRODUTO, velho, novo)))
+        with self.subTest('o que a página de produto não aceita no texto'):
+            for novo in ('> citação\n\nO Projeto 2050 mede', '- item\n\nO Projeto 2050 mede', '### Sub\n\nO Projeto 2050 mede'):
+                self.assertTrue(self.recusado(estraga(PRODUTO, 'O Projeto 2050 mede', novo)), novo)
+        with self.subTest('link que não existe'):
+            self.assertIn(Correcoes.E8 % '/nao-existe/', self.recusado(estraga(PRODUTO, 'O começo é o', 'Veja [a página](/nao-existe/). O começo é o')))
+            self.assertIn(Correcoes.E8 % '/nao-existe/', self.recusado(estraga(PRODUTO, 'e o resto.', 'e [o resto](/nao-existe/).')), 'também na resposta de uma pergunta')
+
+    def test_valor_que_nao_e_texto_e_recusado_com_o_nome_do_campo(self):
+        """Uma lista ou um número no lugar do texto saía na página como lista do Python (caça de erro da etapa 1)."""
+        casos = (('texto: O Projeto 2050 é a assinatura do Tiago Piassum para quem quer chegar a 2050 com a vida paga pelo próprio patrimônio.', 'texto: [um, dois]', 'texto', 'abertura'),
+                 ('frase: Quem está na lista recebe o aviso primeiro.', 'frase: [um, dois]', 'frase', 'cadastro'),
+                 ('aviso: Conteúdo educativo. Não é recomendação de investimento.', 'aviso: [2050]', 'aviso', 'cadastro'),
+                 ('  nome: Academia 2050', '  nome: [Academia]', 'nome', 'pontos'),
+                 ('  texto: 20 trilhas com aulas curtas em vídeo.', '  texto: [20]', 'texto', 'pontos'),
+                 ('- rotulo: Aprender', '- rotulo: [Aprender]', 'rotulo', 'pontos'),
+                 ('- numero: "01"', '- numero: [1]', 'numero', 'pontos'))
+        for velho, novo, campo, bloco in casos:
+            with self.subTest(bloco + ' ' + novo):
+                self.assertIn('o campo %s do bloco %s precisa ser um texto.' % (campo, bloco), self.recusado(estraga(PRODUTO, velho, novo)))
+
+    def test_sufixo_errado_no_titulo_de_secao_e_recusado(self):
+        """{x}, {Papel} e uma virada que é só o sufixo virariam texto visível e id (caça de erro da etapa 1)."""
+        for novo in ('## Quando | abre {x}', '## Como | funciona {Papel}', '## A | {papel}', '## A | virada {papel', '## A } | virada'):
+            with self.subTest(novo):
+                self.assertTrue(any('só aceita { } no fim' in m for m in self.recusado(estraga(PRODUTO, '## Como | funciona {papel}', novo))), novo)
+
+    def test_arquivo_que_falta_vira_recusa_e_nao_traceback(self):
+        for rel in ('js/cadastro.js', 'js/movimento.js', 'js/config.js', '_modelos/produto.html', '_modelos/rodape.html'):
+            with self.subTest(rel):
+                r = self.repo(artigos=False)
+                r.pagina(PRSLUG, PRODUTO)
+                (r.raiz / rel).unlink()
+                res = r.gerar()
+                self.assertFalse(res.escrito)
+                self.assertEqual(len(res.recusas), 1, res.recusas)
+                self.assertIn(rel + ': o arquivo não existe', res.recusas[0][1])
+
+    def test_14_3_metodo_com_os_valores_de_exemplo(self):
+        _, h = self.gerado()
+        m = div(h, 'metodo rev')
+        for texto in ('7 de 20 trilhas', '21% da meta', 'Valores de exemplo.', 'aria-label="Exemplo: 7 de 20 trilhas concluídas"', 'aria-label="Exemplo: 21% da meta"'):
+            self.assertIn(texto, m, texto)
+        seg = re.search(r'<div class="seg"[^>]*>(.*?)</div>', m).group(1)
+        self.assertEqual(seg.count('<i class="on"></i>'), 7)
+        self.assertEqual(len(re.findall(r'<i(?: class="on")?></i>', seg)), 20)
+
+    def test_14_4_mapa_do_site_e_fora_do_blog(self):
+        r = self.repo(artigos=False)
+        for n in range(9):
+            r.artigo(*fake(n))
+        r.pagina(PSLUG, PAGINA)
+        r.pagina(PRSLUG, PRODUTO)
+        r.pagina('outro-produto', PRODUTO.replace('slug: produto-teste', 'slug: outro-produto').replace('cadastro: lista', 'cadastro: jovem'))
+        self.assertEqual(r.gerar().recusas, [])
+        sm = r.le('sitemap.xml')
+        locs = re.findall(r'<loc>([^<]*)</loc>', sm)
+        self.assertEqual(locs[:6], [SITE + '/', SITE + '/privacidade/', SITE + '/outro-produto/', SITE + '/pagina-teste/', SITE + '/produto-teste/', SITE + '/blog/'])
+        self.assertIn('<loc>%s/produto-teste/</loc>\n    <lastmod>2026-11-29</lastmod>' % SITE, sm)
+        for p in sorted((r.raiz / 'blog').rglob('*.html')):
+            h = p.read_text(encoding='utf-8')
+            for fora in ('"/produto-teste/"', '"/outro-produto/"', 'Projeto 2050, 20 trilhas e um plano'):
+                self.assertNotIn(fora, h, p.as_posix())
+        self.assertIn('data-abrir="jovem"', r.le('outro-produto/index.html'))
+
+    def test_14_6_o_css_copiado_e_o_do_index(self):
+        idx, css = (RAIZ / 'index.html').read_text(encoding='utf-8'), (RAIZ / 'css' / 'site.css').read_text(encoding='utf-8')
+        dif = gerar_blog.comparar_regras(idx, css)
+        self.assertEqual(dif, [], 'regras que divergem entre o index.html e o css/site.css:\n' + '\n'.join(dif))
+        regras = gerar_blog.secao_copiada(css)
+        self.assertGreater(len(regras), 100)
+        for sel in ('.dlg', '.campo input,.campo select,.campo textarea', '.pilares', '.etapas', '.metodo', '.toast', '.cartao-v', '.mov .rev'):
+            self.assertTrue(any(r.startswith(sel + '{') for r in regras), sel)
+
+    def test_14_6b_o_teste_do_css_enxerga_a_diferenca(self):
+        idx, css = (RAIZ / 'index.html').read_text(encoding='utf-8'), (RAIZ / 'css' / 'site.css').read_text(encoding='utf-8')
+        dif = gerar_blog.comparar_regras(idx.replace('.dlg::backdrop{background:rgba(11,13,14,.6)}', '.dlg::backdrop{background:rgba(11,13,14,.7)}'), css)
+        self.assertEqual(len(dif), 2, dif)
+        self.assertTrue(any('.dlg::backdrop' in d and 'diferente' in d for d in dif), dif)
+        dif = gerar_blog.comparar_regras(idx.replace('.erro:empty{display:none}', '.erro:empty{display:none} .erro:empty{color:red}'), css)
+        self.assertTrue(any('.erro:empty' in d and 'não copiou' in d for d in dif), dif)
+        dif = gerar_blog.comparar_regras(idx, css[:css.index(gerar_blog.MARCA_REGRAS)])
+        self.assertEqual(len(dif), 1)
+        self.assertIn('falta a seção', dif[0])
+
+    def test_14_9_duas_geracoes_dao_os_mesmos_bytes(self):
+        r, _ = self.gerado(artigos=True)
+
+        def tudo():
+            return {p.relative_to(r.raiz).as_posix(): p.read_bytes() for p in r.raiz.rglob('*') if p.is_file()}
+        antes = tudo()
+        self.assertEqual(r.gerar().recusas, [])
+        self.assertEqual(antes, tudo())
+        self.assertIn(PRSLUG + '/index.html', antes)
+
+    def test_14_10_colagem_vem_da_pagina_inicial(self):
+        _, h = self.gerado(estraga(PRODUTO, 'colagem: col-plano-de-voo', 'colagem: col-mala'))
+        self.assertIn('src="/img/col-mala.webp" alt="Colagem de uma mala aberta com mapa, passaportes e maços de notas"', h)
+        self.assertIn('style="--giro:2deg;--pr:6deg;--px:-4%;--py:38%;--ps:84%"', h)
+        _, h = self.gerado(estraga(PRODUTO, 'colagem: col-plano-de-voo', 'colagem: col-mochila'))
+        self.assertIn('src="/img/papel-pardo-b.webp"', h)
+        r = self.repo(artigos=False, index=lambda t: t.replace('col-plano-de-voo.webp', 'col-sumiu.webp'))
+        r.pagina(PRSLUG, PRODUTO)
+        self.assertIn('o campo colagem leva a col-plano-de-voo, que não é a colagem de um cartão da página inicial.', [m for _, m in r.gerar().recusas])
+
+    def test_14_11_o_exemplo_de_produto_gera(self):
+        """A página de exemplo (a copia da Assinatura do PRD 10) gera sem recusa, com a Consultoria Global ao lado para o link da última pergunta."""
+        texto = (EXEMPLO / 'produto-exemplo.md').read_text(encoding='utf-8')
+        r = self.repo(artigos=False)
+        r.pagina('produto-exemplo', texto)
+        r.pagina('consultoria-global', texto.replace('produto-exemplo', 'consultoria-global').replace('cadastro: lista', 'cadastro: consultoria'))
+        res = r.gerar()
+        self.assertEqual(res.recusas, [], res.recusas)
+        h = r.le('produto-exemplo/index.html')
+        self.assertEqual(h.count('<h1'), 1)
+        self.assertIn('data-abrir="consultoria"', r.le('consultoria-global/index.html'))
+
+
+class ScriptsComuns(Base):
+    """A janela e a versão dos scripts (revisão da T1): toda página que carrega cadastro.js tem o <dialog id="dlg">, o #dlg-c e o #toast,
+    e o ?v= de cada <script src> é o hash do arquivo, para quem mexer num js/ ser obrigado a atualizar a versão."""
+
+    def paginas_html(self):
+        achadas = [RAIZ / 'index.html'] + sorted(p for p in RAIZ.glob('*/index.html') if not p.parent.name.startswith(('_', '.')) and p.parent.name != 'blog')
+        achadas += sorted((RAIZ / 'blog').rglob('index.html')) if (RAIZ / 'blog').exists() else []
+        return achadas
+
+    def test_toda_pagina_com_cadastro_tem_a_janela_e_o_aviso(self):
+        r = self.repo()
+        r.pagina(PRSLUG, PRODUTO)
+        self.assertEqual(r.gerar().recusas, [])
+        carregam = 0
+        for p in [r.raiz / PRSLUG / 'index.html'] + self.paginas_html():
+            h = p.read_text(encoding='utf-8')
+            if 'cadastro.js' in h:
+                carregam += 1
+                for id_ in ('dlg', 'dlg-c', 'toast'):
+                    self.assertEqual(h.count('id="%s"' % id_), 1, '%s precisa de id="%s"' % (p, id_))
+                self.assertIn('<dialog class="dlg" id="dlg"', h, str(p))
+        self.assertGreaterEqual(carregam, 2)
+
+    def test_a_versao_dos_scripts_bate_com_o_hash_do_arquivo(self):
+        r = self.repo()
+        r.pagina(PRSLUG, PRODUTO)
+        self.assertEqual(r.gerar().recusas, [])
+        achadas = 0
+        for p in [r.raiz / PRSLUG / 'index.html'] + self.paginas_html():
+            h = p.read_text(encoding='utf-8')
+            sem_versao = [c for c in re.findall(r'<script src="(/js/[a-z]+\.js)(?:\?v=[0-9a-f]{8})?"', h) if c not in [s for s, _ in scripts_de(h)]]
+            self.assertEqual(sem_versao, [], '%s: script sem ?v=' % p)
+            for caminho, v in scripts_de(h):
+                achadas += 1
+                self.assertEqual(v, versao(RAIZ, caminho.split('/')[-1]),
+                                 '%s: a versão de %s não bate com o hash do arquivo (mudou o js/? atualize o ?v=)' % (p, caminho))
+        self.assertGreaterEqual(achadas, 6)
+        idx = (RAIZ / 'index.html').read_text(encoding='utf-8')
+        self.assertEqual([s for s, _ in scripts_de(idx)], ['/js/movimento.js', '/js/config.js', '/js/cadastro.js'], 'o index.html carrega os três, com / na frente e ?v=')
+
+    def test_a_versao_dos_css_bate_com_o_hash_do_arquivo(self):
+        """Sem ?v= o GitHub Pages serve o css velho por 600 s, e a janela de cadastro aparece sem estilo (com o campo-isca à mostra)."""
+        r = self.repo()
+        r.pagina(PRSLUG, PRODUTO)
+        self.assertEqual(r.gerar().recusas, [])
+        achadas = 0
+        for p in [r.raiz / PRSLUG / 'index.html'] + [x for x in self.paginas_html() if x.parent != RAIZ]:
+            h = p.read_text(encoding='utf-8')
+            self.assertEqual(re.findall(r'<link rel="stylesheet" href="(/css/[^"?]+)[^"]*"', h), [c for c, _ in css_de(h)], '%s: css sem ?v=' % p)
+            for caminho, v in css_de(h):
+                achadas += 1
+                self.assertEqual(v, sha(RAIZ / caminho.lstrip('/'))[:8], '%s: a versão de %s não bate com o hash do arquivo' % (p, caminho))
+        self.assertGreaterEqual(achadas, 6)
+
+    def test_o_pular_para_o_conteudo_tem_uma_regra_so_no_site_css(self):
+        """O cabeçalho (_modelos/cabecalho.html) é o mesmo em todas as páginas, e todas carregam css/site.css: a regra .pular vive só nele."""
+        achadas = [p.name for p in sorted((RAIZ / 'css').glob('*.css')) if '.pular{' in p.read_text(encoding='utf-8')]
+        self.assertEqual(achadas, ['site.css'])
+        for m in sorted(p for p in (RAIZ / '_modelos').glob('*.html') if p.name not in ('cabecalho.html', 'rodape.html')):
+            self.assertIn('<link rel="stylesheet" href="/css/site.css?v=$v_site">', m.read_text(encoding='utf-8'), m.name)
+
+    def test_nenhuma_pagina_declara_em_script_inline_uma_funcao_de_cadastro_js(self):
+        """O código do formulário existe uma vez só (PRD 10, 14.5): o que js/cadastro.js declara não se declara de novo num <script> da página."""
+        cad = (RAIZ / 'js' / 'cadastro.js').read_text(encoding='utf-8')
+        nomes = re.findall(r'^(?:async )?function (\w+)\(', cad, re.M) + re.findall(r'^const (\w+) = (?:async )?(?:\([^)]*\)|\w+) =>', cad, re.M)
+        self.assertGreaterEqual(len(nomes), 15)
+        r = self.repo()
+        r.pagina(PRSLUG, PRODUTO)
+        self.assertEqual(r.gerar().recusas, [])
+        for p in [r.raiz / PRSLUG / 'index.html'] + self.paginas_html():
+            inline = '\n'.join(re.findall(r'<script>(.*?)</script>', p.read_text(encoding='utf-8'), re.S))
+            for n in nomes:
+                achou = re.search(r'^\s*(?:async\s+)?function\s+%s\s*\(|^\s*(?:const|let|var)\s+%s\s*=' % (re.escape(n), re.escape(n)), inline, re.M)
+                self.assertIsNone(achou, '%s declara %s, que já está em js/cadastro.js' % (p, n))
 
 
 if __name__ == '__main__':
