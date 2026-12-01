@@ -580,7 +580,8 @@ t('A3', 'PRD 10, 8: nenhuma função de js/cadastro.js é declarada no index.htm
   const nomes = [...cadastro.matchAll(/^(?:async )?function (\w+)\(/gm)].map(m => m[1]).concat([...cadastro.matchAll(/^const (\w+) = (?:async )?(?:\([^)]*\)|\w+) =>/gm)].map(m => m[1]));
   const repetidas = nomes.filter(n => new RegExp('^\\s*(?:async\\s+)?function\\s+' + n.replace('$', '\\$') + '\\s*\\(|^\\s*(?:const|let|var)\\s+' + n.replace('$', '\\$') + '\\s*=', 'm').test(index));
   if (repetidas.length) console.log('      repetidas no index.html: ' + repetidas.join(', '));
-  const ordem = ['<script src="js/movimento.js"></script>', '<script src="js/config.js"></script>', '<script src="js/cadastro.js"></script>', '<script>\n(function(){\n"use strict";'].map(x => index.replace(/\r\n/g, '\n').indexOf(x));
+  const fonteIndex = index.replace(/\r\n/g, '\n');   // os três com / na frente e ?v= (o hash é conferido em testa_gerador.py)
+  const ordem = [/<script src="\/js\/movimento\.js\?v=[0-9a-f]{8}"><\/script>/, /<script src="\/js\/config\.js\?v=[0-9a-f]{8}"><\/script>/, /<script src="\/js\/cadastro\.js\?v=[0-9a-f]{8}"><\/script>/, /<script>\n\(function\(\)\{\n"use strict";/].map(x => fonteIndex.search(x));
   return nomes.length >= 15 && ['payload', 'enviar', 'ligarForm', 'abrirLista', 'abrirConsultoria', 'camposContato', 'campoAceite', 'fecharDlg', 'evento'].every(n => nomes.includes(n)) && repetidas.length === 0 &&
     !/\bconst CONFIG = /.test(index) && !/classList\.add\("mov"\)/.test(index) && ordem.every((x, i) => x >= 0 && (i === 0 || x > ordem[i - 1]));
 });

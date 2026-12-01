@@ -30,7 +30,7 @@ function elemento(id) {
   };
   return el;
 }
-function navegador({ local, sessao, url = 'https://www.projeto2050.com/assinatura/', fetch, ganchos, config = {}, mov = false }) {
+function navegador({ local, sessao, url = 'https://www.projeto2050.com/assinatura/', fetch, ganchos, config = {}, mov = false, semDlg = false }) {
   const els = new Map(), forms = new Map(), chamadas = [], abertos = [];
   const pegar = id => { if (!els.has(id)) els.set(id, elemento(id)); return els.get(id); };
   const doc = {
@@ -40,7 +40,7 @@ function navegador({ local, sessao, url = 'https://www.projeto2050.com/assinatur
       if (!el.closestPronto) { el.closestPronto = true; el.closest = sel => { if (sel !== 'form') return el; const pre = id.split('-')[0]; if (!forms.has(pre)) forms.set(pre, elemento('form-' + pre)); return forms.get(pre); }; }
       return el;
     },
-    querySelector: q => q[0] === '#' ? doc.getElementById(q.slice(1)) : pegar(q), querySelectorAll: () => [], addEventListener() {}
+    querySelector: q => semDlg && q === '#dlg' ? null : q[0] === '#' ? doc.getElementById(q.slice(1)) : pegar(q), querySelectorAll: () => [], addEventListener() {}
   };
   const sandbox = {
     document: doc, location: { href: url + '?utm_source=teste#x', search: '?utm_source=teste' }, navigator: { userAgent: 'Mozilla/5.0 (X11; Linux) teste' },
@@ -69,6 +69,11 @@ console.log('\n=== config.js ===');
 t('js/config.js tem o bloco CONFIG com o endereço do receptor e o PAISES não está lá', () => {
   const c = fonte('js/config.js');
   return /^const CONFIG = \{[\s\S]*?\n\};/m.test(c) && /ENDPOINT: "https:\/\/script\.google\.com\//.test(c) && !/PAISES/.test(c);
+});
+
+t('numa página sem o <dialog id="dlg"> o arquivo carrega e window.Cadastro existe', () => {
+  const { C } = navegador({ semDlg: true });
+  return !!C && typeof C.montarLista === 'function' && typeof C.abrirLista === 'function';
 });
 
 console.log('\n=== numa página sem simulador (o payload de cada janela) ===');

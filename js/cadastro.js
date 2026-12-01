@@ -175,7 +175,7 @@ function fecharDlg(){
   if (reduz || !dlg.open){ fecha(); return; }
   dlg.classList.add("saindo"); clearTimeout(tFechar); tFechar = setTimeout(fecha, 200);   // espera a folha descer antes de fechar
 }
-dlg.addEventListener("click", e => { if (e.target === dlg) fecharDlg(); });
+if (dlg) dlg.addEventListener("click", e => { if (e.target === dlg) fecharDlg(); });   // sem o <dialog> a página carrega, e window.Cadastro existe do mesmo jeito
 const dlgTopo = rotulo => `<div class="dlg-topo"><span class="olho">${rotulo}</span><button type="button" class="dlg-x" data-fechar aria-label="Fechar">${FECHAR}</button></div>`;
 const avisoEnvio = r => r === "pendente" ? `<p class="demo">Não conseguimos registrar seu contato agora. Tentamos de novo na sua próxima visita.</p>` : "";
 
