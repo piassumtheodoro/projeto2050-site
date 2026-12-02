@@ -1407,7 +1407,7 @@ def pagina_propria(m, site, p, artigos, tem_cat, colagem, previa):
     corpo, fim = corpo_e_fim(site, p, colagem)
     por_slug = {a.slug: a for a in artigos}
     return m('pagina', slug=p.slug, titulo_pagina=esc(titulo_da_pagina(p.titulo)), descricao=attr(p.descricao), url='%s/%s/' % (SITE, p.slug), titulo=attr(p.titulo),
-             og_imagem=SITE + '/img/previa.jpg', og_largura=previa[0], og_altura=previa[1], og_alt=attr(site.og_alt), dados_estruturados=dados_pagina(p, site),
+             og_imagem=SITE + '/img/previa-2.jpg', og_largura=previa[0], og_altura=previa[1], og_alt=attr(site.og_alt), dados_estruturados=dados_pagina(p, site),
              cabecalho=cabecalho_html(m, site, p.utm, atual=False), topo=topo, corpo=corpo, fim=fim,
              continue_lendo=html_continue([por_slug[s] for s in p.continue_], tem_cat), rodape=rodape_html(m, site))
 
@@ -1519,7 +1519,7 @@ def corpo_produto(site, p):
 def pagina_produto(m, site, p, previa, versoes):
     """A página de produto (PRD 10): a cara da página inicial, com a janela de cadastro e os três scripts comuns."""
     return m('produto', slug=p.slug, titulo_pagina=esc(p.titulo), descricao=attr(p.descricao), url='%s/%s/' % (SITE, p.slug), titulo=attr(p.titulo),
-             og_imagem=SITE + '/img/previa.jpg', og_largura=previa[0], og_altura=previa[1], og_alt=attr(site.og_alt), dados_estruturados=dados_pagina(p, site),
+             og_imagem=SITE + '/img/previa-2.jpg', og_largura=previa[0], og_altura=previa[1], og_alt=attr(site.og_alt), dados_estruturados=dados_pagina(p, site),
              cabecalho=cabecalho_html(m, site, p.utm, atual=False), corpo=corpo_produto(site, p), rodape=rodape_html(m, site),
              **{'v_' + k: v for k, v in versoes.items()})
 
@@ -1532,7 +1532,7 @@ def pagina_indice(m, site, cartoes, pagina, total, filtros, previa):
     sufixo = '' if pagina == 1 else ', página %d' % pagina
     titulo = 'Blog sobre patrimônio em dólar%s | Projeto 2050' % sufixo
     url = SITE + ('/blog/' if pagina == 1 else '/blog/pagina/%d/' % pagina)
-    return m('indice', titulo_pagina=esc(titulo), descricao=attr(INDICE_DESCRICAO), url=url, titulo=attr(titulo), og_imagem=SITE + '/img/previa.jpg',
+    return m('indice', titulo_pagina=esc(titulo), descricao=attr(INDICE_DESCRICAO), url=url, titulo=attr(titulo), og_imagem=SITE + '/img/previa-2.jpg',
              og_largura=previa[0], og_altura=previa[1], og_alt=attr(site.og_alt), cabecalho=cabecalho_html(m, site, UTM_INDICE),
              h1_forte=INDICE_H1[0], h1_virada=INDICE_H1[1], apoio=esc(INDICE_APOIO), filtros=filtros,
              cartoes='\n'.join(html_cartao(a, bool(filtros), eager=i < 3) for i, a in enumerate(cartoes)), paginacao=html_paginacao(pagina, total), rodape=rodape_html(m, site))
@@ -1543,7 +1543,7 @@ def pagina_categoria(m, site, slug, artigos, previa):
     f2 = f2.replace('{destinos}', str(len(site.paises)))
     titulo = '%s | Blog do Projeto 2050' % nome
     return m('categoria', titulo_pagina=esc(titulo), descricao=attr(f1), url='%s/blog/categoria/%s/' % (SITE, slug), titulo=attr(titulo),
-             og_imagem=SITE + '/img/previa.jpg', og_largura=previa[0], og_altura=previa[1], og_alt=attr(site.og_alt), cabecalho=cabecalho_html(m, site, UTM_INDICE),
+             og_imagem=SITE + '/img/previa-2.jpg', og_largura=previa[0], og_altura=previa[1], og_alt=attr(site.og_alt), cabecalho=cabecalho_html(m, site, UTM_INDICE),
              nome=esc(nome), frase1=esc(f1), frase2=md_para_html(f2),
              cartoes='\n'.join(html_cartao(a, False, eager=i < 3) for i, a in enumerate(artigos)), rodape=rodape_html(m, site))
 
@@ -1650,7 +1650,7 @@ def colagem_de(raiz):
 def montar_paginas(raiz, site, modelos, paginas, artigos):
     if not paginas:
         return {}
-    tem_cat, previa, colagem = bool(categorias_com_pagina(artigos)), tamanho(raiz / 'img' / 'previa.jpg'), colagem_de(raiz)
+    tem_cat, previa, colagem = bool(categorias_com_pagina(artigos)), tamanho(raiz / 'img' / 'previa-2.jpg'), colagem_de(raiz)
     versoes = {k: versao_arq(raiz, 'js/%s.js' % k) for k in JS_COMUNS} if any(p.modelo for p in paginas) else {}
     return {'%s/index.html' % p.slug: pagina_produto(modelos, site, p, previa, versoes) if p.modelo else pagina_propria(modelos, site, p, artigos, tem_cat, colagem, previa)
             for p in paginas}
@@ -1663,7 +1663,7 @@ def montar_blog(raiz, site, modelos, artigos):
     artigos = sorted(artigos, key=chave_ordem)
     cats = categorias_com_pagina(artigos)
     tem_cat = bool(cats)
-    previa = tamanho(raiz / 'img' / 'previa.jpg')
+    previa = tamanho(raiz / 'img' / 'previa-2.jpg')
     colagem = colagem_de(raiz)
     for a in artigos:
         saida['blog/%s/index.html' % a.slug] = pagina_artigo(modelos, site, a, artigos, tem_cat, colagem)
