@@ -27,7 +27,7 @@ SITE = 'https://www.projeto2050.com'
 UTM_ART = '/?utm_source=blog&utm_medium=artigo&utm_campaign=%s#sim' % SLUG
 UTM_IDX = '/?utm_source=blog&utm_medium=indice#sim'
 IMGS = ['tiago-avatar.webp', 'col-calculadora.webp', 'papel-pardo-a.webp', 'papel-pardo-b.webp', 'col-plano-de-voo.webp', 'col-mala.webp', 'col-mochila.webp',
-        'icone.png', 'icone-180.png', 'previa.jpg']
+        'icone.png', 'icone-180.png', 'previa-2.jpg']
 CATEGORIAS = ['dolarizacao', 'comprar-dolar-para-investir', 'planejamento-patrimonial', 'viver-fora-e-custo-de-vida',
               'dolar-digital-e-ativos-tokenizados']
 TRANSPARENCIA = ('Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é '
@@ -1134,7 +1134,7 @@ class Paginas(Base):
         for fora in ('min de leitura', 'class="capa"', 'class="sumario"', 'aria-current', 'class="faixa"', 'Atualizado em', 'article:published_time'):
             self.assertNotIn(fora, h, fora)
         self.assertIn('<meta property="og:type" content="website">', h)
-        self.assertIn('<meta property="og:image" content="%s/img/previa.jpg">' % SITE, h)
+        self.assertIn('<meta property="og:image" content="%s/img/previa-2.jpg">' % SITE, h)
         self.assertEqual(h.count('href="%s"' % (UTM_PAG % PSLUG)), 3, 'o botão do cabeçalho, o da ação e o link de texto')
         self.assertFalse(r.existe('blog'), 'sem artigo não há blog/')
 

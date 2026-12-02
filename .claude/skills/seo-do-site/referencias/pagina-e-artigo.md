@@ -10,7 +10,7 @@ página de produto ele não confere: quem confere é `scripts/medir.py`. O contr
 | Fonte | `_artigos/<slug>.md` | `_paginas/<slug>.md` | `_paginas/<slug>.md`, com `modelo: produto` |
 | Sai em | `/blog/<slug>/` | `/<slug>/` | `/<slug>/` |
 | Entra no índice, nas categorias, no "Continue lendo" | sim | não | não |
-| Capa | sim (`img/blog/<slug>.jpg` e `-640.jpg`) | não (a prévia é `img/previa.jpg`) | não (a prévia é `img/previa.jpg`; a colagem é um `img/col-*.webp` da inicial) |
+| Capa | sim (`img/blog/<slug>.jpg` e `-640.jpg`) | não (a prévia é `img/previa-2.jpg`) | não (a prévia é `img/previa-2.jpg`; a colagem é um `img/col-*.webp` da inicial) |
 | Sumário "Neste artigo" | sim | não | não |
 | `resposta` | sim, de 40 a 60 palavras | sim, de 40 a 60 palavras | **não existe** |
 | Corpo | seções `##`, blocos `conta`, `tabela`, `acao`, `rivool` | o do artigo, mais `destinos`; termina no `acao` | `abertura`, seções `## forte \| virada`, `pontos`, `metodo`, e termina no `cadastro` |
@@ -130,7 +130,7 @@ estruturados. O arquivo termina no último bloco.
   vizinho. Gere com `python -X utf8 .claude/skills/seo-do-site/scripts/compor_capa.py col-globo-regua img/blog/<slug>.jpg --palavra "Dólar."` (os
   recortes são os `img/col-*.webp`) e **olhe a imagem**.
 - **Texto alternativo** (`capa_alt`): descreve a cena e o assunto, não "imagem de". A IA e o leitor de tela usam.
-- **Prévia de compartilhamento da inicial e das páginas** (inclusive as de produto): `img/previa.jpg`, 1.200 por 630, com o topo da página inicial. Trocar exige conferir o `og:image:alt`.
+- **Prévia de compartilhamento da inicial e das páginas** (inclusive as de produto): `img/previa-2.jpg`, 1.200 por 630, com o topo da página inicial. Trocar exige conferir o `og:image:alt`.
 - Imagem do corpo: `/img/blog/<slug>/<nome>.jpg`. Nome sem acento e sem espaço. Não renomeie imagem em uso.
 
 ## 9. Datas, revisão e o que conta como mudança

@@ -29,8 +29,8 @@ o `robots.txt`, o `sitemap.xml` e a `404.html`.
   não cabe. O título do campo `titulo` tem de 20 a 60 caracteres, com a busca na frente (`pagina-e-artigo.md`).
 - **`<meta name="description">`**: de 120 a 160 caracteres; no artigo vem do `resumo` (120 a 155). Igual ao `og:description`.
 - **Prévia de compartilhamento**: `og:image` com endereço completo e **sem redirecionamento**. A página inicial e as páginas próprias usam
-  `https://www.projeto2050.com/img/previa.jpg` (1.200 por 630); o artigo usa a capa `img/blog/<slug>.jpg` (1.200 por 675). Todo `og:image` leva
-  `og:image:alt`. As páginas de produto usam a mesma `img/previa.jpg`. Trocou a imagem de uma prévia: o WhatsApp, o LinkedIn e o Facebook guardam a antiga em cache. Troque o endereço do arquivo ou
+  `https://www.projeto2050.com/img/previa-2.jpg` (1.200 por 630); o artigo usa a capa `img/blog/<slug>.jpg` (1.200 por 675). Todo `og:image` leva
+  `og:image:alt`. As páginas de produto usam a mesma `img/previa-2.jpg`. Trocou a imagem de uma prévia: o WhatsApp, o LinkedIn e o Facebook guardam a antiga em cache. Troque o endereço do arquivo ou
   peça a nova leitura nas ferramentas deles.
 - **`<html lang="pt-BR">`** em toda página; `og:locale` `pt_BR`; `og:site_name` `Projeto 2050`.
 - **Nenhum `noindex` no que deve ser achado.** Só a `404.html` leva `noindex`. Se um modelo ganhou `noindex` por engano, a página some do índice.
