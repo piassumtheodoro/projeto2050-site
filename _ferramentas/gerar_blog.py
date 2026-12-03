@@ -1279,7 +1279,7 @@ def dados_estruturados(a, site, tem_cat):
         'datePublished': a.publicado.isoformat(), 'dateModified': a.atualizado.isoformat(), 'inLanguage': 'pt-BR', 'articleSection': CAT_NOME[a.categoria],
         'author': pessoa,
         'publisher': {'@type': 'Organization', '@id': SITE + '/#projeto2050', 'name': 'Projeto 2050', 'url': SITE + '/',
-                      'logo': {'@type': 'ImageObject', 'url': SITE + '/img/icone-180.png', 'width': 180, 'height': 180}}}
+                      'logo': {'@type': 'ImageObject', 'url': SITE + '/img/icone-2050-180.png', 'width': 180, 'height': 180}}}
     trilha = [('Início', SITE + '/'), ('Blog', SITE + '/blog/')]
     if tem_cat:
         trilha.append((CAT_NOME[a.categoria], '%s/blog/categoria/%s/' % (SITE, a.categoria)))
