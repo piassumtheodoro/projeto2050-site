@@ -19,7 +19,7 @@ nada mais aponte para o antigo).
 ## 2. Trocar o endereço de uma página própria (ou de produto)
 
 Vale o mesmo para a página de produto, que também é `_paginas/<slug>.md`. Além dos pontos da lista abaixo, procure o endereço antigo nos links dos
-cartões de produto e do rodapé do `index.html` e no `rodape_html` do gerador, que citam as três páginas.
+cartões de produto e do rodapé do `index.html` e em `_modelos/rodape.html` (o rodapé das páginas geradas), que citam as três páginas.
 
 Faça tudo no mesmo commit, e confira antes de abrir o PR. O roteiro foi testado numa cópia do repositório: o gerador aceita o resultado, a segunda geração não
 muda nada e os testes passam.
@@ -27,7 +27,7 @@ muda nada e os testes passam.
 1. **Crie a página no endereço novo**: `git mv _paginas/<antigo>.md _paginas/<novo>.md` e troque `slug:` para `<novo>` (igual ao nome do arquivo; o gerador
    recusa nome reservado, nome de pasta da raiz, nome de artigo e slug que começa por `_` ou ponto).
 2. **Troque o endereço em todo lugar que o cita**: `grep -rn "/<antigo>/" index.html _artigos _paginas _ferramentas _testes`. Os pontos conhecidos são o
-   rodapé e o menu da página inicial, o `rodape_html` do gerador (os links do fim do rodapé são fixos lá, e um teste confere que batem com o `index.html`),
+   rodapé e o menu da página inicial, o `_modelos/rodape.html` (os links das colunas do rodapé das páginas geradas são fixos lá, e um teste confere que batem com o `index.html`),
    os artigos que linkam para a página, o campo `continue` de outras páginas e os testes que citam o endereço.
 3. **Apague a pasta gerada do endereço antigo** (`rm -r <antigo>/`). O gerador não apaga pasta fora de `blog/`, e a pasta antiga **com a marca** `gerado-por`
    faria o gerador parar com "a página /<antigo>/ não tem mais arquivo em _paginas".
@@ -67,7 +67,7 @@ Tirar é à mão (o gerador não apaga nada fora de `blog/`, para não apagar o 
 
 1. Apague `_paginas/<slug>.md`.
 2. Apague a pasta `<slug>/`.
-3. **Tire todo link para ela**: o menu e o rodapé da inicial, o `rodape_html` do gerador, os artigos, o campo `continue` das outras páginas. Sem isso o gerador
+3. **Tire todo link para ela**: o menu e o rodapé da inicial, o `_modelos/rodape.html`, os artigos, o campo `continue` das outras páginas. Sem isso o gerador
    recusa (link quebrado, trava E8).
 4. **Há uma página que a substitui?** Então deixe no lugar da pasta a página de redirecionamento da seção 2, apontando para ela. **Não há?** Deixe dar 404:
    a `404.html` já é a página de erro, e o Google tira a página do índice em semanas. Não faça redirecionamento para a página inicial só para "guardar" o sinal

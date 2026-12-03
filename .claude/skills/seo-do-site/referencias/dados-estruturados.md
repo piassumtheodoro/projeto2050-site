@@ -21,7 +21,8 @@ estruturado é exigido para o resumo de IA). É descrição legível por máquin
   própria: Início e a página. O último item vai sem endereço.
 - `FAQPage`: só quando há `perguntas`, e o texto de cada `Question` e `Answer` é **igual** ao visível.
 - `Person` (Tiago): `@id` `https://www.projeto2050.com/#tiago`, nome completo `Tiago Piassum Theodoro`, `alternateName` `Tiago Piassum`, cargo, formação,
-  `worksFor` apontando para a Rivool, `knowsAbout`, e `sameAs` com os perfis oficiais. **Igual em toda página.**
+  `worksFor` apontando para a Rivool, `knowsAbout`, e `sameAs` com os perfis oficiais. **Igual em toda página**, menos o `image` (a foto do Tiago do #sobre, endereço completo), que só a inicial leva.
+- `Organization` (Projeto 2050): `@id` `https://www.projeto2050.com/#projeto2050`, `name` "Projeto 2050" e `alternateName` "2050 Wealth" (também no `publisher` do artigo). Ver `tecnico.md`, seção 11.
 - `Organization` (Rivool): `@id` `https://www.projeto2050.com/#rivool`, descrita como `texto.md` manda. Igual em toda página que a tem.
 - `Dataset` (`/dados/`): nome, descrição, `creator`, `temporalCoverage`, `spatialCoverage` (o número de destinos, da contagem de `PAISES`), `isBasedOn` (os dois
   endereços das fontes), `dateModified`. **Sem `license`**: a CC BY 4.0 é a dos dados de origem e vai no texto.

@@ -10,6 +10,7 @@ Site do simulador "Sua vida global" e do blog do Tiago Piassum, em https://www.p
   `_ferramentas/gerar_blog.py`. Nunca edite à mão.
 - `js/` (`config.js`, `cadastro.js`, `movimento.js`) e `css/`: **não são gerados**; edita-se à mão. A home e as páginas de produto carregam os
   três scripts. O `CONFIG` do simulador está em `js/config.js`, não mais no `index.html`.
+- `_modelos/`: os modelos das páginas geradas, inclusive `cabecalho.html` e `rodape.html` (o cabeçalho e o rodapé delas; o da inicial é à mão no `index.html`).
 - `receptor/`: o Apps Script que recebe os leads. Não se mexe nele numa mudança de conteúdo.
 - `.claude/skills/seo-do-site/`: a skill de SEO, AEO e GEO deste site.
 
@@ -41,6 +42,7 @@ Primeira vez: `pip install -r _ferramentas/requisitos.txt`.
   versão deles" de `_ferramentas/LEIA-ME-blog.md`.
 - **Rode o gerador depois de mexer em `_artigos/` ou `_paginas/`** e commite a fonte e o gerado juntos. O Pages publica o que está na
   branch: sem o gerador, vai ao ar o HTML velho.
+- **O nome do site é "Projeto 2050"** (`<title>`, `og:site_name`, `WebSite.name`, `Organization.name`); "2050 Wealth" é a logo e o `alternateName`. Não se troca um pelo outro sem decisão de quem manda no site. Ícone e prévia: `referencias/tecnico.md`, seção 11.
 - **Endereço publicado não muda.** Artigo e página no ar mantêm o endereço. Troca ou remoção segue `referencias/mudar-ou-tirar-pagina.md`.
 - **O formulário do site nunca se envia em teste.** No navegador, intercepte `script.google.com` antes de qualquer clique.
 - Mexer em `receptor/`, inclusive no `LEIA-ME` dele, publica o receptor no merge, com a credencial guardada no repositório. Fora de uma tarefa do
