@@ -144,7 +144,7 @@ não acha uma dessas partes.
 
 ## 11. Marca, ícone e prévia
 
-- **O nome do site é "Projeto 2050"**: `<title>`, `og:site_name`, `WebSite.name` e `Organization.name` (o nó `#projeto2050`) dizem "Projeto 2050". **"2050 Wealth" é a logo e o `alternateName`**
+- **O nome do site é "Projeto 2050"**: `<title>`, `og:site_name`, `WebSite.name` e `Organization.name` (o nó `#projeto2050`) dizem "Projeto 2050". **"2050 Wealth" é a empresa do Tiago que faz a Consultoria Global, a logo e o `alternateName`**
   do `Organization` (na inicial e no `publisher` das páginas geradas). Não se troca um pelo outro sem decisão de quem manda no site, porque muda o nome que o buscador mostra nos resultados.
 - **Os arquivos de hoje**: `img/icone-2050.png` (ícone da aba), `img/icone-2050-180.png` (`apple-touch-icon` e `logo` do `Organization`) e `img/previa-2.jpg` (prévia de compartilhamento, 1.200 por 630).
   Toda página escrita à mão (`index.html`, `privacidade/`, `404.html`) e todo modelo de `_modelos/` cita o ícone; a `404.html` leva `noindex` e não leva `og:`.
