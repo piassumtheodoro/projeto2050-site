@@ -635,5 +635,22 @@ t('T5', '9.8 o nó Service dos dados estruturados aponta para /consultoria-globa
   return sv.url === 'https://www.projeto2050.com/consultoria-global/';
 });
 
+// ---------- o topo não depende de JavaScript (auditoria de dezembro) ----------
+const VAZIAS = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
+const abertosAte = (html, marca) => {   // os elementos abertos (tag e atributos) no ponto em que a marca aparece
+  const pilha = [], fim = html.indexOf(marca);
+  for (const m of html.slice(0, fim).matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g)) {
+    if (m[1]) { const i = pilha.map(e => e.tag).lastIndexOf(m[2].toLowerCase()); if (i >= 0) pilha.length = i; }
+    else if (!VAZIAS.test(m[2].toLowerCase()) && !/\/$/.test(m[3])) pilha.push({ tag: m[2].toLowerCase(), attrs: m[3] });
+  }
+  return pilha;
+};
+t('S1', '1.1 o botão principal do topo (#cta-hero) não está dentro de nenhum elemento com hidden', () =>
+  corpo.includes('id="cta-hero"') && abertosAte(corpo, 'id="cta-hero"').every(e => !/\bhidden\b/.test(e.attrs)));
+t('S1', '1.2 o H1 do topo vem antes do cartão do globo no HTML, e o cartão não tem hidden', () => {
+  const c = corpo.indexOf('id="globo-cartao"');
+  return corpo.indexOf('<h1 class="hero-t"') > 0 && corpo.indexOf('<h1 class="hero-t"') < c && !/\bhidden\b/.test(corpo.slice(corpo.lastIndexOf('<', c), corpo.indexOf('>', c)));
+});
+
 console.log('\n' + (feitos - falhas) + ' de ' + feitos + ' passaram' + (so ? ' (só ' + so + ')' : '') + '.');
 process.exit(falhas ? 1 : 0);
