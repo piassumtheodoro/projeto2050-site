@@ -60,7 +60,7 @@ const esperado = (() => {
 const TITULO = 'Planejamento patrimonial em dólar, simulador | Projeto 2050';
 const DESCRICAO = 'Planeje o patrimônio em dólar. Veja quanto custa a sua vida em 65 países pelo poder de compra e quanto guardar por mês. Simulador gratuito.';
 const IMG_ALT = 'Planeje sua vida global. Quanto você precisa poupar ao mês para atingir sua independência em dólar? Projeto 2050.';
-const H2 = ['Quanto patrimônio a sua vida exige', 'Do simulador gratuito ao plano patrimonial', '20 trilhas. Um plano até 2050.', 'Consultoria de planejamento patrimonial', 'Como a conta é feita', 'Como dolarizar o patrimônio', 'Quem faz a conta com você', 'Perguntas frequentes', 'Qual é o seu número?'];
+const H2 = ['Quanto patrimônio a sua vida exige', 'Do simulador gratuito ao plano patrimonial', '20 trilhas. Um plano até 2050.', 'Consultoria de planejamento patrimonial', 'Atendemos você em qualquer instituição', 'Como a conta é feita', 'Como dolarizar o patrimônio', 'Quem faz a conta com você', 'Perguntas frequentes', 'Qual é o seu número?'];
 const MENU = [['#simulador', 'Simulador', '01'], ['#produtos', 'Produtos', '02'], ['#consultoria', 'Consultoria', '03'], ['#conta', 'A conta', '04'], ['#sobre', 'Sobre', '05'], ['#faq', 'Perguntas', '06']];
 const FX = 'Câmbio de referência de ' + esperado.cambioTxt + ', premissa fixa do simulador.';
 const TRANSPARENCIA = 'Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais. O link para a Rivool nesta página é um link de indicação dele. O simulador é gratuito e não exige conta na Rivool.';

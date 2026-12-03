@@ -543,6 +543,40 @@ section{position:relative}
   .duo.alto .print{position:sticky;top:calc(var(--topo) + 32px);width:440px}
 }
 
+/* ---------- instituições (papel) ---------- */
+.inst-intro{margin-top:var(--e5)}
+.inst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:var(--e7)}
+.inst li{display:grid;place-items:center;aspect-ratio:4/3;padding:16px;border:1px solid var(--filete);border-radius:var(--r-m);background:var(--campo)}
+.inst img{display:block;height:auto}
+.inst .q{width:36%}   /* marca quadrada (XP, Itaú) */
+.inst .l{width:76%}   /* marca deitada (BTG Pactual, Safra) */
+.inst.menor{margin-top:12px}
+.inst.menor li{aspect-ratio:5/2;padding:12px}
+.inst.menor img{width:var(--l)}
+.inst-mais{margin-top:var(--e6)}
+.inst-mais + .legal{margin-top:var(--e4)}
+@media (min-width:600px){
+  .inst{gap:16px}
+  .inst li{aspect-ratio:2/1;padding:24px}
+  .inst .q{width:24%}
+  .inst .l{width:50%}
+  .inst.menor{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
+  .inst.menor li{padding:16px}
+}
+@media (min-width:1000px){
+  .inst{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .inst li{aspect-ratio:4/3}
+  .inst .q{width:40%}
+  .inst .l{width:76%}
+  .inst.menor li{aspect-ratio:3/1}
+  .inst.menor img{width:calc(var(--l) * .55)}
+}
+@media (min-width:1200px){
+  .inst.menor{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .inst.menor li{aspect-ratio:2/1;padding:12px}
+  .inst.menor img{width:var(--l)}
+}
+
 /* ---------- perguntas frequentes (tinta) ---------- */
 .faq-topo{margin-bottom:var(--e6)}
 .faq{display:grid;max-width:760px;border-bottom:1px solid var(--filete)}
@@ -1691,6 +1725,32 @@ section{position:relative}
       </div>
     </div>
     <div class="fio rev" data-fio="corre" data-onda="b" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,36 667,4 1000,20"/></svg></div>
+  </section>
+
+  <!-- INSTITUIÇÕES (papel) -->
+  <section class="bloco" id="instituicoes" aria-labelledby="inst-titulo" data-fundo="papel" data-menu="consultoria">
+    <div class="rotulo"><span>Instituições</span></div>
+    <h2 class="titulo rev" id="inst-titulo"><span class="t-forte">Atendemos você em</span> <span class="t-virada">qualquer instituição</span></h2>
+    <div class="inst-intro rev">
+      <p class="txt">A consultoria olha para o seu patrimônio onde ele já está, no banco, na corretora ou na plataforma que você usa hoje. A conversa é sobre a sua vida e o seu plano, e a decisão é sua.</p>
+    </div>
+    <ul class="inst rev">
+      <li><img class="q" src="img/inst-xp.svg" alt="XP Investimentos" width="500" height="451" loading="lazy" decoding="async"></li>
+      <li><img class="l" src="img/inst-btg.svg" alt="BTG Pactual" width="398" height="158" loading="lazy" decoding="async"></li>
+      <li><img class="q" src="img/inst-itau.svg" alt="Itaú" width="500" height="500" loading="lazy" decoding="async"></li>
+      <li><img class="l" src="img/inst-safra.svg" alt="Safra" width="1106" height="407" loading="lazy" decoding="async"></li>
+    </ul>
+    <ul class="inst menor rev">
+      <li><img src="img/inst-rivool.svg" alt="Rivool" width="447" height="120" style="--l:62%" loading="lazy" decoding="async"></li>
+      <li><img src="img/inst-bradesco.svg" alt="Bradesco" width="123" height="23" style="--l:72%" loading="lazy" decoding="async"></li>
+      <li><img src="img/inst-agora.svg" alt="Ágora Investimentos" width="500" height="108" style="--l:74%" loading="lazy" decoding="async"></li>
+      <li><img src="img/inst-santander.svg" alt="Santander" width="238" height="42" style="--l:76%" loading="lazy" decoding="async"></li>
+      <li><img src="img/inst-bb.svg" alt="Banco do Brasil" width="215" height="30" style="--l:82%" loading="lazy" decoding="async"></li>
+      <li><img src="img/inst-inter.svg" alt="Inter" width="500" height="127" style="--l:54%" loading="lazy" decoding="async"></li>
+    </ul>
+    <p class="txt forte inst-mais rev">E em qualquer outro banco, corretora ou plataforma, no Brasil ou no exterior.</p>
+    <p class="legal rev">As marcas pertencem às respectivas instituições e aparecem como exemplos de onde o cliente mantém o patrimônio. Tiago Piassum é CEO da Rivool, plataforma de dólar e ativos digitais.</p>
+    <div class="fio rev" data-fio="corre" data-onda="a" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,4 667,36 1000,20"/></svg></div>
   </section>
 
   <!-- COMO A CONTA É FEITA (tinta) -->
