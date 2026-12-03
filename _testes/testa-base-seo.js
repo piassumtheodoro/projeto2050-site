@@ -42,5 +42,20 @@ const relativos = [...(e404 || '').matchAll(/(?:\bsrc|\bhref)="([^"]*)"|url\(\s*
   .filter(u => !/^(\/|#|data:|https:\/\/www\.projeto2050\.com)/.test(u));
 ok(relativos.length === 0, 'nenhum src, href ou url() relativo (achei ' + JSON.stringify(relativos) + ')');
 
+secao('ícone e prévia nas páginas escritas à mão');
+const meta = (h, p) => ((h.match(new RegExp('<meta (?:property|name)="' + p + '" content="([^"]*)"')) || [])[1]);
+ok(/<link rel="apple-touch-icon" href="\/img\/icone-2050-180\.png">/.test(e404 || ''), '404.html tem o apple-touch-icon');
+ok(!/property="og:/.test(e404 || ''), '404.html continua sem og:');
+const priv = ler('privacidade/index.html') || '';
+const privHead = (priv.match(/<head>[\s\S]*?<\/head>/) || [''])[0];
+ok(/<link rel="apple-touch-icon" href="\/img\/icone-2050-180\.png">/.test(privHead), 'privacidade tem o apple-touch-icon');
+const privTitulo = (privHead.match(/<title>([^<]*)<\/title>/) || [])[1], privDesc = meta(privHead, 'description');
+ok(meta(privHead, 'og:type') === 'website' && meta(privHead, 'og:locale') === 'pt_BR' && meta(privHead, 'og:site_name') === 'Projeto 2050', 'privacidade tem og:type website, og:locale pt_BR e og:site_name Projeto 2050');
+ok(meta(privHead, 'og:url') === SITE + 'privacidade/', 'privacidade: og:url é o endereço dela, com www');
+ok(!!privTitulo && meta(privHead, 'og:title') === privTitulo && !!privDesc && meta(privHead, 'og:description') === privDesc, 'privacidade: og:title e og:description iguais ao title e à description');
+ok(meta(privHead, 'og:image') === SITE + 'img/previa-2.jpg' && meta(privHead, 'og:image:width') === '1200' && meta(privHead, 'og:image:height') === '630' && meta(privHead, 'og:image:alt') === meta(head, 'og:image:alt') && !!meta(head, 'og:image:alt'), 'privacidade: og:image previa-2.jpg 1200 x 630 e o mesmo alt da home');
+ok(meta(privHead, 'twitter:card') === 'summary_large_image', 'privacidade: twitter:card summary_large_image');
+ok(/<meta name="robots" content="noindex">/.test(e404 || '') && !/noindex/.test(priv), '404 com noindex, privacidade sem');
+
 console.log('\n' + (feitos - falhas) + ' de ' + feitos + ' passaram.');
 process.exit(falhas ? 1 : 0);
