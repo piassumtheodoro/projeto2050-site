@@ -368,10 +368,10 @@ t('A1', '3.10 o bloco do Tiago: rótulo, dois parágrafos, três fatos com links
     JSON.stringify(redes) === JSON.stringify([['Instagram', 'https://www.instagram.com/tiagopiassum/', true], ['LinkedIn', 'https://www.linkedin.com/in/tiagopiassum/', true], ['YouTube', 'https://www.youtube.com/@TiagoPiassumCanal', true]]);
 });
 t('A1', '3.10 sem "fintech global" no bloco, e o nome completo só no dado estruturado', () => !/fintech global/.test(texto(corpo)) && !/Tiago Piassum Theodoro/.test(texto(corpo)));
-t('A1', '3.12 "Conecte-se comigo!" é <p>; o rodapé não tem <h2>; o link da política abre na mesma aba e POLITICA_URL aponta para /privacidade/', () => {
+t('A1', '3.12 a frase do rodapé é <p>; o rodapé não tem <h2>; o link da política abre na mesma aba e POLITICA_URL aponta para /privacidade/', () => {
   const p = elementos(rodape, 'p', /class="[^"]*rodape-t/)[0];
   const pol = rodape.match(/<a [^>]*id="politica-link"[^>]*>/)[0];
-  return !!p && p.txt === 'Conecte-se comigo! Diga oi nas redes.' && !/target=/.test(pol) && CONFIG.POLITICA_URL === '/privacidade/';
+  return !!p && p.txt === 'Planejamento global das suas finanças' && elementos(rodape, 'h2').length === 0 && !/target=/.test(pol) && CONFIG.POLITICA_URL === '/privacidade/';
 });
 
 // ========== 3.9 e 3.11: a seção de dolarização e as 17 perguntas, como o PRD escreve ==========
@@ -621,9 +621,9 @@ t('T5', '9.4 nada na home abre a lista nem o Jovem; a janela da consultoria (o b
 });
 t('T5', '9.5 o link "Conhecer o Projeto 2050" do relatório leva a /assinatura/, e nada na página leva mais a #projeto', () =>
   /<a class="link" href="\/assinatura\/">Conhecer o Projeto 2050<span aria-hidden="true">\$\{SETA16\}<\/span><\/a>/.test(index) && !/href="#projeto"|href="\/#projeto"/.test(index));
-t('T5', '9.6 o rodapé traz Assinatura, Consultoria Global e Jovem 2050 antes de Dados', () => {
-  const fim = elementos(rodape, 'div', /class="rodape-fim"/)[0], ls = elementos(fim.html, 'a').map(a => [a.txt, atr(a.attrs, 'href')]);
-  return JSON.stringify(ls.slice(0, 6)) === JSON.stringify([['Assinatura', '/assinatura/'], ['Consultoria Global', '/consultoria-global/'], ['Jovem 2050', '/jovem-2050/'], ['Dados', '/dados/'], ['Dolarização', '/dolarizar-patrimonio/'], ['Blog', '/blog/']]);
+t('T5', '9.6 as colunas do rodapé trazem os produtos (Assinatura, Consultoria Global e Jovem 2050) antes do conteúdo (Blog, Dados, Dolarização e Perguntas)', () => {
+  const cols = elementos(rodape, 'div', /class="rodape-cols"/)[0], ls = elementos(cols.html, 'a').map(a => [a.txt, atr(a.attrs, 'href')]);
+  return JSON.stringify(ls.slice(0, 7)) === JSON.stringify([['Assinatura', '/assinatura/'], ['Consultoria Global', '/consultoria-global/'], ['Jovem 2050', '/jovem-2050/'], ['Blog', '/blog/'], ['Dados', '/dados/'], ['Dolarização', '/dolarizar-patrimonio/'], ['Perguntas', '#faq']]);
 });
 t('T5', '9.7 a pergunta "O que é o Projeto 2050?" termina em "Os detalhes estão na página da assinatura." (com o link na tela, sem ele no FAQPage)', () => {
   const d = elementos(secao('faq'), 'details').find(x => /<summary[^>]*>O que é o Projeto 2050\?<\/summary>/.test(x.html));

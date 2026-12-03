@@ -1223,15 +1223,12 @@ def cabecalho_html(m, site, botao, atual=True):
 
 
 def rodape_html(m, site):
-    fim = ['<span>© <span id="ano">%s</span> Tiago Piassum · Projeto 2050</span>' % site.ano,
-           '<a href="/assinatura/">Assinatura</a>', '<a href="/consultoria-global/">Consultoria Global</a>', '<a href="/jovem-2050/">Jovem 2050</a>',
-           '<a href="/dados/">Dados</a>', '<a href="/dolarizar-patrimonio/">Dolarização</a>', '<a href="/blog/">Blog</a>']
+    fim = ['<span>© <span id="ano">%s</span> Tiago Piassum · 2050 Wealth</span>' % site.ano,
+           '<a href="#conteudo">Voltar ao topo <svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" '
+           'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>']
     pol = site.config.get('POLITICA_URL')
-    if pol:
-        fim.append('<a href="%s">Política de privacidade</a>' % attr(pol))
-    fim.append('<a href="#conteudo">Voltar ao topo <svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" '
-               'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>')
-    return m('rodape', redes='\n'.join('      ' + r for r in site.redes), ano=site.ano, fim='\n    '.join(fim), aviso_legal=site.aviso_legal)
+    politica = '        <a href="%s">Política de privacidade</a>\n' % attr(pol) if pol else ''
+    return m('rodape', redes='\n'.join('        ' + r for r in site.redes), politica=politica, ano=site.ano, fim='\n    '.join(fim), aviso_legal=site.aviso_legal)
 
 
 def nos_do_site():
