@@ -213,7 +213,7 @@ section{position:relative}
 @media (min-width:1220px){ .menu{display:flex;align-items:center} }
 
 /* ---------- herói (tinta) ---------- */
-.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(220px,1fr);align-content:stretch;min-height:calc(100svh - var(--topo));padding:16px var(--lat) 0;overflow-x:clip}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;align-content:stretch;min-height:calc(100svh - var(--topo));padding:16px var(--lat) 0;overflow-x:clip}
 .hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 60% 50% at 55% 40%,rgba(255,255,255,.07),transparent 70%)}
 .hero-oferta{display:contents}
 /* hierarquia do topo: título > pergunta (.hero-def) > linha de apoio (.olho). A linha de apoio usa o tamanho de apoio, sempre abaixo da pergunta. */
@@ -226,9 +226,51 @@ section{position:relative}
 .risco path{fill:none;stroke:var(--fio);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
 .hero-def{grid-row:3;grid-column:1;position:relative;z-index:2;margin-top:16px;font-size:18px;font-weight:500;line-height:1.35;color:var(--texto);text-wrap:balance;max-width:34ch}
 #cta-hero{grid-row:4;grid-column:1;position:relative;z-index:2;margin-top:20px}
-.hero-meta{grid-row:5;grid-column:1;position:relative;z-index:2;align-self:end;justify-self:start;max-width:42%;margin:0 0 clamp(64px,16vw,96px);font-size:var(--t-fonte);font-weight:500;line-height:1.35;color:var(--apoio)}
-.hero-foto{grid-row:5;grid-column:1;position:relative;z-index:1;min-height:220px;pointer-events:none}
-.hero-foto img{position:absolute;right:calc(-3vw - var(--lat) / 2);bottom:0;height:100%;width:auto;max-width:none}
+.hero-meta{grid-row:5;grid-column:1;position:relative;z-index:2;align-self:start;justify-self:start;margin:14px 0 0;font-size:var(--t-fonte);font-weight:500;line-height:1.35;color:var(--apoio)}
+.hero-globo{grid-row:6;grid-column:1;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-width:0;margin-top:20px;padding-bottom:clamp(72px,18vw,104px)}
+.globo{position:relative;width:100%;max-width:460px;aspect-ratio:1/1}
+.globo-tela{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.globo.arrasta .globo-tela{cursor:grabbing}
+.globo.aponta .globo-tela{cursor:pointer}
+.globo-paises{position:absolute;inset:0;pointer-events:none}
+/* etiqueta de país: uma linha, com a bandeira, o nome e o custo por mês. A do país em foco é a clara. */
+.globo-pais{position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 4px;border:0;border-radius:var(--r-p);background:rgba(20,23,27,.9);box-shadow:inset 0 0 0 1px var(--filete),0 4px 12px rgba(0,0,0,.4);color:var(--texto);font-family:var(--sans);font-size:12.5px;line-height:1;white-space:nowrap;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .28s var(--dado),visibility 0s .28s,background-color var(--d-estado) var(--dado),color var(--d-estado) var(--dado),box-shadow var(--d-estado) var(--dado)}
+.globo-pais.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s var(--dado),background-color var(--d-estado) var(--dado),color var(--d-estado) var(--dado),box-shadow var(--d-estado) var(--dado)}
+.globo-pais img{flex:none;width:22px;height:22px;border-radius:50%}
+.globo-pais b{font-weight:700}
+.globo-pais i{font-style:normal;font-weight:600;color:var(--acento)}
+.globo-pais.foco,.globo-pais.sobre,button.globo-pais:hover{background:var(--botao);box-shadow:0 6px 18px rgba(0,0,0,.45);color:var(--botao-texto)}
+.globo-pais.foco i,.globo-pais.sobre i,button.globo-pais:hover i{color:var(--azul)}
+.globo-pais.casa{padding-left:11px;cursor:default;box-shadow:inset 0 0 0 1px rgba(244,245,246,.55),0 4px 12px rgba(0,0,0,.4)}
+.globo-pais.casa i{color:var(--texto);font-weight:500}
+/* o cartão do país em foco: o valor, o botão que leva ao simulador e a lista com os 65 destinos */
+.globo-cartao{position:relative;z-index:2;display:grid;gap:12px;width:100%;max-width:440px;margin-top:-64px;padding:16px;overflow:hidden;border-radius:var(--r-m);background:rgba(20,23,27,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px var(--filete),var(--sombra-print-tinta)}
+.globo-tempo{position:absolute;left:0;top:0;width:100%;height:2px;background:var(--filete)}
+.globo-tempo b{display:block;width:100%;height:100%;background:var(--fio);transform-origin:left;transform:scaleX(0)}
+.globo-olho{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:600;line-height:1.2;color:var(--apoio)}
+.globo-olho::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--fio)}
+.globo-foco{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.globo-foco img{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 1px var(--filete)}
+.globo-foco p{display:grid;gap:3px;margin:0;min-width:0}
+.globo-foco{min-height:52px}
+.globo-foco p b{font-family:var(--serifa);font-weight:400;font-size:clamp(22px,6vw,28px);line-height:1.05;letter-spacing:-.02em;color:var(--texto);white-space:nowrap}
+.globo-foco p b.longo{font-size:19px;white-space:normal;text-wrap:balance}   /* nome comprido (Emirados Árabes Unidos, República Dominicana): letra menor, em duas linhas */
+.globo-foco p span{font-size:13px;font-weight:500;line-height:1.2;color:var(--apoio)}
+.globo-foco .globo-valor{justify-items:end;text-align:right}
+.globo-foco .globo-valor b{color:var(--acento)}
+.globo-cartao.troca .globo-foco{animation:globo-troca .32s var(--sai-suave)}
+@keyframes globo-troca{from{opacity:0;transform:translateY(6px)}}
+.globo-acoes{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.globo-ir{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:var(--r);background:transparent;box-shadow:inset 0 0 0 1.5px var(--texto);color:var(--texto);font-weight:700;font-size:15px;line-height:1.15;text-decoration:none;transition:background-color var(--d-estado) var(--dado),color var(--d-estado) var(--dado),scale var(--d-toque) var(--dado)}
+.globo-ir:hover,.globo-ir:focus-visible{background:var(--botao);color:var(--botao-texto)}
+.globo-ir:active{scale:.97}
+.globo-outro{position:relative;display:block}
+.globo-outro span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.globo-outro select{appearance:none;-webkit-appearance:none;width:100%;min-height:48px;padding:0 40px 0 14px;border:0;border-radius:var(--r);background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23F4F5F6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/18px;box-shadow:inset 0 0 0 1.5px var(--filete);color:var(--texto);font-family:var(--sans);font-size:15px;font-weight:600;cursor:pointer}
+.globo-outro select option,.globo-outro select optgroup{color:#0B0D0E}
+.globo-leg{max-width:44ch;margin:14px 0 0;font-size:var(--t-fonte);font-weight:500;line-height:1.4;color:var(--apoio);text-align:center;text-wrap:pretty}
+@media (min-width:420px){ .globo-acoes{grid-template-columns:minmax(0,1fr) 148px} }
+@media (max-width:759px){ .globo-cartao{margin-top:-84px} }   /* no celular o cartão sobe mais sobre o globo, para aparecer antes */
 .hero .fio{z-index:0}
 @media (min-width:980px){
   .hero{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:1fr auto auto auto auto auto 1fr;column-gap:32px;min-height:max(600px,min(calc(100svh - var(--topo)),820px));padding-top:0}
@@ -237,16 +279,11 @@ section{position:relative}
   .hero-def{grid-row:4;font-size:24px;margin-top:24px}
   #cta-hero{grid-row:5;justify-self:start;margin-top:28px}
   .hero-meta{grid-row:6;max-width:46ch;margin:14px 0 0;align-self:start}
-  .hero-foto{grid-column:2;grid-row:1 / -1;align-self:stretch;min-height:0}
-  .hero-foto img{right:0;height:86%;max-height:720px}
+  .hero-globo{grid-column:2;grid-row:1 / -1;align-self:center;margin-top:0;padding:24px 0 56px}
+  .globo{max-width:min(100%,calc(100svh - var(--topo) - 270px),500px)}
   .hero .fio{bottom:48px;bottom:clamp(0px,calc((100svh - 664px) / 2),48px)}   /* em tela baixa (notebook de 768px de altura) o fio desce para não passar por cima do botão e da linha de apoio */
 }
 @media (max-width:759px){ .hero-meta{font-size:13px} }
-/* celular alto: o texto sobe para baixo do botão e a foto não passa de 80% da largura */
-@media (max-width:759px) and (min-height:720px){
-  .hero-meta{align-self:start;max-width:none;margin:14px 0 0}
-  .hero-foto img{height:auto;max-height:calc(100% - 44px);max-width:80vw}
-}
 
 /* ---------- intro (papel) ---------- */
 .intro{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr)}
@@ -929,7 +966,10 @@ section{position:relative}
 
 /* herói, na carga */
 .mov .hero::before{animation:luz 1.2s var(--camera) backwards}
-.mov .hero-foto img{animation:cam .9s var(--camera) backwards;transform-origin:50% 100%}
+.mov .globo{animation:globo-entra .9s var(--camera) .2s backwards}
+.mov .globo-cartao{animation:surge .38s var(--sai-suave) .7s backwards}
+.mov .globo-leg{animation:surge .38s var(--sai-suave) .85s backwards}
+@keyframes globo-entra{from{opacity:0;transform:scale(.94)}}
 .mov .hero .olho{animation:linha-entra var(--d-entrada) var(--sai-suave) .1s backwards}
 .mov .hero-t .l:first-of-type{animation:linha-entra var(--d-entrada) var(--sai-suave) .22s backwards}
 .mov .hero-t .l.virada{transform-origin:0 60%;animation:vira var(--d-virada) var(--virada) .4s backwards}
@@ -939,11 +979,7 @@ section{position:relative}
 /* herói, depois da entrada: a foto afunda de leve (28px) enquanto o topo sai da tela, como os papéis das colagens.
    Onde o CSS tem linha do tempo de rolagem ele faz isso sozinho; nos outros navegadores o JS passa o avanço em --hp (0 a 1). */
 @keyframes foto-afunda{from{translate:0 0}to{translate:0 28px}}
-.mov .hero{overflow-y:clip}                                   /* a foto afunda por trás da borda de baixo, sem invadir a seção seguinte */
-.mov .hero-foto img{translate:0 calc(var(--hp,0) * 28px)}
-@supports (animation-timeline:scroll()){
-  .mov .hero-foto img{animation:cam .9s var(--camera) backwards,foto-afunda linear both;animation-timeline:auto,scroll(root block);animation-range:normal,0px 100vh}
-}
+.mov .hero{overflow-y:clip}                                   /* nada do topo invade a seção seguinte */
 /* menu: com movimento, o sublinhado do item ativo vira um traço só, criado pelo JS, que desliza de um item para o outro */
 .mov .menu{position:relative}
 .mov .menu a[aria-current] span,.mov .menu a[aria-current]:hover span,.mov .menu a[aria-current]:focus-visible span{text-decoration-line:none}
@@ -1154,7 +1190,7 @@ section{position:relative}
       "author": {
         "@id": "https://www.projeto2050.com/#tiago"
       },
-      "dateModified": "2026-11-30",
+      "dateModified": "2026-12-03",
       "primaryImageOfPage": {
         "@type": "ImageObject",
         "url": "https://www.projeto2050.com/img/previa-2.jpg",
@@ -1453,8 +1489,24 @@ section{position:relative}
   <!-- HERÓI (tinta) -->
   <section class="hero" id="inicio" data-fundo="tinta">
     <canvas class="bandeiras" aria-hidden="true"></canvas>
-    <!-- Fotos: ficam na pasta img/, junto da página. Para trocar uma foto, substitua o arquivo mantendo o nome. -->
-    <div class="hero-foto"><img src="img/tiago-heroi-1040.webp" srcset="img/tiago-heroi-560.webp 560w, img/tiago-heroi-1040.webp 820w" sizes="(min-width:980px) 480px, 62vw" width="820" height="1075" alt="Tiago Piassum, de óculos e suéter claro, olhando para a câmera" fetchpriority="high" decoding="async" onerror="this.remove()"></div>
+    <!-- Globo: o JS desenha os continentes, põe um país do simulador em foco por vez e preenche o cartão; o botão do cartão leva ao simulador com o país escolhido. -->
+    <div class="hero-globo">
+      <div class="globo" id="globo" aria-hidden="true"><canvas class="globo-tela"></canvas><div class="globo-paises"></div></div>
+      <div class="globo-cartao" id="globo-cartao" hidden>
+        <i class="globo-tempo" aria-hidden="true"><b></b></i>
+        <p class="globo-olho">Seja livre globalmente</p>
+        <div class="globo-foco">
+          <img id="globo-bandeira" alt="" width="44" height="44" decoding="async">
+          <p><b id="globo-nome"></b><span id="globo-regiao"></span></p>
+          <p class="globo-valor num"><b id="globo-valor"></b><span>por mês</span></p>
+        </div>
+        <div class="globo-acoes">
+          <a class="globo-ir" href="#sim" id="globo-ir"><span>Planejar minha vida aqui</span><svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <label class="globo-outro"><span>Ver outro país no globo</span><select id="globo-lista"><option value="">Outro país</option></select></label>
+        </div>
+      </div>
+      <p class="globo-leg" hidden>Custo por mês, em dólar, da vida que custa <span class="num" data-ex="custo">R$&nbsp;20.000</span> por mês no Brasil, na média de cada país. Arraste o globo ou escolha um país.</p>
+    </div>
     <h1 class="hero-t"><span class="l"><span>Planeje sua</span></span><span class="l virada"><span>vida global</span><svg class="risco" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2,8 C60,2 140,3 298,6"/></svg></span></h1>
     <div class="hero-oferta">
       <p class="olho">Planejamento patrimonial em dólar, de quanto custa a sua vida a quanto guardar por mês</p>
@@ -1912,6 +1964,7 @@ const PAISES = {
 };
 const CONTINENTES = [["norte","América do Norte"],["sul","América do Sul"],["europa","Europa"],["asia","Ásia"],["oceania","Oceania"],["africa","África"]];
 const EM_CONT = { norte:"Na América do Norte", sul:"Na América do Sul", europa:"Na Europa", asia:"Na Ásia", oceania:"Na Oceania", africa:"Na África" };
+const EXEMPLO_CUSTO = 20000;   // a vida de exemplo do topo, da introdução e do globo, em R$ por mês no Brasil
 const DESTINOS_RAPIDOS = ["USA","PRT","ESP","ITA","CAN","URY"];
 const FONTE_PRECOS = "Nível de preços e paridade de poder de compra: Banco Mundial, Programa de Comparação Internacional (2024), via Our World in Data.";
 const EM_BR = {AC:"no",AL:"em",AM:"no",AP:"no",BA:"na",CE:"no",ES:"no",GO:"em",MA:"no",MG:"em",MS:"no",MT:"no",PA:"no",PB:"na",PE:"em",PI:"no",PR:"no",RJ:"no",RN:"no",RO:"em",RR:"em",RS:"no",SC:"em",SE:"em",SP:"em",TO:"no",DF:"no"};
@@ -2988,7 +3041,7 @@ document.addEventListener("click", e => {
 
 /* ---------- página: exemplos, links e movimento ---------- */
 (function pagina(){
-  const ex = { custo: 20000 };   // exemplo do topo: média do Brasil contra a média de cada país, só com dados do Banco Mundial
+  const ex = { custo: EXEMPLO_CUSTO };   // exemplo do topo: média do Brasil contra a média de cada país, só com dados do Banco Mundial
   const mapa = {
     custo: brl(ex.custo), cambio: usd(ex.custo / CONFIG.CAMBIO), ppcEUA: usd(ex.custo / CONFIG.PPC), ppcPT: usd(ex.custo / CONFIG.PPC * PAISES.PRT[2]),
     retirada: pctCfg(CONFIG.RETIRADA_MES), retorno: pctCfg(CONFIG.RETORNO_REAL_ANO), fx: cambioTxt()
@@ -3188,6 +3241,272 @@ document.addEventListener("click", e => {
     const ioMenu = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) marcaMenu(e.target.dataset.menu); }), { rootMargin:"-30% 0px -69% 0px" });
     $$("main > [data-fundo], footer[data-fundo]").forEach(s => ioMenu.observe(s));
   }
+})();
+
+/* ---------- globo do topo ----------
+   Um globo de pontos que gira sem parar e põe um país em foco por vez: o país acende, um arco o liga ao Brasil e o cartão
+   embaixo mostra quanto custa lá, por mês e em dólar, a vida de exemplo (EXEMPLO_CUSTO no Brasil, pela paridade de poder de
+   compra, a mesma conta da introdução e da tabela). O botão do cartão escolhe o país no simulador e leva até ele.
+   - Os continentes são uma grade de pontos a cada 2,5 graus: MASCARA diz quais pontos são terra (um bit por ponto) e DONO, de
+     que país do simulador é cada ponto de terra (uma letra por ponto; "0" é terra de outro país). Feitos do Natural Earth 1:110m,
+     domínio público. ONDE dá, para cada país, a bandeira (img/bandeiras/) e um ponto dentro dele (latitude, longitude).
+   - O foco troca sozinho a cada poucos segundos, entre os países que estão de frente. Clicar num ponto ou numa etiqueta, ou
+     escolher na lista, põe o país em foco e o globo gira até ele; o foco fica com a pessoa enquanto ela está ali.
+   - Dá para girar arrastando. Fora da tela ou com a aba oculta, nada é desenhado.
+   - Sem movimento: o globo fica parado e só muda quando a pessoa escolhe um país ou arrasta.
+   - O desenho e as etiquetas são para quem vê; o cartão (valor, botão e lista com os 65 destinos) vale para teclado e leitor de tela. */
+(function globo(){
+  const caixa = $("#globo"), cv = caixa && $("canvas", caixa), camada = caixa && $(".globo-paises", caixa), cartao = $("#globo-cartao");
+  const ctx = cv && cv.getContext && cv.getContext("2d");
+  if (!ctx || !cartao || !window.requestAnimationFrame || !window.atob) return;
+  const MASCARA = "AAAAAD4AADoCACgfAANAwgPgAYAzDwD/A38kDhz///7/2RHO//+P/68Ywf///4//HyGA+///72D8xwAA+v//DwCB/zkAgP7//4cAAP/3ARD/////CADA//8AoP////8BAAD+/woA/v///38AAAD8/wcA8K/7//8LAADA/z8AAKzj/v//CQAAgP8/AAAefff//wcAAADw/wcAgAP9+f9/IgAAAOD/DwAAcED///8nAQAAAPj/AACAP8D///9jAAAAAOD/AAAA/93///8fAAAAAAB+CAAA8P/3/f//BwAAAACAHwQAAPz/7/H//wMAAAAAADogAADw/39/+P9fAAAAAAAARwAAAP7/3x9+fgAAAAAAAIAbCAAA///PBzy+AAAAAAAAAB4AAAD+/78HOPggAAAAAAAAgAMAAPj//xuAAQ8CAAAAAAAAIAoAAP///wIwoEEAAAAAAAAA2A8AgP///wAMICAAAAAAAAAA8A8AwP//PwAEBAAAAAAAAAAA+D8AAMD/HwAAhgEAAAAAAAAA/D8AAMD/DwAAzAEAAAAAAAAA/P8AAMD/BwAAzMUAAAAAAAAA/P8HAMD/AwAACAQPAAAAAAAA/v8PAMD/AQAAAAAPAAAAAAAA/v8DAOD/AAAAwIKFAAAAAACA/38AAPgfAAAAAAAAAAAAAADw/wcAgP8DAAAAcAIAAAAAAAD+PwAA/s8AAADwGwAAAAAAAPh/AAD4jwEAAPAfAAAAAAAA+D8AAPxjAAAA/x8EAAAAAAD/AQCAfwQAAPD/AQAAAAAA+AcAAPwAAADg/wcAAAAAAPgHAAB8AAAA8P8DAAAAAAB/AACABwAAAP8fAAAAAAD8AAAABwAAAIcPAAAAAAA+AAAAAAAAAOAAAAAAAHgAAAAAAAAAgAABAAAADAAAAAAAAAAIEAAAAGAAAAAAAAAAAAgAAAAYAAAAAAAAAEAAAADAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAEACAgAAAABAC8/wMAEOD///efPgAAeMAHAPDAAQAGBoABAAAA";
+  const DONO = "330003000S33000000033000000003333300000000000000222233333000SU00000000000000000000222233333333333000cRRU000000000000000000000022223333333333300cRRU0000000000000000000000000002222333333333330SSRU0000000000000000000000000002223333333333Rd00000000000000000000000023333333333333R0000000000000000000000000003333333333333333MKKWW00000000000000000000000000000333333333333333333LNKKWW000000000000000000000000ii00032222222233333333JJJJKQ000000000000000000i0000000iiii0022222222222333333JJPIZYaa000000000000ii0000000iiiii002222222222223322JJI00000000000000iiiii0000iiiiii0g222222222222222GHHHI0Vssss000000000iiiiiiiiiiiiiii0222222222222222GHHVssssss0000000iiiiiiiiiiiiii0g222222222222222000s0000000000000iiiiiiiiiiiiiihg2222222222222yy000000000000000000piiiiiiiiiiiiiigg44222222222yy000000000zzruu00000000000ppiiiiiiiiiiiiii4444222y000000000000zzuuuuu0000000ppp00iiipiiiiiiiii4444422y0000000000000zzzzuuuu00000ppppppppp0iiiiiii44440y00000000000000zzzzuuuuuq0ppppppp0p00iiiiiii0444400000000000000000000uuuuuu0pppppp0000ll44444700000000000000000000uuu00pppp00k00i44400000000000000000000000000ppp00kk0o0000000000000000000000000000pp0k00o0C00000000000000000000000000ppk0lo55C000000000000000000000000000000p0loCCC000000000000000000000000000000nCCCC01100J10000000000-0-00mnnmECCC101111110000000000--00mnnnmEEDC11111111110000000000---mmmmmmmmEDDD111111111111100000000000-mmmm00DDD1111111111111111__000000000mm00DD111111111111111____0000000mm0m000DDDFF11111111111____000000DDDFFF111111111____00000..vvvvDDFFF11111111____0000.0.00vvvvvvvv9FFFF11111110000000..00vvvvvvvvv9FFB11111110000000.00vvvvvvvvvvvvv09888BB11100000xx.0vvvvvvvvvvvvv98888B1100xxxxvvvvvvvvvvvvvv988881110xxxxvvvvvvvvvvvvvv88888A1xxxxvvvvvvvvvvvvv98888Axxxvvvvvvvv88888vvv9888vw88vw88w98w889800000000000000000000000000000000000000000000000000000000000000000000000000000000";
+  const ONDE = { BRA:["br",-12,-52], USA:["us",39,-98], CAN:["ca",56,-106], MEX:["mx",23,-102], PAN:["pa",8.5,-80], CRI:["cr",10,-84], DOM:["do",19,-70.5], ARG:["ar",-35,-65], CHL:["cl",-33,-71], URY:["uy",-33,-56], PRY:["py",-23.5,-58], COL:["co",4,-73], PER:["pe",-10,-75.5], ECU:["ec",-1.5,-78.5], BOL:["bo",-17,-65], PRT:["pt",39.5,-8], ESP:["es",40,-3.5], ITA:["it",42.8,12.5], FRA:["fr",46.5,2.5], DEU:["de",51,10], GBR:["gb",53,-1.5], IRL:["ie",53.2,-8], NLD:["nl",52.2,5.5], BEL:["be",50.6,4.6], CHE:["ch",46.8,8.2], AUT:["at",47.5,14.3], SWE:["se",61,15], NOR:["no",61,9], DNK:["dk",56,9.5], FIN:["fi",63,26], GRC:["gr",39.3,22], POL:["pl",52,19.5], CZE:["cz",49.8,15.5], HUN:["hu",47,19.5], HRV:["hr",45.3,16], ROU:["ro",46,25], LUX:["lu",49.7,6.1], ISL:["is",65,-18.5], EST:["ee",58.7,25.5], SVN:["si",46.1,14.8], MLT:["mt",35.9,14.4], JPN:["jp",36,138], KOR:["kr",36.5,127.8], CHN:["cn",35,104], SGP:["sg",1.35,103.8], THA:["th",15.5,101], VNM:["vn",16,107.5], IDN:["id",-2,113.5], MYS:["my",4,102], PHL:["ph",15.5,121], IND:["in",22,79], ARE:["ae",24,54], ISR:["il",31.3,34.9], TUR:["tr",39,35], QAT:["qa",25.3,51.2], SAU:["sa",24,45], AUS:["au",-25,134], NZL:["nz",-43.5,171], ZAF:["za",-29,24.5], MAR:["ma",32,-6], EGY:["eg",26.5,30], KEN:["ke",0.5,38], AGO:["ao",-12.5,17.5], MOZ:["mz",-17.5,36], CPV:["cv",15.1,-23.6], MUS:["mu",-20.2,57.5] };
+  const ALFA = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_.,;";
+  const PASSO = 2.5, RAD = Math.PI / 180, LAT0 = 14, LON_INICIO = -30, GRAUS_POR_S = 4, FICA = 3800, ALTO = 38;
+  const vetor = (lat, lon) => { const a = lat * RAD, b = lon * RAD, c = Math.cos(a); return [c * Math.sin(b), Math.sin(a), c * Math.cos(b)]; };
+  const chaves = Object.keys(ONDE);
+
+  // os pontos de terra, como vetores (x para leste, y para o norte, z para quem olha a longitude zero), cada um com o seu país
+  const bits = atob(MASCARA), terra = [];
+  for (let i = 0, k = 0, t = 0; i < 180 / PASSO; i++){
+    const lat = 90 - PASSO / 2 - i * PASSO, n = Math.max(1, Math.round(360 * Math.cos(lat * RAD) / PASSO));
+    for (let j = 0; j < n; j++, k++) if (bits.charCodeAt(k >> 3) >> (k & 7) & 1){ const v = vetor(lat, -180 + (j + 0.5) * 360 / n); v.push(chaves[ALFA.indexOf(DONO[t++]) - 1] || ""); terra.push(v); }
+  }
+  // as linhas de latitude e de longitude, de 30 em 30 graus
+  const grade = [];
+  for (let lon = -180; lon < 180; lon += 30){ const l = []; for (let lat = -80; lat <= 80; lat += 8) l.push(vetor(lat, lon)); grade.push(l); }
+  for (let lat = -60; lat <= 60; lat += 30){ const l = []; for (let lon = -180; lon <= 180; lon += 8) l.push(vetor(lat, lon)); grade.push(l); }
+
+  // os países: o Brasil é a casa; os outros podem ficar em foco
+  const custoEm = k => usd(EXEMPLO_CUSTO / CONFIG.PPC * PAISES[k][2]);
+  const paises = chaves.filter(k => k === "BRA" || PAISES[k]).map(k => {
+    const casa = k === "BRA", el = document.createElement(casa ? "span" : "button");
+    el.className = "globo-pais" + (casa ? " casa" : "");
+    if (!casa){ el.type = "button"; el.tabIndex = -1; el.dataset.globo = k; }
+    el.innerHTML = casa ? `<b>Brasil</b><i class="num">${brl(EXEMPLO_CUSTO)}</i>` : `<img alt="" width="22" height="22" decoding="async"><b>${esc(PAISES[k][0])}</b><i class="num">${custoEm(k)}</i>`;
+    camada.appendChild(el);
+    return { k, casa, el, lat: ONDE[k][1], lon: ONDE[k][2], v: vetor(ONDE[k][1], ONDE[k][2]), img: "img/bandeiras/" + ONDE[k][0] + ".svg", on: false, vez: 0, x: 0, y: 0, z: -1, larg: 0 };
+  });
+  const casa = paises.find(p => p.casa), porChave = {}; paises.forEach(p => { porChave[p.k] = p; });
+
+  // o cartão
+  const elBandeira = $("#globo-bandeira"), elNome = $("#globo-nome"), elRegiao = $("#globo-regiao"), elValor = $("#globo-valor"), elIr = $("#globo-ir"), elLista = $("#globo-lista"), elTempo = $(".globo-tempo b", cartao);
+  const REGIAO = {}; CONTINENTES.forEach(([c, nome]) => { REGIAO[c] = nome; });
+  elLista.insertAdjacentHTML("beforeend", CONTINENTES.map(([c, nome]) => `<optgroup label="${nome}">${Object.keys(PAISES).filter(k => PAISES[k][3] === c && porChave[k]).sort((a, b) => PAISES[a][0].localeCompare(PAISES[b][0], "pt-BR")).map(k => `<option value="${k}">${esc(PAISES[k][0])}</option>`).join("")}</optgroup>`).join(""));
+
+  let W = 0, H = 0, R = 0, dpr = 1, lon0 = LON_INICIO, lat0 = LAT0, raf = 0, visto = false, antes = 0, arrasto = null, sobre = null, vezes = 0;
+  let foco = null, tFoco = 0, preso = false, soltaEm = 0, noCartao = false, giro = null, proximaMini = 0, agoraDesenho = 0;
+
+  const escolher = k => {
+    s.pais = k; s.alav = { mais:false, anos:false, regua:false }; salvar(); render();
+    aviso(PAISES[k][0] + " entrou como destino do seu planejamento.");
+  };
+  const carregaBandeira = p => { const im = p.el.firstChild; if (im && im.tagName === "IMG" && !im.getAttribute("src")) im.src = p.img; };
+  // põe um país em foco. Quando é a pessoa que escolhe, o globo gira até ele e o foco fica com ela.
+  function focar(p, daPessoa){
+    if (!p || p.casa) return;
+    const agora = performance.now(), mudou = p !== foco;
+    if (foco) foco.el.classList.remove("foco");
+    foco = p; tFoco = agora; p.vez = ++vezes; p.el.classList.add("foco"); carregaBandeira(p);
+    if (mudou){
+      const d = PAISES[p.k];
+      elBandeira.src = p.img; elNome.textContent = d[0]; elNome.classList.toggle("longo", d[0].length > 13); elRegiao.textContent = REGIAO[d[3]] || ""; elValor.textContent = custoEm(p.k);
+      elIr.setAttribute("aria-label", "Planejar minha vida " + d[1] + " " + d[0]);
+      if (!reduz){ cartao.classList.remove("troca"); void cartao.offsetWidth; cartao.classList.add("troca"); }
+    }
+    if (daPessoa){
+      preso = true; soltaEm = noCartao ? 0 : agora + 9000;
+      const paraLat = Math.max(-18, Math.min(42, p.lat * 0.55)), dLon = ((p.lon - lon0 + 540) % 360) - 180;
+      if (reduz){ lon0 = p.lon; lat0 = paraLat; } else giro = { lon: lon0, lat: lat0, dLon, dLat: paraLat - lat0, t0: agora, dur: 500 + Math.min(700, Math.abs(dLon) * 5) };
+    }
+    acorda();
+  }
+  // o próximo foco, sozinho: entre os que estão de frente, quem ainda não apareceu e, entre esses, quem acabou de entrar pela direita
+  function proximo(){
+    const c = paises.filter(p => !p.casa && p !== foco && p.z > 0.55 && p.y > ALTO + 4 && p.y < H - 70).sort((a, b) => a.vez - b.vez || b.x - a.x)[0];
+    if (c) focar(c, false); else tFoco = performance.now();
+  }
+  elIr.addEventListener("click", () => { if (foco) escolher(foco.k); });   // o link segue para #sim
+  elLista.addEventListener("change", () => { const p = porChave[elLista.value]; elLista.value = ""; if (p) focar(p, true); });
+  camada.addEventListener("click", e => { const b = e.target.closest("[data-globo]"); if (b) focar(porChave[b.dataset.globo], true); });
+
+  function medir(){
+    const r = caixa.getBoundingClientRect();
+    W = r.width; H = r.height; dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    R = Math.min(W, H) / 2 - 8;
+  }
+  // gira o vetor para a vista de agora: devolve [x na tela, y na tela, profundidade (de -1, atrás, a 1, de frente)]
+  let cl = 1, sl = 0, cf = 1, sf = 0;
+  function vista(v, alt){
+    const x = v[0] * cl - v[2] * sl, z1 = v[0] * sl + v[2] * cl, y = v[1] * cf - z1 * sf, z = v[1] * sf + z1 * cf, e = R * (alt || 1);
+    return [W / 2 + x * e, H / 2 - y * e, z];
+  }
+  // a etiqueta fica em cima do ponto, centrada nele, sem sair da caixa: lugar() é o centro dela
+  const lugar = p => { const m = (p.larg || 140) / 2; return Math.max(m, Math.min(W - m, p.x)); };
+  function liga(p, sim){
+    if (p.on === sim) return;
+    p.on = sim; p.el.classList.toggle("on", sim);
+    if (sim){ carregaBandeira(p); p.larg = p.el.offsetWidth; }
+  }
+  // quem ganha etiqueta: o foco, o Brasil e poucas outras, das que estão de frente e não encostam em nenhuma
+  function etiquetas(agora){
+    const max = W < 400 ? 2 : 3, cabe = p => p.z > 0.3 && p.y > ALTO + 4 && p.y < H - 8;
+    const bate = (a, b) => Math.abs(a.y - b.y) < ALTO - 2 && Math.abs(lugar(a) - lugar(b)) < ((a.larg || 140) + (b.larg || 140)) / 2 + 6;
+    const fixo = p => p === foco || p === sobre;
+    paises.forEach(p => { if (!p.casa) { if (fixo(p)) liga(p, p.z > 0.12); else if (p.on && !cabe(p)) liga(p, false); } });
+    liga(casa, casa.z > 0.2 && !(foco && foco.on && bate(casa, foco)));
+    let ativos = paises.filter(p => p.on);
+    ativos.forEach(a => ativos.forEach(b => { if (a !== b && a.on && b.on && !a.casa && !fixo(a) && (b.casa || fixo(b) || a.z < b.z) && bate(a, b)) liga(a, false); }));
+    ativos = ativos.filter(p => p.on);
+    // quem já foi foco continua com etiqueta: quando passam do limite, saem as que estão mais perto da borda
+    const outras = ativos.filter(p => !p.casa && !fixo(p)).sort((a, b) => b.z - a.z);
+    outras.slice(max).forEach(p => liga(p, false));
+    if (agora < proximaMini || outras.length >= max) return;
+    ativos = ativos.filter(p => p.on);
+    const cand = paises.filter(p => !p.on && !p.casa && p.z > 0.5 && cabe(p) && ativos.every(o => !bate(o, p))).sort((a, b) => a.vez - b.vez || b.x - a.x)[0];
+    if (cand){ liga(cand, true); proximaMini = agora + 500; }
+  }
+  function pontos(lista, raio, cor){
+    if (!lista.length) return;
+    ctx.fillStyle = cor; ctx.beginPath();
+    for (let j = 0; j < lista.length; j++){ ctx.moveTo(lista[j][0] + raio, lista[j][1]); ctx.arc(lista[j][0], lista[j][1], raio, 0, 7); }
+    ctx.fill();
+  }
+  function desenha(agora){
+    agoraDesenho = agora;
+    cl = Math.cos(lon0 * RAD); sl = Math.sin(lon0 * RAD); cf = Math.cos(lat0 * RAD); sf = Math.sin(lat0 * RAD);
+    const cx = W / 2, cy = H / 2;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    // a esfera: o halo por fora e o corpo, iluminado de cima à esquerda
+    let g = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R + 8); g.addColorStop(0, "rgba(139,130,245,0)"); g.addColorStop(0.62, "rgba(139,130,245,.22)"); g.addColorStop(1, "rgba(139,130,245,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R + 8, 0, 7); ctx.fill();
+    g = ctx.createRadialGradient(cx - R * 0.4, cy - R * 0.45, R * 0.05, cx, cy, R); g.addColorStop(0, "#2A2F36"); g.addColorStop(0.6, "#15181C"); g.addColorStop(1, "#0B0D0E");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+    // a grade
+    ctx.strokeStyle = "rgba(244,245,246,.055)"; ctx.lineWidth = 1; ctx.beginPath();
+    grade.forEach(l => { let solta = true; for (let i = 0; i < l.length; i++){ const q = vista(l[i]); if (q[2] < 0){ solta = true; continue; } if (solta) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]); solta = false; } });
+    ctx.stroke();
+    // os continentes: quatro tons conforme a profundidade; os destinos do simulador um pouco mais claros, o Brasil mais ainda, o país em foco em azul
+    const tons = [[], [], [], [], [], [], [], [], [], [], [], []], acesos = [], kFoco = foco ? foco.k : "";
+    for (let i = 0; i < terra.length; i++){
+      const t = terra[i], q = vista(t); if (q[2] <= 0.02) continue;
+      if (t[3] && t[3] === kFoco){ acesos.push(q); continue; }
+      tons[Math.min(3, q[2] * 4 | 0) + (t[3] === "BRA" ? 8 : t[3] ? 4 : 0)].push(q);
+    }
+    const raio = Math.max(0.9, R / 185);
+    for (let i = 0; i < 12; i++) pontos(tons[i], raio, "rgba(244,245,246," + ((i < 4 ? 0.13 : i < 8 ? 0.26 : 0.46) + (i % 4) * 0.13).toFixed(2) + ")");
+    pontos(acesos, raio * 1.35, "#B3ADF8");
+    // a sombra da borda e a linha do contorno
+    g = ctx.createRadialGradient(cx, cy, R * 0.62, cx, cy, R); g.addColorStop(0, "rgba(11,13,14,0)"); g.addColorStop(1, "rgba(11,13,14,.62)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(179,173,248,.32)"; ctx.lineWidth = 1; ctx.stroke();
+
+    paises.forEach(p => { const q = vista(p.v); p.x = q[0]; p.y = q[1]; p.z = q[2]; });
+    etiquetas(agora);
+    // o arco do Brasil ao país em foco: desenha-se ao trocar de foco e depois leva um ponto que corre por ele
+    if (foco){
+      const a0 = casa.v, b0 = foco.v, d = Math.max(-1, Math.min(1, a0[0] * b0[0] + a0[1] * b0[1] + a0[2] * b0[2])), om = Math.acos(d), so = Math.sin(om);
+      if (so > 0.01){
+        const ponto = t => { const a = Math.sin((1 - t) * om) / so, b = Math.sin(t * om) / so; return vista([a0[0] * a + b0[0] * b, a0[1] * a + b0[1] * b, a0[2] * a + b0[2] * b], 1 + 0.3 * om / Math.PI * Math.sin(t * Math.PI)); };   // o arco sobe mais quanto mais longe é o país
+        const ate = reduz ? 1 : Math.min(1, (agora - tFoco) / 650), N = 40;
+        ctx.strokeStyle = "rgba(179,173,248,.75)"; ctx.lineWidth = 1.4; ctx.beginPath(); let solta = true;
+        for (let i = 0; i <= N * ate; i++){ const q = ponto(i / N); if (q[2] < 0.06){ solta = true; continue; }   /* só o trecho que está de frente: o arco não sai por trás do globo */ if (solta) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]); solta = false; }
+        ctx.stroke();
+        if (!reduz && ate === 1){ const q = ponto(((agora - tFoco - 650) % 1700) / 1700); if (q[2] > 0.06){ ctx.fillStyle = "#F4F5F6"; ctx.beginPath(); ctx.arc(q[0], q[1], 2.2, 0, 7); ctx.fill(); } }
+      }
+    }
+    // os pontos dos países
+    paises.forEach(p => {
+      if (p.z <= 0.02) return;
+      const forte = p === foco || p === sobre;
+      if (p === foco && !reduz){ const f = ((agora - tFoco) % 1600) / 1600; ctx.strokeStyle = "rgba(179,173,248," + (0.7 * (1 - f)).toFixed(2) + ")"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, 5 + f * 13, 0, 7); ctx.stroke(); }
+      if (forte || p.casa){ ctx.fillStyle = p.casa ? "rgba(244,245,246,.22)" : "rgba(179,173,248,.3)"; ctx.beginPath(); ctx.arc(p.x, p.y, 8.5, 0, 7); ctx.fill(); }
+      ctx.fillStyle = p.casa ? "#F4F5F6" : forte ? "#F4F5F6" : "rgba(179,173,248," + (p.on ? 1 : 0.3 + 0.5 * p.z).toFixed(2) + ")";
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.casa || forte ? 4.2 : p.on ? 3.2 : 2.3, 0, 7); ctx.fill();
+    });
+    // as etiquetas acompanham o ponto
+    paises.forEach(p => {
+      if (!p.on) return;
+      p.el.style.transform = "translate(" + (lugar(p) - p.larg / 2).toFixed(1) + "px," + (p.y - ALTO).toFixed(1) + "px)";
+      p.el.style.zIndex = p === sobre ? 4 : p === foco ? 3 : p.casa ? 2 : 1;
+    });
+    elTempo.style.transform = "scaleX(" + (preso || reduz ? 1 : Math.min(1, (agora - tFoco) / FICA)).toFixed(3) + ")";
+  }
+  function quadro(agora){
+    raf = 0;
+    const dt = Math.min(64, agora - (antes || agora)); antes = agora;
+    if (preso && soltaEm && agora > soltaEm){ preso = false; tFoco = agora; }
+    if (giro){
+      const t = Math.min(1, (agora - giro.t0) / giro.dur), e = 1 - Math.pow(1 - t, 3);
+      lon0 = giro.lon + giro.dLon * e; lat0 = giro.lat + giro.dLat * e; if (t === 1) giro = null;
+    } else if (!arrasto && !reduz && !preso && !sobre && !noCartao){
+      lon0 += GRAUS_POR_S * dt / 1000; lat0 += (LAT0 - lat0) * Math.min(1, dt / 1200);
+    }
+    if (lon0 > 180) lon0 -= 360; else if (lon0 < -180) lon0 += 360;
+    desenha(agora);
+    if (!reduz && !preso && !arrasto && !giro && !noCartao && !sobre && (agora - tFoco > FICA || !foco || foco.z < 0.3)) proximo();
+    if (visto && !document.hidden && (!reduz || arrasto)) raf = requestAnimationFrame(quadro);
+  }
+  function acorda(){ if (reduz && !arrasto){ desenha(performance.now()); return; } if (!raf && visto && !document.hidden){ antes = 0; raf = requestAnimationFrame(quadro); } }
+
+  // apontar, clicar e arrastar
+  const perto = e => {
+    const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let melhor = null, dist = 18 * 18;
+    paises.forEach(p => { if (p.casa || p.z < 0.1) return; const d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < dist){ dist = d; melhor = p; } });
+    return melhor;
+  };
+  const aponta = p => {
+    if (p === sobre) return;
+    if (sobre) sobre.el.classList.remove("sobre");
+    sobre = p; caixa.classList.toggle("aponta", !!p);
+    if (p) p.el.classList.add("sobre");
+    acorda();
+  };
+  cv.addEventListener("pointerdown", e => {
+    if (e.button) return;
+    e.stopPropagation();   // as bandeiras que caem no topo também se arrastam: aqui o gesto é do globo
+    arrasto = { x: e.clientX, y: e.clientY, lon: lon0, lat: lat0, andou: false, alvo: perto(e) };
+    try { cv.setPointerCapture(e.pointerId); } catch (erro) {}   // sem a captura o arrasto ainda vale enquanto o ponteiro está sobre o globo
+    caixa.classList.add("arrasta"); acorda();
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!arrasto){ if (e.pointerType === "mouse") aponta(perto(e)); return; }
+    const dx = e.clientX - arrasto.x, dy = e.clientY - arrasto.y;
+    if (Math.abs(dx) + Math.abs(dy) > 6) arrasto.andou = true;
+    if (!arrasto.andou) return;
+    aponta(null); giro = null; preso = false;
+    lon0 = arrasto.lon - dx / R / RAD; lat0 = Math.max(-25, Math.min(55, arrasto.lat + dy / R / RAD));
+  });
+  const solta = e => {
+    if (!arrasto) return;
+    const a = arrasto; arrasto = null; caixa.classList.remove("arrasta");
+    if (a.andou){ preso = true; soltaEm = performance.now() + 2500; }   // depois de girar à mão, o globo espera um pouco antes de voltar a andar
+    else if (e.type === "pointerup" && a.alvo) focar(a.alvo, true);
+    if (reduz) desenha(performance.now()); else acorda();
+  };
+  cv.addEventListener("pointerup", solta); cv.addEventListener("pointercancel", solta);
+  cv.addEventListener("pointerleave", () => { if (!arrasto) aponta(null); });
+  // enquanto a pessoa está no cartão (com o mouse ou com o teclado), nada troca debaixo dela
+  const entra = () => { noCartao = true; if (preso) soltaEm = 0; };
+  const sai = () => { noCartao = cartao.matches(":hover") || cartao.contains(document.activeElement); if (!noCartao){ if (preso) soltaEm = performance.now() + 4000; else tFoco = performance.now(); acorda(); } };
+  cartao.addEventListener("pointerenter", entra); cartao.addEventListener("focusin", entra);
+  cartao.addEventListener("pointerleave", sai); cartao.addEventListener("focusout", () => setTimeout(sai, 0));
+
+  cartao.hidden = false; $(".globo-leg").hidden = false;
+  medir();
+  cl = Math.cos(lon0 * RAD); sl = Math.sin(lon0 * RAD); cf = Math.cos(lat0 * RAD); sf = Math.sin(lat0 * RAD);
+  paises.forEach(p => { const q = vista(p.v); p.x = q[0]; p.y = q[1]; p.z = q[2]; });
+  focar(porChave.PRT || paises.find(p => !p.casa), false);
+  if (window.ResizeObserver) new ResizeObserver(() => { medir(); if (!raf) desenha(performance.now()); }).observe(caixa);
+  else window.addEventListener("resize", () => { medir(); desenha(performance.now()); });
+  document.addEventListener("visibilitychange", () => { if (!reduz) acorda(); });
+  if (window.IntersectionObserver) new IntersectionObserver(es => { visto = es[0].isIntersecting; if (!reduz) acorda(); }).observe(caixa);
+  else visto = true;
+  // sem movimento não há quadro seguinte: as etiquetas da face parada entram de uma vez
+  if (reduz){ for (let i = 0; i < 5; i++){ proximaMini = 0; desenha(0); } }
+  else desenha(performance.now());
 })();
 
 /* ---------- bandeiras que caem na abertura ----------
