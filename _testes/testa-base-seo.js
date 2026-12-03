@@ -57,5 +57,32 @@ ok(meta(privHead, 'og:image') === SITE + 'img/previa-2.jpg' && meta(privHead, 'o
 ok(meta(privHead, 'twitter:card') === 'summary_large_image', 'privacidade: twitter:card summary_large_image');
 ok(/<meta name="robots" content="noindex">/.test(e404 || '') && !/noindex/.test(priv), '404 com noindex, privacidade sem');
 
+secao('ícone e imagem de prévia apontam para arquivo que existe');
+// o endereço do próprio site vira caminho no repositório (relativo à página, se não começa por / nem por https); variável de modelo ($capa) fica de fora
+const noRepo = (u, pagina) => {
+  if (u.includes('$')) return null;
+  const p = u.replace(/[?#].*$/, '');
+  if (/^https:\/\/www\.projeto2050\.com\//.test(p)) return p.slice(SITE.length);
+  if (/^[a-z]+:\/\//.test(p) || p.startsWith('data:')) return null;
+  return p.startsWith('/') ? p.slice(1) : path.posix.join(path.posix.dirname(pagina), p);
+};
+const imagensDe = (html, pagina) => {
+  const urls = [...html.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*\bhref="([^"]*)"/g)].map(m => m[1])
+    .concat([...html.matchAll(/<meta (?:property|name)="(?:og:image|twitter:image)" content="([^"]*)"/g)].map(m => m[1]));
+  const ld = (html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1];
+  const anda = v => { if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (['logo', 'image', 'primaryImageOfPage'].includes(k)) urls.push(typeof x === 'string' ? x : x && x.url); anda(x); } };
+  if (ld && !ld.trim().startsWith('$')) anda(JSON.parse(ld));   // o modelo traz só a variável do bloco
+  return urls.filter(Boolean).map(u => [u, noRepo(u, pagina)]).filter(x => x[1]);
+};
+const paginas = ['index.html', '404.html', 'privacidade/index.html'].concat(fs.readdirSync(path.join(raiz, '_modelos')).filter(f => f.endsWith('.html') && !/^(cabecalho|rodape)/.test(f)).map(f => '_modelos/' + f));
+for (const pg of paginas) {
+  const html = ler(pg) || '', itens = imagensDe(html, pg), faltam = itens.filter(x => !fs.existsSync(path.join(raiz, x[1]))).map(x => x[0]);
+  ok(itens.length > 0 && faltam.length === 0, pg + ': ' + itens.length + ' ícone(s) e imagem(ns) de prévia, todos com arquivo (faltam ' + JSON.stringify(faltam) + ')');
+}
+const geradas = []; const varre = d => { for (const e of fs.readdirSync(path.join(raiz, d), { withFileTypes: true })) { if (e.isDirectory()) varre(d + '/' + e.name); else if (e.name === 'index.html') geradas.push(d + '/' + e.name); } };
+varre('blog');
+const semAlternativo = geradas.filter(f => /"@id": "https:\/\/www\.projeto2050\.com\/#projeto2050",\s*"name": "Projeto 2050",(?!\s*"alternateName": "2050 Wealth")/.test(ler(f)));
+ok(semAlternativo.length === 0, 'todo Organization do projeto nas páginas do blog leva alternateName "2050 Wealth" (sem: ' + JSON.stringify(semAlternativo) + ')');
+
 console.log('\n' + (feitos - falhas) + ' de ' + feitos + ' passaram.');
 process.exit(falhas ? 1 : 0);
