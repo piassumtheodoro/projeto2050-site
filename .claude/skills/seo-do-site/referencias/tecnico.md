@@ -132,9 +132,22 @@ Se a mudança faz qualquer item abaixo, pare.
 O `index.html` é a única página escrita à mão. O gerador **lê** dele o menu, o rodapé, o `PAISES` e o `dateModified`, lê o `CONFIG` de `js/config.js` e recusa quando
 não acha uma dessas partes.
 
-- Menu de sete itens e o corte de 1.220 px em `css/site.css` andam juntos; link novo no fim do rodapé pede a mesma mudança no `rodape_html` do gerador.
+- Menu de sete itens e o corte de 1.220 px em `css/site.css` andam juntos.
+- **O cabeçalho e o rodapé das páginas geradas vêm de `_modelos/cabecalho.html` e `_modelos/rodape.html`**; o rodapé da inicial continua à mão no `index.html`. As colunas de links do rodapé são fixas nos dois
+  lugares: link novo ali pede a mesma mudança no `index.html` e em `_modelos/rodape.html` (o teste `test_links_das_colunas_do_rodape_batem_com_os_da_pagina_inicial` confere). O `rodape_html` do gerador só
+  monta o fim do rodapé (©, "Voltar ao topo"), a política e as redes.
 - `PAISES` (no `index.html`) ou `CONFIG` (em `js/config.js`: câmbio, paridade, retorno, retirada) mudou: rode `node _ferramentas/gerar_tabela_destinos.js`, o gerador, e os testes. Os
   números digitados nos textos que dependem deles se revisam (o gerador avisa "a conta mudou com as premissas").
 - Perguntas de `#faq` mudaram: `node _ferramentas/gerar_dados_estruturados.js`, porque o `FAQPage` do JSON-LD tem de ser igual às perguntas visíveis.
 - **`_testes/testa-pagina.js` guarda os textos finais da inicial** (título, descrição, títulos de seção). Mudar um deles pede mudar o teste junto, de
   propósito, para a mudança ser vista. Mudança de escopo da inicial (seções, tabela, perguntas) é decisão de quem manda no site, não de quem edita.
+
+## 11. Marca, ícone e prévia
+
+- **O nome do site é "Projeto 2050"**: `<title>`, `og:site_name`, `WebSite.name` e `Organization.name` (o nó `#projeto2050`) dizem "Projeto 2050". **"2050 Wealth" é a empresa do Tiago que faz a Consultoria Global, a logo e o `alternateName`**
+  do `Organization` (na inicial e no `publisher` das páginas geradas). Não se troca um pelo outro sem decisão de quem manda no site, porque muda o nome que o buscador mostra nos resultados.
+- **Os arquivos de hoje**: `img/icone-2050.png` (ícone da aba), `img/icone-2050-180.png` (`apple-touch-icon` e `logo` do `Organization`) e `img/previa-2.jpg` (prévia de compartilhamento, 1.200 por 630).
+  Toda página escrita à mão (`index.html`, `privacidade/`, `404.html`) e todo modelo de `_modelos/` cita o ícone; a `404.html` leva `noindex` e não leva `og:`.
+- **Trocar um desses arquivos**: o recomendado é **manter o arquivo antigo no ar** (a URL velha continua valendo para quem a guardou em cache, em marcador ou em dado estruturado indexado). Se ele sair,
+  renove a prévia nos depuradores de compartilhamento (Facebook, LinkedIn) e peça de novo a indexação da inicial no Search Console. O teste de `testa-base-seo.js` cobra que todo ícone e toda imagem
+  de prévia citados (nas páginas, nos modelos e no JSON-LD da inicial) existam no repositório.

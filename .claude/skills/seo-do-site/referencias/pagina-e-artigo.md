@@ -120,7 +120,7 @@ estruturados. O arquivo termina no último bloco.
 - **Externo**: só `https://`, e só fonte (norma, órgão, emissor, estudo), no ponto da afirmação. Link para página de cadastro ou venda não é fonte.
 - **O link para a Rivool só entra pelo bloco `rivool`.** Escrever `rivool.finance` fora dele é recusado.
 - **Nenhuma página órfã**: toda página nova precisa de um link de alguma outra (o índice do blog e o "Continue lendo" cuidam dos artigos; página própria
-  precisa de link a partir da inicial, do rodapé ou de um artigo). O menu e o rodapé são da inicial: mexer neles é mexer no `index.html` e no gerador.
+  precisa de link a partir da inicial, do rodapé ou de um artigo). O menu e o rodapé são da inicial: mexer neles é mexer no `index.html` e, para as páginas geradas, em `_modelos/cabecalho.html` e `_modelos/rodape.html`.
 
 ## 8. Imagens
 

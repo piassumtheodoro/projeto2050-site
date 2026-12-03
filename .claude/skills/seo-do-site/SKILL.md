@@ -23,6 +23,7 @@ custa caro e demora a voltar: endereço trocado sem redirecionamento, canonical 
 | Imagem (capa, prévia de compartilhamento, imagem do corpo) | `pagina-e-artigo.md` (seção Imagens), `tecnico.md` |
 | `index.html` (texto, título, descrição, menu, rodapé, perguntas) | `tecnico.md`, `dados-estruturados.md`, `texto.md` |
 | `robots.txt`, `sitemap.xml`, `404.html`, `CNAME`, `_config.yml` | `tecnico.md` |
+| Nome, logo, ícone ou prévia do site; cabeçalho e rodapé das páginas geradas | `tecnico.md` (seções 10 e 11), `dados-estruturados.md` |
 | Dados estruturados (JSON-LD) | `dados-estruturados.md` |
 | Rotina mensal, revisão vencida, página que caiu do índice | `rotina.md` |
 | Conferir antes do commit ou no ar | `conferencia.md` |
@@ -122,6 +123,7 @@ Estão aqui para não se repetirem. Cada um virou teste ou regra.
 18. **Cache do script e do CSS.** Um `.js` ou `.css` sem `?v=` (ou com o `?v=` velho no `index.html`) fica 10 minutos em cache no Pages, e um HTML novo
     com o arquivo velho quebrava a home e a janela de cadastro. Hoje o `?v=` é o começo do sha256 do arquivo, o gerador carimba o das páginas
     geradas, e o do `index.html`, à mão, é cobrado por teste (`tecnico.md`, seção 9).
+19. **O botão principal ou o título do topo dependendo de JavaScript.** O botão "Fazer meu planejamento global" estava num cartão `hidden` que só o script do globo mostrava: sem JavaScript, ou com o script falhando antes, o topo ficava sem botão. Regra: **o H1 e o botão principal existem visíveis no HTML**; o script só preenche o que enfeita (hoje, o país em foco e a lista). Hoje `testa-pagina.js` (grupo S1) cobra.
 
 ## Referências
 
