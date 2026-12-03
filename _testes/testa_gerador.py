@@ -741,7 +741,7 @@ class Quinze(Base):
         self.assertEqual(r.gerar().recusas, [])
         h = r.le('blog/%s/index.html' % SLUG)
         self.assertIn('<a href="https://livro.exemplo/x" target="_blank" rel="noopener">Declare Independência</a>', h)
-        self.assertIn('<a href="/blog/">Blog</a>\n    <a href="/privacidade/">Política de privacidade</a>', h)
+        self.assertIn('<a href="/#sobre">Sobre</a>\n        <a href="/privacidade/">Política de privacidade</a>', h)
         self.assertNotIn('target="_blank">Política', h, 'a política abre na mesma aba')
         r = self.repo(index=lambda t: re.sub(r'LIVRO_URL: "[^"]*"', 'LIVRO_URL: ""', t).replace('POLITICA_URL: "/privacidade/"', 'POLITICA_URL: ""'))
         self.assertEqual(r.gerar().recusas, [])
@@ -883,12 +883,13 @@ class Correcoes(Base):
         self.assertIn('© <span id="ano">2026</span> Tiago Piassum', h)
         self.assertIn('document.getElementById("ano").textContent=new Date().getFullYear()', h)
 
-    def test_links_do_fim_do_rodape_batem_com_os_da_pagina_inicial(self):
+    def test_links_das_colunas_do_rodape_batem_com_os_da_pagina_inicial(self):
         r, h = self.gerado()
-        fim = lambda s: re.findall(r'<a href="([^"#]*)"', re.search(r'<div class="rodape-fim">(.*?)</div>', s, re.S).group(1))
+        fim = lambda s: re.findall(r'<a href="([^"#]*)"', re.search(r'<div class="rodape-cols">(.*?)</div>', s, re.S).group(1))
         self.assertEqual(fim(h), fim(r.le('index.html')))
-        self.assertEqual(fim(h)[:6], ['/assinatura/', '/consultoria-global/', '/jovem-2050/', '/dados/', '/dolarizar-patrimonio/', '/blog/'])
-        rotulos = re.findall(r'<a href="(/assinatura/|/consultoria-global/|/jovem-2050/)">([^<]*)</a>', re.search(r'<div class="rodape-fim">(.*?)</div>', h, re.S).group(1))
+        self.assertEqual(fim(h)[:6], ['/assinatura/', '/consultoria-global/', '/jovem-2050/', '/blog/', '/dados/', '/dolarizar-patrimonio/'])
+        self.assertEqual(re.findall(r'<a href="(/#[a-z]+)"', re.search(r'<div class="rodape-cols">(.*?)</div>', h, re.S).group(1)), ['/#faq', '/#sobre'])   # o simulador não entra: todo link para ele leva a origem da página (15.1.06)
+        rotulos = re.findall(r'<a href="(/assinatura/|/consultoria-global/|/jovem-2050/)">([^<]*)</a>', re.search(r'<div class="rodape-cols">(.*?)</div>', h, re.S).group(1))
         self.assertEqual(rotulos, [('/assinatura/', 'Assinatura'), ('/consultoria-global/', 'Consultoria Global'), ('/jovem-2050/', 'Jovem 2050')])
 
     def test_link_da_newsletter_mantem_o_aria_hidden_da_seta(self):
@@ -968,7 +969,7 @@ class Correcoes(Base):
     def test_menu_e_rodape_estragados_viram_recusa_do_index(self):
         for nome, mutar, trecho in (('item do menu sem href', lambda x: estraga(x, '<a href="#sobre"><span>Sobre', '<a name="sobre"><span>Sobre'), 'menu'),
                                     ('item do menu sem span', lambda x: estraga(x, '<span>Sobre</span>', 'Sobre'), 'menu'),
-                                    ('rede sem href', lambda x: estraga(x, '<a href="https://www.instagram.com/tiagopiassum/" target="_blank" rel="noopener"><span><small>', '<a name="x" target="_blank" rel="noopener"><span><small>'), 'rodapé')):
+                                    ('rede sem href', lambda x: estraga(x, '<a href="https://www.instagram.com/tiagopiassum/" target="_blank" rel="noopener">Instagram', '<a name="x" target="_blank" rel="noopener">Instagram'), 'rodapé')):
             with self.subTest(nome):
                 self.recusa_do_index(mutar, trecho)
 
