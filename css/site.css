@@ -177,10 +177,9 @@ section{position:relative}
 .topo{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;height:var(--topo);padding:0 var(--gut)}
 .topo[data-fundo]{background-image:none;background-color:#0B0D0E;border-bottom:1px solid var(--filete)}
 .topo[data-fundo="papel"]{background-color:#F4F5F6}
-.marca{position:relative;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 11px 0 1px;border:4px solid transparent;border-radius:var(--r-p);background:#1B1E21;background-clip:padding-box;box-shadow:inset 0 0 0 1px #33383E;color:var(--texto);font-weight:700;font-size:14px;line-height:1;text-decoration:none;white-space:nowrap}
-.marca:focus-visible{outline-offset:-1px}
-.marca img{width:28px;height:28px;border-radius:50%;background:var(--azul);object-fit:cover}
-.topo[data-fundo="papel"] .marca{background:#FFFFFF;box-shadow:inset 0 0 0 1px #DBDEE1}
+.marca{display:inline-flex;align-items:center;height:48px;margin-left:-10px;padding:0 10px;border-radius:var(--r-m);color:var(--texto);text-decoration:none}   /* 48px: a área de toque; a margem negativa alinha a logo, e não a área, à margem da página */
+.marca svg{display:block;width:auto;height:36px}
+.marca circle{fill:var(--fio)}
 .topo[data-fundo]{transition:background-color .15s var(--camera),border-color .15s var(--camera),color .15s var(--camera)}
 .topo .marca{transition:background-color .15s var(--camera),box-shadow .15s var(--camera),color .15s var(--camera)}
 .menu{display:none;gap:28px}
@@ -192,7 +191,7 @@ section{position:relative}
 .menu a[aria-current] sup{color:var(--acento)}
 /* celular: o cabeçalho leva só a pílula. A ação fica com o botão do topo, a barra fixa e o botão do fecho, um de cada vez; o botão do cabeçalho (250px) não cabe ao lado da pílula. */
 @media (max-width:759px){ .topo .btn.peq{display:none} }
-@media (min-width:760px){ .marca{font-size:15px} }
+@media (min-width:760px){ .marca svg{height:40px} }
 @media (min-width:1220px){ .menu{display:flex;align-items:center} }   /* sete itens, a marca e o botão numa linha: o mesmo corte do index.html */
 
 /* "Pular para o conteúdo": só aparece no foco do teclado */
