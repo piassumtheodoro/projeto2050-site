@@ -363,7 +363,7 @@ t('A1', '3.10 o bloco do Tiago: rótulo, dois parágrafos, três fatos com links
   const redes = elementos(s, 'a', /rel="me noopener"/).map(a => [a.txt, (a.attrs.match(/href="([^"]*)"/) || [])[1], /target="_blank"/.test(a.attrs)]);
   return /<span>Tiago Piassum, economista<\/span><span>05<\/span>/.test(s) &&
     ps[0] === 'Tiago Piassum é economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais. Numa conta só, no nome do cliente, ela reúne conta em dólar digital que recebe por Pix, renda em dólar com rendimento variável, mais de 400 ações e ETFs americanos tokenizados (ativos digitais que acompanham o preço de cada ação ou ETF) e, em breve, cartão internacional. O patrimônio fica em autocustódia, isto é, é do cliente, e nada sai da conta sem a autorização dele.' &&
-    ps[1] === 'Fundou a Marco Investimentos, assessoria que saiu do zero ao bilhão de custódia em três anos. É coautor do livro “Declare Independência” e criou o Projeto 2050 para dar método a quem quer planejar a vida e o patrimônio em mais de uma moeda, com 20 trilhas até 2050.' &&
+    ps[1] === 'Fundou a Marco Investimentos, assessoria que saiu do zero ao bilhão de custódia em três anos. É coautor do livro “Declare Independência” e criou o Projeto 2050 para dar método a quem quer planejar a vida e o patrimônio em mais de uma moeda, com 20 trilhas até 2050. 2050 Wealth é a marca de Tiago Piassum para o Projeto 2050 e a Consultoria Global.' &&
     JSON.stringify(fatos) === JSON.stringify(['R$ 1 bilhão sob custódia em três anos, na Marco Investimentos', 'Rivool CEO da plataforma de patrimônio global em dólar', 'Declare Independência coautor do livro sobre como a matemática muda vidas no Brasil']) &&
     JSON.stringify(redes) === JSON.stringify([['Instagram', 'https://www.instagram.com/tiagopiassum/', true], ['LinkedIn', 'https://www.linkedin.com/in/tiagopiassum/', true], ['YouTube', 'https://www.youtube.com/@TiagoPiassumCanal', true]]);
 });
@@ -650,6 +650,17 @@ t('S1', '1.1 o botão principal do topo (#cta-hero) não está dentro de nenhum 
 t('S1', '1.2 o H1 do topo vem antes do cartão do globo no HTML, e o cartão não tem hidden', () => {
   const c = corpo.indexOf('id="globo-cartao"');
   return corpo.indexOf('<h1 class="hero-t"') > 0 && corpo.indexOf('<h1 class="hero-t"') < c && !/\bhidden\b/.test(corpo.slice(corpo.lastIndexOf('<', c), corpo.indexOf('>', c)));
+});
+
+// ---------- marca: "Projeto 2050" é o nome do site, "2050 Wealth" o nome alternativo ----------
+t('S2', '2.1 o Organization do projeto tem name "Projeto 2050" e alternateName "2050 Wealth"; WebSite.name e og:site_name seguem "Projeto 2050"', () => {
+  const g = grafo()['@graph'], o = g.find(n => n['@id'] === 'https://www.projeto2050.com/#projeto2050');
+  return o['@type'] === 'Organization' && o.name === 'Projeto 2050' && o.alternateName === '2050 Wealth' &&
+    g.find(n => n['@type'] === 'WebSite').name === 'Projeto 2050' && /<meta property="og:site_name" content="Projeto 2050">/.test(head);
+});
+t('S2', '2.2 o Person tem image com o endereço completo de um arquivo que existe, a mesma foto do #sobre', () => {
+  const img = grafo()['@graph'].find(n => n['@type'] === 'Person').image, arq = (img || '').replace('https://www.projeto2050.com/', '');
+  return /^https:\/\/www\.projeto2050\.com\/img\/tiago-palestra\.(jpg|webp)$/.test(img || '') && fs.existsSync(path.join(raiz, arq)) && secao('sobre').includes('tiago-palestra');
 });
 
 console.log('\n' + (feitos - falhas) + ' de ' + feitos + ' passaram' + (so ? ' (só ' + so + ')' : '') + '.');
