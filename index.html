@@ -213,10 +213,10 @@ section{position:relative}
 @media (min-width:1220px){ .menu{display:flex;align-items:center} }
 
 /* ---------- herói (tinta) ---------- */
-.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;align-content:stretch;min-height:calc(100svh - var(--topo));padding:16px var(--lat) 0;overflow-x:clip}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;align-content:stretch;min-height:calc(100svh - var(--topo));padding:16px var(--lat) 0;overflow-x:clip}
 .hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 60% 50% at 55% 40%,rgba(255,255,255,.07),transparent 70%)}
 .hero-oferta{display:contents}
-/* hierarquia do topo: título > pergunta (.hero-def) > linha de apoio (.olho). A linha de apoio usa o tamanho de apoio, sempre abaixo da pergunta. */
+/* hierarquia do topo: título > linha de apoio (.olho). O botão principal e a linha dele ficam no cartão do globo. */
 .hero .olho{grid-row:1;grid-column:1;position:relative;z-index:2;max-width:30ch;text-wrap:balance;margin:0;font-size:var(--t-apoio);font-weight:500;line-height:1.4;color:var(--apoio)}
 .hero-t{grid-row:2;grid-column:1;position:relative;z-index:2;margin-top:10px;font-weight:800;line-height:1}
 .hero-t .l{display:block}
@@ -224,10 +224,9 @@ section{position:relative}
 .hero-t .l.virada{position:relative;display:block;width:fit-content;font-family:var(--serifa);font-weight:400;font-size:var(--t-heroi-virada);line-height:.98;letter-spacing:-.02em;color:var(--acento);padding-bottom:.12em}
 .risco{position:absolute;left:0;right:0;bottom:.02em;width:100%;height:.14em;overflow:visible}
 .risco path{fill:none;stroke:var(--fio);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
-.hero-def{grid-row:3;grid-column:1;position:relative;z-index:2;margin-top:16px;font-size:18px;font-weight:500;line-height:1.35;color:var(--texto);text-wrap:balance;max-width:34ch}
-#cta-hero{grid-row:4;grid-column:1;position:relative;z-index:2;margin-top:20px}
-.hero-meta{grid-row:5;grid-column:1;position:relative;z-index:2;align-self:start;justify-self:start;margin:14px 0 0;font-size:var(--t-fonte);font-weight:500;line-height:1.35;color:var(--apoio)}
-.hero-globo{grid-row:6;grid-column:1;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-width:0;margin-top:20px;padding-bottom:clamp(72px,18vw,104px)}
+#cta-hero{margin-top:2px;padding-inline:12px}   /* no cartão o botão é mais estreito: com menos margem o texto cabe numa linha no celular */
+.hero-meta{margin:0;font-size:var(--t-fonte);font-weight:500;line-height:1.35;color:var(--apoio);text-align:center}
+.hero-globo{grid-row:3;grid-column:1;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-width:0;margin-top:20px;padding-bottom:clamp(72px,18vw,104px)}
 .globo{position:relative;width:100%;max-width:460px;aspect-ratio:1/1}
 .globo-tela{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .globo.arrasta .globo-tela{cursor:grabbing}
@@ -244,7 +243,7 @@ section{position:relative}
 .globo-pais.casa{padding-left:11px;cursor:default;box-shadow:inset 0 0 0 1px rgba(244,245,246,.55),0 4px 12px rgba(0,0,0,.4)}
 .globo-pais.casa i{color:var(--texto);font-weight:500}
 /* o cartão do país em foco: o valor, o botão que leva ao simulador e a lista com os 65 destinos */
-.globo-cartao{position:relative;z-index:2;display:grid;gap:12px;width:100%;max-width:440px;margin-top:-64px;padding:16px;overflow:hidden;border-radius:var(--r-m);background:rgba(20,23,27,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px var(--filete),var(--sombra-print-tinta)}
+.globo-cartao{position:relative;z-index:2;display:grid;gap:10px;width:100%;max-width:440px;margin-top:-64px;padding:12px 16px 16px;overflow:hidden;border-radius:var(--r-m);background:rgba(20,23,27,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px var(--filete),var(--sombra-print-tinta)}
 .globo-tempo{position:absolute;left:0;top:0;width:100%;height:2px;background:var(--filete)}
 .globo-tempo b{display:block;width:100%;height:100%;background:var(--fio);transform-origin:left;transform:scaleX(0)}
 .globo-olho{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:600;line-height:1.2;color:var(--apoio)}
@@ -260,30 +259,26 @@ section{position:relative}
 .globo-foco .globo-valor b{color:var(--acento)}
 .globo-cartao.troca .globo-foco{animation:globo-troca .32s var(--sai-suave)}
 @keyframes globo-troca{from{opacity:0;transform:translateY(6px)}}
-.globo-acoes{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.globo-ir{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:var(--r);background:transparent;box-shadow:inset 0 0 0 1.5px var(--texto);color:var(--texto);font-weight:700;font-size:15px;line-height:1.15;text-decoration:none;transition:background-color var(--d-estado) var(--dado),color var(--d-estado) var(--dado),scale var(--d-toque) var(--dado)}
-.globo-ir:hover,.globo-ir:focus-visible{background:var(--botao);color:var(--botao-texto)}
-.globo-ir:active{scale:.97}
+.globo-topo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.globo-topo .globo-olho{white-space:nowrap}
 .globo-outro{position:relative;display:block}
 .globo-outro span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.globo-outro select{appearance:none;-webkit-appearance:none;width:100%;min-height:48px;padding:0 40px 0 14px;border:0;border-radius:var(--r);background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23F4F5F6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/18px;box-shadow:inset 0 0 0 1.5px var(--filete);color:var(--texto);font-family:var(--sans);font-size:15px;font-weight:600;cursor:pointer}
+.globo-outro select{appearance:none;-webkit-appearance:none;width:100%;max-width:170px;min-height:44px;padding:0 36px 0 12px;border:0;border-radius:var(--r);background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23F4F5F6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/18px;box-shadow:inset 0 0 0 1.5px var(--filete);color:var(--texto);font-family:var(--sans);font-size:14px;font-weight:600;text-overflow:ellipsis;cursor:pointer}
 .globo-outro select option,.globo-outro select optgroup{color:#0B0D0E}
+@media (max-width:419px){ .globo-outro select{max-width:142px} }
 .globo-leg{max-width:44ch;margin:14px 0 0;font-size:var(--t-fonte);font-weight:500;line-height:1.4;color:var(--apoio);text-align:center;text-wrap:pretty}
-@media (min-width:420px){ .globo-acoes{grid-template-columns:minmax(0,1fr) 148px} }
+.globo-cartao.escolhido{box-shadow:inset 0 0 0 1.5px var(--fio),var(--sombra-print-tinta)}   /* o país que a pessoa escolheu como destino */
+.globo-cartao.escolhido #globo-regiao{color:var(--acento)}
 @media (max-width:759px){ .globo-cartao{margin-top:-84px} }   /* no celular o cartão sobe mais sobre o globo, para aparecer antes */
 .hero .fio{z-index:0}
 @media (min-width:980px){
-  .hero{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:1fr auto auto auto auto auto 1fr;column-gap:32px;min-height:max(600px,min(calc(100svh - var(--topo)),820px));padding-top:0}
+  .hero{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:1fr auto auto 1fr;column-gap:32px;min-height:max(600px,min(calc(100svh - var(--topo)),820px));padding-top:0}
   .hero .olho{grid-row:2}
   .hero-t{grid-row:3;margin-top:14px}
-  .hero-def{grid-row:4;font-size:24px;margin-top:24px}
-  #cta-hero{grid-row:5;justify-self:start;margin-top:28px}
-  .hero-meta{grid-row:6;max-width:46ch;margin:14px 0 0;align-self:start}
-  .hero-globo{grid-column:2;grid-row:1 / -1;align-self:center;margin-top:0;padding:24px 0 56px}
-  .globo{max-width:min(100%,calc(100svh - var(--topo) - 270px),500px)}
+  .hero-globo{grid-column:2;grid-row:1 / -1;align-self:center;margin-top:0;padding:24px 0 96px}   /* embaixo, o espaço do fio */
+  .globo{max-width:min(100%,max(300px,calc(100svh - var(--topo) - 364px)),500px)}
   .hero .fio{bottom:48px;bottom:clamp(0px,calc((100svh - 664px) / 2),48px)}   /* em tela baixa (notebook de 768px de altura) o fio desce para não passar por cima do botão e da linha de apoio */
 }
-@media (max-width:759px){ .hero-meta{font-size:13px} }
 
 /* ---------- intro (papel) ---------- */
 .intro{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr)}
@@ -1007,9 +1002,6 @@ section{position:relative}
 .mov .hero .olho{animation:linha-entra var(--d-entrada) var(--sai-suave) .1s backwards}
 .mov .hero-t .l:first-of-type{animation:linha-entra var(--d-entrada) var(--sai-suave) .22s backwards}
 .mov .hero-t .l.virada{transform-origin:0 60%;animation:vira var(--d-virada) var(--virada) .4s backwards}
-.mov .hero-def{animation:surge .38s var(--sai-suave) .55s backwards}
-.mov #cta-hero{animation:surge .38s var(--sai-suave) .61s backwards}
-.mov .hero-meta{animation:surge .38s var(--sai-suave) .67s backwards}
 /* herói, depois da entrada: a foto afunda de leve (28px) enquanto o topo sai da tela, como os papéis das colagens.
    Onde o CSS tem linha do tempo de rolagem ele faz isso sozinho; nos outros navegadores o JS passa o avanço em --hp (0 a 1). */
 @keyframes foto-afunda{from{translate:0 0}to{translate:0 28px}}
@@ -1523,30 +1515,28 @@ section{position:relative}
   <!-- HERÓI (tinta) -->
   <section class="hero" id="inicio" data-fundo="tinta">
     <canvas class="bandeiras" aria-hidden="true"></canvas>
-    <!-- Globo: o JS desenha os continentes, põe um país do simulador em foco por vez e preenche o cartão; o botão do cartão leva ao simulador com o país escolhido. -->
+    <!-- Globo: o JS desenha os continentes, põe um país do simulador em foco por vez e preenche o cartão; o país que a pessoa escolhe entra como destino no simulador, e o botão do cartão, o principal do topo, leva até ele. -->
     <div class="hero-globo">
       <div class="globo" id="globo" aria-hidden="true"><canvas class="globo-tela"></canvas><div class="globo-paises"></div></div>
       <div class="globo-cartao" id="globo-cartao" hidden>
         <i class="globo-tempo" aria-hidden="true"><b></b></i>
-        <p class="globo-olho">Seja livre globalmente</p>
+        <div class="globo-topo">
+          <p class="globo-olho">Seja livre globalmente</p>
+          <label class="globo-outro"><span>Escolher um país como destino do planejamento</span><select id="globo-lista"><option value="">Escolher país</option></select></label>
+        </div>
         <div class="globo-foco">
           <img id="globo-bandeira" alt="" width="44" height="44" decoding="async">
           <p><b id="globo-nome"></b><span id="globo-regiao"></span></p>
           <p class="globo-valor num"><b id="globo-valor"></b><span>por mês</span></p>
         </div>
-        <div class="globo-acoes">
-          <a class="globo-ir" href="#sim" id="globo-ir"><span>Planejar minha vida aqui</span><svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <label class="globo-outro"><span>Ver outro país no globo</span><select id="globo-lista"><option value="">Outro país</option></select></label>
-        </div>
+        <a class="btn" href="#sim" id="cta-hero"><span>Fazer meu planejamento global</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <p class="hero-meta" id="hero-meta">Sete perguntas · 2 minutos · relatório completo no seu <span class="nq">e-mail</span></p>
       </div>
-      <p class="globo-leg" hidden>Custo por mês, em dólar, da vida que custa <span class="num" data-ex="custo">R$&nbsp;20.000</span> por mês no Brasil, na média de cada país. Arraste o globo ou escolha um país.</p>
+      <p class="globo-leg" hidden>Custo por mês, em dólar, da vida que custa <span class="num" data-ex="custo">R$&nbsp;20.000</span> por mês no Brasil, na média de cada país. Escolha um país no globo ou na lista e ele entra como destino do seu planejamento.</p>
     </div>
     <h1 class="hero-t"><span class="l"><span>Planeje sua</span></span><span class="l virada"><span>vida global</span><svg class="risco" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2,8 C60,2 140,3 298,6"/></svg></span></h1>
     <div class="hero-oferta">
       <p class="olho">Planejamento patrimonial em dólar, de quanto custa a sua vida a quanto guardar por mês</p>
-      <p class="hero-def">Quanto você precisa poupar ao mês para atingir sua independência em dólar?</p>
-      <a class="btn" href="#sim" id="cta-hero"><span>Fazer meu planejamento global</span><svg class="seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      <p class="hero-meta" id="hero-meta">Sete perguntas · 2 minutos · relatório completo no seu <span class="nq">e-mail</span></p>
     </div>
     <div class="fio rev" data-fio="inicio" data-onda="a" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,4 667,36 1000,20"/></svg></div>
   </section>
@@ -3306,15 +3296,16 @@ document.addEventListener("click", e => {
 /* ---------- globo do topo ----------
    Um globo de pontos que gira sem parar e põe um país em foco por vez: o país acende, um arco o liga ao Brasil e o cartão
    embaixo mostra quanto custa lá, por mês e em dólar, a vida de exemplo (EXEMPLO_CUSTO no Brasil, pela paridade de poder de
-   compra, a mesma conta da introdução e da tabela). O botão do cartão escolhe o país no simulador e leva até ele.
+   compra, a mesma conta da introdução e da tabela). O botão principal do topo, "Fazer meu planejamento global", fica no cartão:
+   o país que a pessoa escolhe no globo ou na lista entra como destino no simulador, e é esse botão que leva até ele.
    - Os continentes são uma grade de pontos a cada 2,5 graus: MASCARA diz quais pontos são terra (um bit por ponto) e DONO, de
      que país do simulador é cada ponto de terra (uma letra por ponto; "0" é terra de outro país). Feitos do Natural Earth 1:110m,
      domínio público. ONDE dá, para cada país, a bandeira (img/bandeiras/) e um ponto dentro dele (latitude, longitude).
    - O foco troca sozinho a cada poucos segundos, entre os países que estão de frente. Clicar num ponto ou numa etiqueta, ou
-     escolher na lista, põe o país em foco e o globo gira até ele; o foco fica com a pessoa enquanto ela está ali.
+     escolher na lista, escolhe o país: o globo gira até ele, o cartão o marca como destino e o foco não troca mais sozinho.
    - Dá para girar arrastando. Fora da tela ou com a aba oculta, nada é desenhado.
    - Sem movimento: o globo fica parado e só muda quando a pessoa escolhe um país ou arrasta.
-   - O desenho e as etiquetas são para quem vê; o cartão (valor, botão e lista com os 65 destinos) vale para teclado e leitor de tela. */
+   - O desenho e as etiquetas são para quem vê; o cartão (valor e lista com os 65 destinos) vale para teclado e leitor de tela. */
 (function globo(){
   const caixa = $("#globo"), cv = caixa && $("canvas", caixa), camada = caixa && $(".globo-paises", caixa), cartao = $("#globo-cartao");
   const ctx = cv && cv.getContext && cv.getContext("2d");
@@ -3351,35 +3342,37 @@ document.addEventListener("click", e => {
   const casa = paises.find(p => p.casa), porChave = {}; paises.forEach(p => { porChave[p.k] = p; });
 
   // o cartão
-  const elBandeira = $("#globo-bandeira"), elNome = $("#globo-nome"), elRegiao = $("#globo-regiao"), elValor = $("#globo-valor"), elIr = $("#globo-ir"), elLista = $("#globo-lista"), elTempo = $(".globo-tempo b", cartao);
+  const elBandeira = $("#globo-bandeira"), elNome = $("#globo-nome"), elRegiao = $("#globo-regiao"), elValor = $("#globo-valor"), elLista = $("#globo-lista"), elTempo = $(".globo-tempo b", cartao);
   const REGIAO = {}; CONTINENTES.forEach(([c, nome]) => { REGIAO[c] = nome; });
   elLista.insertAdjacentHTML("beforeend", CONTINENTES.map(([c, nome]) => `<optgroup label="${nome}">${Object.keys(PAISES).filter(k => PAISES[k][3] === c && porChave[k]).sort((a, b) => PAISES[a][0].localeCompare(PAISES[b][0], "pt-BR")).map(k => `<option value="${k}">${esc(PAISES[k][0])}</option>`).join("")}</optgroup>`).join(""));
 
   let W = 0, H = 0, R = 0, dpr = 1, lon0 = LON_INICIO, lat0 = LAT0, raf = 0, visto = false, antes = 0, arrasto = null, sobre = null, vezes = 0;
-  let foco = null, tFoco = 0, preso = false, soltaEm = 0, noCartao = false, giro = null, proximaMini = 0, agoraDesenho = 0;
+  let foco = null, escolhido = null, tFoco = 0, preso = false, soltaEm = 0, noCartao = false, giro = null, proximaMini = 0, agoraDesenho = 0;
 
+  // o país entra como destino no simulador, sem sair do topo: quem leva ao simulador é o botão "Fazer meu planejamento global"
   const escolher = k => {
-    s.pais = k; s.alav = { mais:false, anos:false, regua:false }; salvar(); render();
+    if (s.pais !== k){ s.pais = k; s.alav = { mais:false, anos:false, regua:false }; salvar(); render(); }
     aviso(PAISES[k][0] + " entrou como destino do seu planejamento.");
   };
   const carregaBandeira = p => { const im = p.el.firstChild; if (im && im.tagName === "IMG" && !im.getAttribute("src")) im.src = p.img; };
-  // põe um país em foco. Quando é a pessoa que escolhe, o globo gira até ele e o foco fica com ela.
-  function focar(p, daPessoa){
+  // põe um país em foco. Quando é a pessoa que escolhe, o globo gira até ele, ele vira o destino e o foco não troca mais sozinho.
+  function focar(p, daPessoa, calado){
     if (!p || p.casa) return;
     const agora = performance.now(), mudou = p !== foco;
     if (foco) foco.el.classList.remove("foco");
     foco = p; tFoco = agora; p.vez = ++vezes; p.el.classList.add("foco"); carregaBandeira(p);
     if (mudou){
       const d = PAISES[p.k];
-      elBandeira.src = p.img; elNome.textContent = d[0]; elNome.classList.toggle("longo", d[0].length > 13); elRegiao.textContent = REGIAO[d[3]] || ""; elValor.textContent = custoEm(p.k);
-      elIr.setAttribute("aria-label", "Planejar minha vida " + d[1] + " " + d[0]);
+      elBandeira.src = p.img; elNome.textContent = d[0]; elNome.classList.toggle("longo", d[0].length > 13); elValor.textContent = custoEm(p.k);
       if (!reduz){ cartao.classList.remove("troca"); void cartao.offsetWidth; cartao.classList.add("troca"); }
     }
     if (daPessoa){
-      preso = true; soltaEm = noCartao ? 0 : agora + 9000;
+      escolhido = p; preso = true; soltaEm = 0; elLista.value = p.k; cartao.classList.add("escolhido");
+      if (!calado) escolher(p.k);
       const paraLat = Math.max(-18, Math.min(42, p.lat * 0.55)), dLon = ((p.lon - lon0 + 540) % 360) - 180;
       if (reduz){ lon0 = p.lon; lat0 = paraLat; } else giro = { lon: lon0, lat: lat0, dLon, dLat: paraLat - lat0, t0: agora, dur: 500 + Math.min(700, Math.abs(dLon) * 5) };
     }
+    elRegiao.textContent = (REGIAO[PAISES[p.k][3]] || "") + (escolhido === p ? " · destino do seu planejamento" : "");
     acorda();
   }
   // o próximo foco, sozinho: entre os que estão de frente, quem ainda não apareceu e, entre esses, quem acabou de entrar pela direita
@@ -3387,8 +3380,7 @@ document.addEventListener("click", e => {
     const c = paises.filter(p => !p.casa && p !== foco && p.z > 0.55 && p.y > ALTO + 4 && p.y < H - 70).sort((a, b) => a.vez - b.vez || b.x - a.x)[0];
     if (c) focar(c, false); else tFoco = performance.now();
   }
-  elIr.addEventListener("click", () => { if (foco) escolher(foco.k); });   // o link segue para #sim
-  elLista.addEventListener("change", () => { const p = porChave[elLista.value]; elLista.value = ""; if (p) focar(p, true); });
+  elLista.addEventListener("change", () => { const p = porChave[elLista.value]; if (p) focar(p, true); else if (escolhido) elLista.value = escolhido.k; });
   camada.addEventListener("click", e => { const b = e.target.closest("[data-globo]"); if (b) focar(porChave[b.dataset.globo], true); });
 
   function medir(){
@@ -3536,21 +3528,21 @@ document.addEventListener("click", e => {
     const dx = e.clientX - arrasto.x, dy = e.clientY - arrasto.y;
     if (Math.abs(dx) + Math.abs(dy) > 6) arrasto.andou = true;
     if (!arrasto.andou) return;
-    aponta(null); giro = null; preso = false;
+    aponta(null); giro = null; if (!escolhido) preso = false;
     lon0 = arrasto.lon - dx / R / RAD; lat0 = Math.max(-25, Math.min(55, arrasto.lat + dy / R / RAD));
   });
   const solta = e => {
     if (!arrasto) return;
     const a = arrasto; arrasto = null; caixa.classList.remove("arrasta");
-    if (a.andou){ preso = true; soltaEm = performance.now() + 2500; }   // depois de girar à mão, o globo espera um pouco antes de voltar a andar
+    if (a.andou){ if (!escolhido){ preso = true; soltaEm = performance.now() + 2500; } }   // depois de girar à mão, o globo espera um pouco antes de voltar a andar
     else if (e.type === "pointerup" && a.alvo) focar(a.alvo, true);
     if (reduz) desenha(performance.now()); else acorda();
   };
   cv.addEventListener("pointerup", solta); cv.addEventListener("pointercancel", solta);
   cv.addEventListener("pointerleave", () => { if (!arrasto) aponta(null); });
   // enquanto a pessoa está no cartão (com o mouse ou com o teclado), nada troca debaixo dela
-  const entra = () => { noCartao = true; if (preso) soltaEm = 0; };
-  const sai = () => { noCartao = cartao.matches(":hover") || cartao.contains(document.activeElement); if (!noCartao){ if (preso) soltaEm = performance.now() + 4000; else tFoco = performance.now(); acorda(); } };
+  const entra = () => { noCartao = true; if (preso && !escolhido) soltaEm = 0; };
+  const sai = () => { noCartao = cartao.matches(":hover") || cartao.contains(document.activeElement); if (!noCartao){ if (escolhido) return; if (preso) soltaEm = performance.now() + 4000; else tFoco = performance.now(); acorda(); } };
   cartao.addEventListener("pointerenter", entra); cartao.addEventListener("focusin", entra);
   cartao.addEventListener("pointerleave", sai); cartao.addEventListener("focusout", () => setTimeout(sai, 0));
 
@@ -3558,7 +3550,8 @@ document.addEventListener("click", e => {
   medir();
   cl = Math.cos(lon0 * RAD); sl = Math.sin(lon0 * RAD); cf = Math.cos(lat0 * RAD); sf = Math.sin(lat0 * RAD);
   paises.forEach(p => { const q = vista(p.v); p.x = q[0]; p.y = q[1]; p.z = q[2]; });
-  focar(porChave.PRT || paises.find(p => !p.casa), false);
+  // quem já escolheu um destino nesta visita (no globo ou no simulador) encontra o globo nele
+  if (s.pais && porChave[s.pais]) focar(porChave[s.pais], true, true); else focar(porChave.PRT || paises.find(p => !p.casa), false);
   if (window.ResizeObserver) new ResizeObserver(() => { medir(); if (!raf) desenha(performance.now()); }).observe(caixa);
   else window.addEventListener("resize", () => { medir(); desenha(performance.now()); });
   document.addEventListener("visibilitychange", () => { if (!reduz) acorda(); });
@@ -3638,7 +3631,7 @@ document.addEventListener("click", e => {
   // os botões viram obstáculo só quando cabe uma bandeira entre cada lado do botão e a parede (senão ela ficaria presa ali)
   const blocos = () => {
     const folga = 2 * raio + 16;
-    return ["#cta-hero", "#cta-intro"].map(q => caixa($(q))).filter(b => b && b.x0 >= folga && W - b.x1 >= folga);
+    return ["#cta-intro"].map(q => caixa($(q)))   /* o botão do topo fica no cartão do globo, na frente das bandeiras: não é obstáculo */.filter(b => b && b.x0 >= folga && W - b.x1 >= folga);
   };
   // cumeeira baixa por cima do botão: o que cai em cima escorre para os lados
   const telhado = b => {
