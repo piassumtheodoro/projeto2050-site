@@ -316,7 +316,7 @@ const falha = () => Promise.reject(new TypeError('Failed to fetch'));
     const c = n.chamadas[0].corpo;
     return !/<option selected>/.test(htmlSem) && /<option selected>De R\$ 300 mil a R\$ 1 milhão<\/option>/.test(html) &&
       c.modo === 'consultoria global' && c.interesse_consultoria === 'sim' && c.patrimonio_faixa === 'De R$ 1 a 5 milhões' && c.consultoria_mensagem === 'Quero organizar' &&
-      /Aplicação recebida, Ana\./.test(n.pegar('dlg-c').innerHTML);
+      /Pedido recebido, Ana\./.test(n.pegar('dlg-c').innerHTML);
   });
   ta('com CONSULTORIA_URL preenchida o botão abre o endereço, como na home, e nenhuma janela abre', async () => {
     const n = navegador({ config: { CONSULTORIA_URL: 'https://wa.me/5548999999999' } });
