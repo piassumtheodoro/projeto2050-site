@@ -215,14 +215,14 @@ function abrirConsultoria(){
   const sugerida = ganchos.faixaSugerida ? ganchos.faixaSugerida() : "";
   abrirDlg(`
     ${dlgTopo("Consultoria Global")}
-    <h3 id="dlg-t">Aplicação para a Consultoria Global</h3>
-    <p>Etapa 1 de 2. Depois da aplicação, quem tem o perfil é chamado para uma entrevista individual com o Tiago.</p>
+    <h3 id="dlg-t">Pedido de conversa com Tiago Piassum</h3>
+    <p>Etapa 1 de 2. Depois do pedido, quem tem o perfil é chamado para uma conversa individual com Tiago Piassum sobre o seu perfil e os seus desafios, para os dois verem se a Consultoria Global faz sentido para você. A conversa dura 40 minutos, sem custo e sem compromisso. O contato vem pelo WhatsApp ou pelo <span class="nq">e-mail</span> que você informar aqui.</p>
     <form id="f-cons" novalidate>
       ${camposContato("k-", { whatsOpcional:false })}
-      <div class="campo"><label for="k-faixa">Patrimônio investido hoje</label><select id="k-faixa" aria-describedby="k-faixa-erro"><option value="">Escolha uma faixa</option>${FAIXAS_PATRIMONIO.map(f => `<option${f === sugerida ? " selected" : ""}>${f}</option>`).join("")}</select><span class="erro" id="k-faixa-erro" role="alert"></span></div>
+      <div class="campo"><label for="k-faixa">Quanto você tem investido hoje</label><select id="k-faixa" aria-describedby="k-faixa-erro"><option value="">Escolha uma faixa</option>${FAIXAS_PATRIMONIO.map(f => `<option${f === sugerida ? " selected" : ""}>${f}</option>`).join("")}</select><span class="erro" id="k-faixa-erro" role="alert"></span></div>
       <div class="campo"><label for="k-msg">O que você quer resolver? (opcional)</label><textarea id="k-msg" maxlength="500"></textarea></div>
       ${campoAceite("k-", TEXTO_ACEITE_CONS)}
-      <div class="acao-fixa"><button type="submit" class="sim-btn" id="k-enviar">Enviar aplicação</button></div>
+      <div class="acao-fixa"><button type="submit" class="sim-btn" id="k-enviar">Enviar o pedido de conversa</button></div>
     </form>`);
   const faixa = $("#k-faixa");
   faixa.addEventListener("change", () => { faixa.setAttribute("aria-invalid", "false"); $("#k-faixa-erro").textContent = ""; });
@@ -232,9 +232,9 @@ function abrirConsultoria(){
     evento("Lead", { content_name:"Consultoria Global" });
     abrirDlg(`
       ${dlgTopo("Consultoria Global")}
-      <h3 id="dlg-t">Aplicação recebida, ${esc(contato.nome.split(" ")[0])}.</h3>
+      <h3 id="dlg-t">Pedido recebido, ${esc(contato.nome.split(" ")[0])}.</h3>
       <div class="fio vis" data-fio="fim" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,4 667,36 1000,20"/></svg></div>
-      <p>O próximo passo é a entrevista individual. Entramos em contato pelo WhatsApp ou pelo <span class="nq">e-mail</span> que você informou.</p>
+      <p>Quem tem o perfil é chamado para a conversa individual com Tiago Piassum. O contato vem pelo WhatsApp ou pelo <span class="nq">e-mail</span> que você informou.</p>
       ${avisoEnvio(r)}
       <button type="button" class="sim-btn" data-fechar>Fechar</button>`);
   });

@@ -16,7 +16,7 @@ página de produto ele não confere: quem confere é `scripts/medir.py`. O contr
 | Corpo | seções `##`, blocos `conta`, `tabela`, `acao`, `rivool` | o do artigo, mais `destinos`; termina no `acao` | `abertura`, seções `## forte \| virada`, `pontos`, `metodo`, e termina no `cadastro` |
 | Perguntas | nenhuma ou de 3 a 6 | nenhuma ou de 3 a 6 | nenhuma ou de 3 a 6 |
 | `fontes` e `continue` | `fontes` obrigatório | opcionais | **recusados** |
-| Faixa de tamanho | 600 a 900 palavras (`pergunta`) ou 900 a 1.800 (`guia`) | sem faixa de palavras | de 200 a 750 palavras escritas; Assinatura de 350 a 650, Consultoria Global de 350 a 750, Jovem 2050 de 200 a 400 |
+| Faixa de tamanho | 600 a 900 palavras (`pergunta`) ou 900 a 1.800 (`guia`) | sem faixa de palavras | de 200 a 750 palavras escritas; Assinatura de 350 a 650, Consultoria Global de 350 a 1.200, Jovem 2050 de 200 a 400 |
 | Exemplos | `_artigos/quanto-comprar-de-dolar-por-mes.md` (o de referência está em `_testes/exemplo/`) | `_paginas/dados.md`, `_paginas/dolarizar-patrimonio.md` | `_paginas/assinatura.md`, `_paginas/consultoria-global.md`, `_paginas/jovem-2050.md` (o arquivo de teste está em `_testes/exemplo/produto-exemplo.md`) |
 
 ## 1. Quando é artigo e quando é página
@@ -74,7 +74,7 @@ O corpo tem, nesta ordem, um bloco `abertura`, uma ou mais seções e um bloco `
 
 **A faixa de tamanho não está no cabeçalho.** O gerador não tem campo para ela, e por isso ela vive aqui e em `scripts/medir.py`: a regra geral é de **200 a 750
 palavras escritas** (abertura, títulos e texto das seções, nome e texto de cada ponto, a frase e o aviso do cadastro e as respostas das perguntas; o cabeçalho e o
-desenho do método não contam), e cada página tem a faixa do PRD que ela segue: **Assinatura de 350 a 650, Consultoria Global de 350 a 750, Jovem 2050 de 200 a 400**.
+desenho do método não contam), e cada página tem a faixa do PRD que ela segue: **Assinatura de 350 a 650, Consultoria Global de 350 a 1.200, Jovem 2050 de 200 a 400**. A Consultoria Global passa da regra geral porque segue a ordem de uma página de vendas (o problema, o custo de deixar como está, a solução, quem conduz, para quem é e o próximo passo).
 Página de produto nova entra na regra geral até ganhar a faixa dela em `PRODUTO_POR_SLUG`, no `medir.py`. As respostas das perguntas **não** seguem a faixa de 15 a 80
 palavras nem o limite de três frases do artigo (o `medir.py` não as aplica ao produto); os dois ficam cobertos pela faixa da página.
 

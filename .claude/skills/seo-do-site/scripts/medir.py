@@ -20,7 +20,7 @@ ARTIGO = {'titulo': (20, 60), 'resumo': (120, 155), 'capa_alt': (90, 125)}
 PAGINA = {'titulo': (20, 60), 'trilha': (3, 30), 'descricao': (120, 160)}
 # página de produto (modelo: produto): palavras escritas na página, com as respostas das perguntas. A faixa de cada uma é a do PRD; o gerador não a confere.
 PRODUTO = (200, 750)
-PRODUTO_POR_SLUG = {'assinatura': (350, 650), 'consultoria-global': (350, 750), 'jovem-2050': (200, 400)}
+PRODUTO_POR_SLUG = {'assinatura': (350, 650), 'consultoria-global': (350, 1200), 'jovem-2050': (200, 400)}
 
 
 def palavras_do_produto(h, corpo):
