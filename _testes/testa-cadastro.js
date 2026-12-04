@@ -323,6 +323,20 @@ const falha = () => Promise.reject(new TypeError('Failed to fetch'));
       c.modo === 'consultoria global' && c.interesse_consultoria === 'sim' && c.patrimonio_faixa === 'De R$ 1 a 5 milhões' && c.consultoria_mensagem === 'Quero organizar' &&
       /Pedido recebido, Ana\./.test(n.pegar('dlg-c').innerHTML);
   });
+  ta('o pixel marca o clique no botão de aplicar (InitiateCheckout) e a aplicação enviada (Lead e SubmitApplication); a lista não marca aplicação', async () => {
+    const nomes = n => n.w.fbq.queue.map(a => [...a]).filter(a => a[0] === 'track').map(a => a[1] + (a[2] && a[2].content_name ? ':' + a[2].content_name : ''));
+    const n = navegador({ fetch: ok });
+    n.C.abrirConsultoria();
+    const aoAbrir = nomes(n).join();
+    n.pegar('k-faixa').value = 'De R$ 1 a 5 milhões';
+    const { g, enviar } = prepara(n, 'k-'); preencheValido(g); await enviar();
+    const l = navegador({ fetch: ok });
+    l.C.abrirLista(false);
+    const f = prepara(l, 'l-'); preencheValido(f.g); await f.enviar();
+    return aoAbrir === 'PageView,InitiateCheckout:Consultoria Global' &&
+      nomes(n).join() === 'PageView,InitiateCheckout:Consultoria Global,Lead:Consultoria Global,SubmitApplication:Consultoria Global' &&
+      nomes(l).join() === 'PageView,Lead:Lista de espera';
+  });
   ta('com CONSULTORIA_URL preenchida o botão abre o endereço, como na home, e nenhuma janela abre', async () => {
     const n = navegador({ config: { CONSULTORIA_URL: 'https://wa.me/5548999999999' } });
     n.C.abrirConsultoria();

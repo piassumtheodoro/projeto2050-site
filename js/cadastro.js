@@ -211,6 +211,7 @@ function abrirLista(jovem){
 }
 
 function abrirConsultoria(){
+  evento("InitiateCheckout", { content_name:"Consultoria Global" });   // o clique no botão de aplicar: o meio do funil dos anúncios
   if (CONFIG.CONSULTORIA_URL){ window.open(CONFIG.CONSULTORIA_URL, "_blank", "noopener"); return; }
   const sugerida = ganchos.faixaSugerida ? ganchos.faixaSugerida() : "";
   abrirDlg(`
@@ -230,6 +231,7 @@ function abrirConsultoria(){
   ligarForm("k-", { whatsOpcional:false, texto: TEXTO_ACEITE_CONS, extra: marca => marca(faixa, faixa.value ? "" : "escolha a faixa de patrimônio.") }, async () => {
     const r = await enviar(montarConsultoria(eraNovo, faixa.value, $("#k-msg").value.trim()));
     evento("Lead", { content_name:"Consultoria Global" });
+    evento("SubmitApplication", { content_name:"Consultoria Global" });   // só a aplicação enviada: o Lead também dispara no simulador e nas listas
     abrirDlg(`
       ${dlgTopo("Consultoria Global")}
       <h3 id="dlg-t">Pedido recebido, ${esc(contato.nome.split(" ")[0])}.</h3>
