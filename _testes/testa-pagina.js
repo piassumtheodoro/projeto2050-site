@@ -468,7 +468,7 @@ t('A1', '3.12 o link da política está no HTML do rodapé, com o endereço de /
 titulo('A3. Política, aceites, texto de dados e PDF');
 const POLITICA = [   // o texto inteiro da seção 5, na ordem: h1, h2 e p
   ['h1', 'Política de privacidade'],
-  ['p', 'Esta página explica o que o site projeto2050.com faz com os seus dados. Quem responde por eles é Tiago Piassum, pessoa física. O Projeto 2050 é um projeto dele, sem empresa própria. Atualizada em 29 de novembro de 2026.'],
+  ['p', 'Esta página explica o que o site projeto2050.com faz com os seus dados. Quem responde por eles é Tiago Piassum, pessoa física. O Projeto 2050 é um projeto dele, sem empresa própria. Atualizada em 4 de dezembro de 2026.'],
   ['h2', 'O que guardamos'],
   ['p', 'Quando você preenche um formulário do site (o simulador, a lista de espera, o Jovem 2050 ou a aplicação à Consultoria Global), guardamos o seu nome, o seu e-mail e o seu WhatsApp, que é opcional no simulador e nas listas e pedido na aplicação à Consultoria Global, junto com o texto do aceite que você marcou e as datas.'],
   ['p', 'Do simulador, guardamos as respostas e o resultado da conta, como onde você mora, quanto custa a sua vida, para onde quer ir, a sua idade, quanto já investiu, quanto guarda por mês e se baixou o relatório em PDF. Na aplicação à Consultoria Global, guardamos também a faixa de patrimônio e a mensagem que você escreve.'],
@@ -487,7 +487,8 @@ const POLITICA = [   // o texto inteiro da seção 5, na ordem: h1, h2 e p
   ['h2', 'Como ver, corrigir ou apagar os seus dados'],
   ['p', 'Responda qualquer e-mail do Projeto 2050. Pelo mesmo caminho você pede para parar de receber mensagens. Quando você pede para apagar, os dados que vieram do site saem da planilha e do sistema da Rivool.'],
   ['h2', 'Medição e cookies'],
-  ['p', 'Hoje o site não usa ferramenta de medição de visitas nem cookie de rastreamento.']
+  ['p', 'O site usa o pixel da Meta, a empresa do Facebook e do Instagram, para medir as visitas e o resultado dos anúncios do Projeto 2050. Ele carrega na página inicial e nas páginas da Assinatura, da Consultoria Global e do Jovem 2050, e avisa a Meta quando você abre uma dessas páginas, clica em um botão, usa o simulador ou envia um formulário. Para isso a Meta grava cookies no seu navegador e recebe o endereço da página e o seu endereço IP. Quando você envia um formulário, o pixel pode mandar à Meta dados de contato que você digitou, como nome, e-mail e telefone, transformados em código, para ela reconhecer a sua conta.'],
+  ['p', 'Com essa medição, o Projeto 2050 pode mostrar anúncios no Facebook e no Instagram a quem visitou o site. Você escolhe os anúncios que vê nas preferências de anúncios da sua conta da Meta, e pode bloquear os cookies no seu navegador.']
 ];
 const privMain = privacidade ? (privacidade.match(/<main>[\s\S]*<\/main>/) || [''])[0] : '';
 t('A3', '5. a política tem o título, a descrição, o texto inteiro do PRD e o link "Voltar ao simulador" para /', () => {
@@ -508,8 +509,8 @@ t('A3', '14. a política não tem src, href ou url() relativo, nem JavaScript, n
   return relativos.length === 0 && fora.length === 0 && !/<script|\bon[a-z]+="/i.test(privacidade) && !/[\[\]]/.test(texto(privMain));
 });
 t('A3', '14. o <lastmod> da política no sitemap é a data de "Atualizada em"', () => {
-  const m = (privacidade || '').match(/Atualizada em (\d+) de novembro de (\d{4})/), lm = (sitemap.match(/<loc>https:\/\/www\.projeto2050\.com\/privacidade\/<\/loc>\s*<lastmod>([^<]*)<\/lastmod>/) || [])[1];
-  return !!m && lm === m[2] + '-11-' + m[1].padStart(2, '0');
+  const m = (privacidade || '').match(/Atualizada em (\d+) de dezembro de (\d{4})/), lm = (sitemap.match(/<loc>https:\/\/www\.projeto2050\.com\/privacidade\/<\/loc>\s*<lastmod>([^<]*)<\/lastmod>/) || [])[1];
+  return !!m && lm === m[2] + '-12-' + m[1].padStart(2, '0');
 });
 t('A3', '3.14 TEXTO_DADOS é o da seção 3.14 e o link da política aparece no formulário com POLITICA_URL', () => {
   const dados = (index.match(/const TEXTO_DADOS = "([^"]*)"/) || [])[1];

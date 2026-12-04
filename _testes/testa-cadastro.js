@@ -40,7 +40,8 @@ function navegador({ local, sessao, url = 'https://www.projeto2050.com/assinatur
       if (!el.closestPronto) { el.closestPronto = true; el.closest = sel => { if (sel !== 'form') return el; const pre = id.split('-')[0]; if (!forms.has(pre)) forms.set(pre, elemento('form-' + pre)); return forms.get(pre); }; }
       return el;
     },
-    querySelector: q => semDlg && q === '#dlg' ? null : q[0] === '#' ? doc.getElementById(q.slice(1)) : pegar(q), querySelectorAll: () => [], addEventListener() {}
+    querySelector: q => semDlg && q === '#dlg' ? null : q[0] === '#' ? doc.getElementById(q.slice(1)) : pegar(q), querySelectorAll: () => [], addEventListener() {},
+    createElement: () => ({}), getElementsByTagName: () => [{ parentNode: { insertBefore() {} } }]   // o que o carregador do pixel usa
   };
   const sandbox = {
     document: doc, location: { href: url + '?utm_source=teste#x', search: '?utm_source=teste' }, navigator: { userAgent: 'Mozilla/5.0 (X11; Linux) teste' },
@@ -71,6 +72,10 @@ t('js/config.js tem o bloco CONFIG com o endereço do receptor e o PAISES não e
   return /^const CONFIG = \{[\s\S]*?\n\};/m.test(c) && /ENDPOINT: "https:\/\/script\.google\.com\//.test(c) && !/PAISES/.test(c);
 });
 
+t('com META_PIXEL_ID preenchido o pixel inicia com esse número e marca a visita', () => {
+  const n = navegador({}), fila = n.w.fbq.queue.map(a => [...a]);
+  return !!n.cfg().META_PIXEL_ID && JSON.stringify(fila.slice(0, 2)) === JSON.stringify([['init', n.cfg().META_PIXEL_ID], ['track', 'PageView']]);
+});
 t('numa página sem o <dialog id="dlg"> o arquivo carrega e window.Cadastro existe', () => {
   const { C } = navegador({ semDlg: true });
   return !!C && typeof C.montarLista === 'function' && typeof C.abrirLista === 'function';
