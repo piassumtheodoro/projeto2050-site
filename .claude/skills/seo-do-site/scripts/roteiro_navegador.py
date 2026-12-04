@@ -38,7 +38,7 @@ def servir():
 def conferir(browser, base, caminho, largura, altura, saida):
     erros, cortados = [], []
     ctx = browser.new_context(viewport={'width': largura, 'height': altura})
-    ctx.route(CORTADOS, lambda r: (cortados.append(r.request.url), r.abort()))
+    ctx.route(CORTADOS, lambda r: (cortados.append(r.request.url), r.abort() if 'script.google.com' in r.request.url else r.fulfill(status=200, content_type='application/javascript', body='')))
     page = ctx.new_page()
     page.on('console', lambda m: m.type == 'error' and erros.append('console: ' + m.text[:160]))
     page.on('pageerror', lambda e: erros.append('erro de script: ' + str(e)[:160]))

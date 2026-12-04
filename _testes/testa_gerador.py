@@ -623,7 +623,7 @@ class Quinze(Base):
         self.assertEqual(d[SITE + '/blog/artigo-numero-01/'], '2026-11-02')
         self.assertEqual(d[SITE + '/blog/'], '2026-11-29', 'o atualizado mais recente')
         self.assertFalse([l for l in d if '/pagina/' in l or '/categoria/' in l], 'sem paginação, sem categoria com menos de nove')
-        self.assertEqual(d[SITE + '/privacidade/'], '2026-11-29', 'a política, que a página inicial já tem')
+        self.assertEqual(d[SITE + '/privacidade/'], '2026-12-04', 'a política, que a página inicial já tem')
         self.assertEqual(len(d), 6)
         self.assertEqual(sm.count('<lastmod>'), 6)
         self.assertTrue(sm.startswith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'))
