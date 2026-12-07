@@ -31,6 +31,27 @@ O `id` de cada pessoa aparece no link de compartilhar, então saber o id não ba
 
 Campo novo que a página mandar só vira coluna se o nome for simples: letras minúsculas, números e `_`, começando por letra, até 40 caracteres.
 
+## O captcha
+
+Com a propriedade `TURNSTILE_SECRET` definida, o receptor confere a prova do Cloudflare Turnstile que a página manda em `captcha_token`, uma vez, só quando vai criar uma linha nova (a linha de id derivado também conta). Sem a propriedade, nada é conferido, a coluna `captcha` não é criada e tudo funciona como antes. A prova nunca é gravada: não vira coluna e não aparece no registro.
+
+O resultado fica na coluna `captcha` da aba Leads, escrito uma vez, na criação da linha. Um envio seguinte não o muda, e um campo `captcha` no corpo do envio é ignorado. Os valores:
+
+| Valor | Quando | A linha |
+| --- | --- | --- |
+| `ok` | o Cloudflare confirmou a prova | segue normal |
+| `sem` | o envio veio sem prova, com prova vazia ou com mais de 2048 caracteres | retida |
+| `falhou` | o Cloudflare recusou a prova (falsa, vencida ou já usada) | retida |
+| `nao_conferido` | o Cloudflare não respondeu, respondeu com erro, ou recusou o pedido ou a chave | segue normal, com uma linha de aviso no registro |
+
+Linha antiga, de antes do captcha, fica com a célula vazia e vale como `ok`.
+
+A linha retida fica gravada com tudo o que a pessoa preencheu, e a página responde como a um envio aceito. Ela não recebe o plano por e-mail, não gera o aviso interno e não vai ao OS. Os envios seguintes da mesma pessoa atualizam a linha e continuam retidos.
+
+Para liberar uma linha de gente de verdade, troque a célula `captcha` para `ok`. Ela vai ao OS no próximo envio de qualquer pessoa à página, ou na hora, rodando `mandarTudo` no editor. O plano por e-mail não sai para quem foi liberado depois: só se a pessoa refizer a simulação.
+
+Se a chave estiver errada, o Cloudflare a recusa e todo envio vira `nao_conferido`, sem aviso na tela: confira o registro depois de colar a chave.
+
 ## Mudar o receptor
 
 1. Mude o código por PR, como a página, e rode os testes.
@@ -96,6 +117,7 @@ Para revogar uma credencial antiga: myaccount.google.com → Segurança → Cone
 - **Propriedades do script.** O que não pode ficar num repositório público mora em Configurações do projeto → Propriedades do script, no editor do Apps Script, e não vai pelo repositório:
   - `AVISAR_EMAIL`: endereços que recebem o aviso interno, separados por vírgula. Sem ela, não há aviso.
   - `AGENDA_CHAMADA`: frase do bloco "Agendar reunião com especialista" do e-mail do plano. Sem ela, vale um texto padrão sem nome.
+  - `TURNSTILE_SECRET`: a chave secreta do widget do Cloudflare Turnstile do Projeto 2050 (no painel do Cloudflare, em Turnstile, no widget do site). Nunca vai para o repositório. Sem ela, nenhuma prova é conferida (veja "O captcha").
   - `OS_URL`: o endereço da rota do OS que recebe os leads (`/leads/projeto-2050`), começando com `https://`. Atenção: o receptor manda para esse endereço o segredo e os dados de quem deu aceite (nome, e-mail, WhatsApp e simulação), então ele só pode ser o endereço do OS. Confira antes de salvar.
   - `OS_SEGREDO`: o segredo que o OS espera no cabeçalho `Authorization`. É o mesmo valor da variável `PROJETO2050_SYNC_SECRET` do OS.
 

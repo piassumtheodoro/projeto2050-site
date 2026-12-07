@@ -64,8 +64,11 @@ function osPendentes(limite, idPrimeiro, esperaMs) {
     // shortcut: quatro colunas inteiras lidas a cada aviso; se passar de umas 50 mil linhas, guardar um índice das pendentes
     const coluna = function (nome) { return aba.getRange(2, cab.indexOf(nome) + 1, ultima - 1, 1).getValues().map(function (x) { return x[0]; }); };
     const ids = coluna('id'), cons = coluna('consentimento'), atu = coluna('atualizado_em'), env = coluna('os_enviado_em');
+    // linha retida pelo captcha (sem prova ou prova recusada) não vai, como a que não tem aceite; sem a coluna, nada muda
+    const xCaptcha = cab.indexOf('captcha'), retida = function (v) { return CAPTCHA_RETIDA.indexOf(String(v)) >= 0; };
+    const captcha = xCaptcha >= 0 ? coluna('captcha') : [];
     let cand = [];
-    ids.forEach(function (_, i) { if (cons[i] === 'sim' && osDiferente(env[i], atu[i])) cand.push(i); });
+    ids.forEach(function (_, i) { if (cons[i] === 'sim' && !retida(captcha[i]) && osDiferente(env[i], atu[i])) cand.push(i); });
     // id repetido: fica a linha mais nova, as outras são anotadas
     const melhor = {};
     cand.forEach(function (i) { const id = String(ids[i]); if (melhor[id] === undefined || osMaisNova(atu[i], atu[melhor[id]])) melhor[id] = i; });
@@ -80,7 +83,7 @@ function osPendentes(limite, idPrimeiro, esperaMs) {
       const i = cand[k], pos = i + 2;
       const r = aba.getRange(pos, 1, 1, cab.length).getValues()[0];
       // a edição à mão na planilha não respeita a trava: se a linha desta posição já é outra, ou perdeu o aceite, não vai
-      if (String(r[cab.indexOf('id')]) !== String(ids[i]) || r[cab.indexOf('consentimento')] !== 'sim') continue;
+      if (String(r[cab.indexOf('id')]) !== String(ids[i]) || r[cab.indexOf('consentimento')] !== 'sim' || (xCaptcha >= 0 && retida(r[xCaptcha]))) continue;
       const linha = {};
       OS_CAMPOS.forEach(function (c) { const x = cab.indexOf(c); if (x >= 0) linha[c] = osTexto(r[x]); });
       const tam = osBytes(JSON.stringify(linha));

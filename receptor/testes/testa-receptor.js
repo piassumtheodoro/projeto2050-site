@@ -414,6 +414,185 @@ const ataque = (id, extra) => Object.assign(base(id, '', 'ana@exemplo.com'), { m
   ok(idas.filter(l => l.id === 'D10').every(l => l.email === 'ana@exemplo.com' && l.interesse_consultoria !== 'sim'), 'a pessoa da vítima segue no OS com o e-mail dela e sem a marca da Consultoria');
   ok(!JSON.stringify(chamadas).includes(CHAVE) && idas.every(l => !('chave' in l)), 'a chave nunca vai ao OS'); }
 
+secao('captcha: a linha nova sem prova fica retida (Cloudflare Turnstile)');
+{
+  const osGs = path.join(pasta, 'Os.gs'), URL_OS = 'https://os.exemplo.com/leads/projeto-2050';
+  const SEGREDO_CF = 'segredo-cf-de-mentira-456', TOKEN = 'token-de-mentira-789';
+  const PROPS_CF = Object.assign({}, PROPS, { TURNSTILE_SECRET: SEGREDO_CF });
+  const PROPS_CF_OS = Object.assign({}, PROPS_CF, { OS_URL: URL_OS, OS_SEGREDO: 'segredo-de-teste' });
+  const passa = () => ({ codigo: 200, corpo: { success: true } });
+  const recusa = cod => () => ({ codigo: 200, corpo: { success: false, 'error-codes': cod ? [cod] : [] } });
+  const osCf = (url, op) => ({ codigo: 200, corpo: { gravadas: JSON.parse(op.payload).linhas.map(l => l.id), recusadas: [] } });
+  const novoCf = (turnstile, props) => criar({ receptor, pdf: null, osGs, os: osCf, turnstile: turnstile && (op => turnstile(op)), propriedades: props || PROPS_CF_OS });
+  const cel = (a, linha, nome) => a.dados[linha][a.dados[0].indexOf(nome)] ?? '';
+  const idsOS = a => a.chamadas.flatMap(c => c.corpo.linhas.map(l => l.id));
+  const semEfeito = (a, quem) => !doPlano(a) && a.correio.length === 0 && cel(a, quem, 'email_enviado') === '' && a.chamadas.length === 0;   // sem plano, sem aviso interno, OS não avisado
+  const normal = (a, quem, id) => !!doPlano(a) && doAviso(a).length === 1 && idsOS(a).includes(id) && !!cel(a, quem, 'email_enviado');   // plano, aviso interno e OS, como uma linha comum
+
+  // 1
+  { const a = novoCf(passa);
+    ok(a.post(simulador('C1', { captcha_token: TOKEN })).ok === true && cel(a, 1, 'captcha') === 'ok', 'linha nova com a prova boa: a coluna captcha diz ok');
+    ok(normal(a, 1, 'C1') && a.erros.length === 0, 'e segue como hoje: plano enviado, aviso interno enviado, OS avisado');
+    const c = a.chamadasCaptcha[0] || { opcoes: { payload: {} } }, o = c.opcoes;
+    ok(a.chamadasCaptcha.length === 1 && c.travaPresa === false, 'o Cloudflare é chamado uma vez, com a trava do script solta');
+    ok(o.method === 'post' && o.followRedirects === false && o.muteHttpExceptions === true && Object.keys(o.payload).sort().join() === 'response,secret' && o.payload.secret === SEGREDO_CF && o.payload.response === TOKEN, 'a chamada é um post sem redirecionamento, só com secret e response (nenhum IP)'); }
+
+  // 2
+  for (const [rot, tk] of [['sem o campo', undefined], ['campo vazio', ''], ['só espaços', '   '], ['número, não texto', 12345], ['objeto, não texto', { a: 1 }]]) {
+    const a = novoCf(passa);
+    const r = a.post(simulador('C2', tk === undefined ? {} : { captcha_token: tk }));
+    ok(JSON.stringify(r) === '{"ok":true}' && cel(a, 1, 'captcha') === 'sem' && semEfeito(a, 1) && a.chamadasCaptcha.length === 0 && a.dados.length === 2, 'prova ' + rot + ': linha gravada com sem, resposta igual à de um envio aceito, nada enviado, Cloudflare não chamado');
+  }
+
+  // 3
+  for (const cod of ['invalid-input-response', 'timeout-or-duplicate', '']) {
+    const a = novoCf(recusa(cod));
+    const r = a.post(simulador('C3', { captcha_token: TOKEN }));
+    ok(JSON.stringify(r) === '{"ok":true}' && cel(a, 1, 'captcha') === 'falhou' && semEfeito(a, 1) && a.chamadasCaptcha.length === 1, 'prova recusada (' + (cod || 'sem código') + '): linha gravada com falhou, resposta igual à de um envio aceito, nada enviado');
+  }
+
+  // 4
+  { const a = novoCf(passa);
+    a.post(simulador('C4', { captcha_token: 'x'.repeat(2049) }));
+    ok(cel(a, 1, 'captcha') === 'sem' && a.chamadasCaptcha.length === 0 && semEfeito(a, 1), 'prova com mais de 2048 caracteres: sem, Cloudflare não chamado');
+    const b = novoCf(passa);
+    b.post(simulador('C4', { captcha_token: 'x'.repeat(2048) }));
+    ok(cel(b, 1, 'captcha') === 'ok' && b.chamadasCaptcha.length === 1, 'com exatamente 2048 ainda é conferida'); }
+
+  // 5
+  for (const [rot, turnstile, motivo] of [
+    ['Cloudflare fora do ar (a chamada lança)', () => { throw new Error('sem rede'); }, 'erro na chamada'],
+    ['Cloudflare responde 500', () => ({ codigo: 500, corpo: 'erro' }), '500'],
+    ['resposta que não é JSON', () => ({ codigo: 200, corpo: 'não é json' }), 'não é JSON'],
+    ['chave recusada (invalid-input-secret)', recusa('invalid-input-secret'), 'invalid-input-secret'],
+    ['chave ausente (missing-input-secret)', recusa('missing-input-secret'), 'missing-input-secret'],
+    ['pedido recusado (bad-request)', recusa('bad-request'), 'bad-request'],
+    ['erro do Cloudflare (internal-error)', recusa('internal-error'), 'internal-error']]) {
+    const a = novoCf(turnstile);
+    a.post(simulador('C5', { captcha_token: TOKEN }));
+    const avisos = a.registro.filter(l => l.startsWith('aviso: '));
+    ok(cel(a, 1, 'captcha') === 'nao_conferido' && normal(a, 1, 'C5') && a.erros.length === 0, rot + ': nao_conferido, e a linha segue como uma comum (plano, aviso, OS)');
+    ok(avisos.length === 1 && avisos[0].includes(motivo) && !a.registro.join('\n').includes(TOKEN) && !a.registro.join('\n').includes(SEGREDO_CF), '  uma linha de aviso com o motivo, sem a prova nem a chave');
+  }
+
+  // 6
+  { const a = novoCf(op => (op.payload.response === TOKEN ? passa : recusa('invalid-input-response'))());
+    a.post(vitima('C6', { chave: CHAVE, captcha_token: TOKEN }));
+    a.post(ataque('C6', Object.assign({ chave: OUTRA, email: 'intruso@exemplo.com', captcha_token: 'prova-ruim' }, sim)));
+    ok(linhas(a).length === 2 && linhas(a)[0].captcha === 'ok' && linhas(a)[1].captcha === 'falhou' && linhas(a)[1].id !== 'C6', 'id derivado: a linha nova leva o resultado do envio dela (falhou) e a da pessoa segue ok');
+    ok(!a.correio.some(m => m.para === 'intruso@exemplo.com') && doAviso(a).length === 1 && !idsOS(a).includes(linhas(a)[1].id), 'a linha derivada retida não manda plano nem aviso interno nem vai ao OS');
+    const b = novoCf(op => (op.payload.response === TOKEN ? passa : recusa('invalid-input-response'))());
+    b.post(vitima('C6b', { chave: CHAVE }));
+    b.post(ataque('C6b', Object.assign({ chave: OUTRA, email: 'outra.pessoa@exemplo.com', captcha_token: TOKEN }, sim)));
+    ok(linhas(b)[0].captcha === 'sem' && linhas(b)[1].captcha === 'ok', 'e ao contrário: a linha derivada com prova boa é ok, e a retida segue sem'); }
+
+  // 7
+  { let resp = passa;
+    const a = novoCf(() => resp());
+    a.post(simulador('C7', { captcha_token: TOKEN }));
+    const b = novoCf(() => resp());
+    b.post(simulador('C7b'));   // linha retida
+    for (const [rot, extra, r] of [['com prova boa', { captcha_token: TOKEN }, passa], ['sem prova', {}, passa], ['com prova recusada', { captcha_token: TOKEN }, recusa('invalid-input-response')]]) {
+      resp = r;
+      a.post(simulador('C7', Object.assign({ destino: 'Espanha' }, extra)));
+      b.post(simulador('C7b', Object.assign({ destino: 'Espanha' }, extra)));
+      ok(a.dados.length === 2 && cel(a, 1, 'captcha') === 'ok' && cel(a, 1, 'destino') === 'Espanha' && b.dados.length === 2 && cel(b, 1, 'captcha') === 'sem', 'atualização ' + rot + ': a coluna captcha não muda (nem ok para sem, nem sem para ok)');
+    } }
+
+  // 8
+  { const a = novoCf(passa);
+    a.post(Object.assign(base('C8', 'Ana Souza', 'ana@exemplo.com'), { modo: 'lista de espera' }));   // sem prova: retida
+    a.post(simulador('C8', { captcha_token: TOKEN, interesse_consultoria: 'sim' }));
+    ok(a.dados.length === 2 && cel(a, 1, 'captcha') === 'sem' && cel(a, 1, 'vida_global_usd') !== '' && semEfeito(a, 1), 'linha retida que faz a simulação depois: a simulação é gravada, e segue sem plano, sem aviso interno e fora do OS'); }
+
+  // 9
+  { const a = novoCf(passa);
+    a.post(simulador('C9'));   // retida
+    a.post(simulador('C9b', { email: 'bruno@exemplo.com', captcha_token: TOKEN }));
+    ok(idsOS(a).join() === 'C9b', 'a linha retida não vai ao OS junto com a de outra pessoa');
+    a.dados[1][a.dados[0].indexOf('captcha')] = 'ok';   // quem libera troca a célula à mão
+    a.post(simulador('C9c', { email: 'carla@exemplo.com', captcha_token: TOKEN }));
+    ok(idsOS(a).includes('C9') && !!cel(a, 1, 'os_enviado_em') && !doPlano(a), 'célula trocada para ok: no envio seguinte de qualquer pessoa a linha vai ao OS (e o plano não sai agora)');
+    const b = novoCf(passa);
+    b.post(simulador('C9d'));
+    b.dados[1][b.dados[0].indexOf('captcha')] = 'ok';
+    b.ctx.mandarTudo();
+    ok(idsOS(b).join() === 'C9d', 'ou na hora, com mandarTudo'); }
+  { const a = novoCf(passa, PROPS_CF);   // linha retida e linha pendente com o mesmo id (edição à mão): a retida, mesmo mais nova, não esconde a outra
+    a.post(simulador('C9e', { captcha_token: TOKEN }));
+    const cab = a.dados[0], velha = a.dados[1], copia = velha.slice();
+    copia[cab.indexOf('atualizado_em')] = new Date(velha[cab.indexOf('atualizado_em')].getTime() + 5000); copia[cab.indexOf('captcha')] = 'sem';
+    a.dados.push(copia);
+    Object.assign(a.props, PROPS_CF_OS);
+    a.ctx.mandarTudo();
+    ok(idsOS(a).join() === 'C9e' && cel(a, 1, 'os_erro') === '' && cel(a, 2, 'os_erro') === '' && cel(a, 2, 'os_enviado_em') === '', 'id repetido com uma retida mais nova: a pendente vai, e a retida fica sem anotação'); }
+  { const a = novoCf(passa, Object.assign({}, PROPS_CF_OS, { OS_URL: '' }));   // a prova some depois de lida a coluna inteira, antes de ler a linha
+    a.post(simulador('C9f', { captcha_token: TOKEN }));
+    a.props.OS_URL = URL_OS;
+    const aba = a.abas.Leads, original = aba.getRange.bind(aba); let lidas = 0;
+    aba.getRange = (r, c, nr, nc) => { if (nr === 1 && nc > 4 && r > 1 && ++lidas === 1) aba.dados[1][aba.dados[0].indexOf('captcha')] = 'falhou'; return original(r, c, nr, nc); };
+    a.ctx.avisarOS('C9f');
+    ok(a.chamadas.length === 0, 'linha que ficou retida entre a leitura das colunas e a da linha não vai ao OS'); }
+
+  // 10
+  { const a = novoCf(passa);
+    a.post(simulador('C10', { captcha: 'ok' }));
+    ok(cel(a, 1, 'captcha') === 'sem' && a.dados[0].filter(c => c === 'captcha').length === 1, 'linha nova retida com captcha ok no corpo: a coluna diz sem');
+    a.post(simulador('C10', { captcha: 'ok', captcha_token: TOKEN }));
+    ok(cel(a, 1, 'captcha') === 'sem', 'e um envio seguinte com captcha ok no corpo não libera a linha');
+    a.post(simulador('C10b', { email: 'bruno@exemplo.com', captcha_token: TOKEN }));
+    a.post(simulador('C10b', { email: 'bruno@exemplo.com', captcha: 'falhou' }));
+    ok(cel(a, 2, 'captcha') === 'ok', 'linha ok que recebe captcha falhou no corpo: não muda'); }
+
+  // 11
+  { const a = novoCf(passa);
+    a.post(simulador('C11', { captcha_token: TOKEN }));
+    a.post(simulador('C11b', { email: 'bruno@exemplo.com', captcha_token: TOKEN }));
+    const b = novoCf(() => ({ codigo: 500, corpo: 'erro' }));
+    b.post(simulador('C11c', { captcha_token: TOKEN }));
+    ok(a.dados[0].indexOf('captcha_token') < 0 && b.dados[0].indexOf('captcha_token') < 0, 'captcha_token nunca vira coluna');
+    const tudo = [a, b].map(x => JSON.stringify(x.dados) + x.registro.join('\n') + JSON.stringify(x.correio) + JSON.stringify(x.chamadas)).join('\n');
+    ok(!tudo.includes(TOKEN) && !tudo.includes(SEGREDO_CF), 'nem a prova nem a chave aparecem em célula, registro, e-mail ou chamada ao OS'); }
+
+  // 12
+  { const a = novoCf(null, Object.assign({}, PROPS, { OS_URL: URL_OS, OS_SEGREDO: 'segredo-de-teste' }));   // sem TURNSTILE_SECRET e sem o Cloudflare de mentira: chamar seria erro
+    a.post(simulador('C12', { captcha_token: TOKEN, captcha: 'sem' }));
+    a.post(simulador('C12b', { email: 'bruno@exemplo.com' }));
+    ok(a.chamadasCaptcha.length === 0 && a.dados[0].indexOf('captcha') < 0 && a.dados[0].indexOf('captcha_token') < 0 && a.dados.length === 3 && a.erros.length === 0, 'sem TURNSTILE_SECRET: nada é chamado e a coluna captcha não é criada, mesmo com campos captcha no corpo');
+    ok(!!doPlano(a) && doAviso(a).length === 2 && idsOS(a).includes('C12') && idsOS(a).includes('C12b'), 'e tudo segue como hoje: plano, avisos e OS, sem prova nenhuma'); }
+  { const a = novoCf(null, Object.assign({}, PROPS, { TURNSTILE_SECRET: '   ' }));
+    a.post(simulador('C12c'));
+    ok(a.chamadasCaptcha.length === 0 && a.dados[0].indexOf('captcha') < 0 && !!doPlano(a), 'TURNSTILE_SECRET em branco conta como não definida'); }
+
+  // 13
+  { const a = novoCf(null, Object.assign({}, PROPS, { OS_URL: URL_OS, OS_SEGREDO: 'segredo-de-teste' }));   // linha de antes do captcha
+    a.post(Object.assign(base('C13', 'Ana Souza', 'ana@exemplo.com'), { modo: 'lista de espera' }));
+    Object.assign(a.props, { TURNSTILE_SECRET: SEGREDO_CF });
+    a.post(simulador('C13', { modo: 'lista + simulador' }));   // não há Cloudflare de mentira: chamá-lo seria erro
+    ok(a.dados[0].indexOf('captcha') >= 0 && cel(a, 1, 'captcha') === '' && a.dados.length === 2 && !!doPlano(a) && doAviso(a).length === 2 && idsOS(a).includes('C13') && a.erros.length === 0, 'linha antiga com a célula captcha vazia, depois de definida a chave: vale como ok (plano, aviso e OS)'); }
+
+  // 14
+  { const a = novoCf(null, PROPS);
+    const assuntos = () => doAviso(a).map(m => m.assunto.split(':')[0]);
+    a.post(Object.assign(base('C14', 'Bruno Lima', 'bruno@exemplo.com'), { modo: 'lista de espera' }));
+    a.post(Object.assign(base('C14', 'Bruno Lima', 'bruno@exemplo.com'), { modo: 'consultoria global', interesse_consultoria: 'sim', patrimonio_faixa: 'De R$ 1 a 5 milhões' }));
+    ok(assuntos().join() === 'Novo contato Projeto 2050,Aplicação Consultoria Global', 'a primeira vez que marca a consultoria avisa');
+    a.post(Object.assign(base('C14', 'Bruno Lima', 'bruno@exemplo.com'), { modo: 'consultoria global', interesse_consultoria: 'sim', consultoria_mensagem: 'Mudei o texto.' }));
+    ok(doAviso(a).length === 2, 'quem já tinha marcado a consultoria e envia de novo com ela: nenhum aviso novo (decisão 288)');
+    a.post(Object.assign(base('C14', 'Bruno Lima', 'bruno@exemplo.com'), sim, { modo: 'lista + simulador', relatorio: rel, interesse_consultoria: 'sim' }));
+    ok(assuntos().join() === 'Novo contato Projeto 2050,Aplicação Consultoria Global,Novo Plano de Voo', 'um pedido de plano novo ainda avisa, e o aviso fala do plano, não da consultoria');
+    const b = novoCf(null, PROPS);
+    b.post(Object.assign(base('C14b', 'Carla Dias', 'carla@exemplo.com'), { modo: 'consultoria global', interesse_consultoria: 'sim', patrimonio_faixa: 'De R$ 1 a 5 milhões' }));
+    ok(doAviso(b).length === 1 && /^Aplicação Consultoria Global: Carla Dias/.test(doAviso(b)[0].assunto) && /De R\$ 1 a 5 milhões/.test(doAviso(b)[0].corpo), 'quem chega já pela consultoria: um aviso, com a faixa de patrimônio'); }
+
+  // 15
+  { const a = novoCf(passa);
+    ok(JSON.stringify(a.post(Object.assign(simulador('C15'), { empresa: 'ACME', captcha_token: TOKEN }))) === '{"ok":true}' && a.dados.length === 0 && a.correio.length === 0 && a.chamadasCaptcha.length === 0 && a.chamadas.length === 0, 'robô (campo escondido): ok, nada gravado e nenhuma chamada, nem ao Cloudflare');
+    ok(a.post(simulador('C15b', { email: 'semarroba', captcha_token: TOKEN })).erro === 'email' && a.post(Object.assign(simulador('C15c', { captcha_token: TOKEN }), { id: '' })).erro === 'id' && a.chamadasCaptcha.length === 0, 'e-mail e id inválidos seguem recusados, antes de chamar o Cloudflare'); }
+  { const a = novoCf(passa);
+    ok(JSON.parse(a.ctx.doPost({ postData: { contents: '{não é json' } }).t).erro === 'interno' && a.erros.length === 1 && a.chamadasCaptcha.length === 0, 'corpo que não é JSON: segue respondendo interno e registrando o erro'); }
+}
+
 secao('o que está no repositório');
 { const codigo = fs.readFileSync(receptor, 'utf8'), pacote = fs.readFileSync(pdf, 'utf8');
   ok(!/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/.test(codigo), 'Código.gs não tem endereço de e-mail (o repositório é público)');
