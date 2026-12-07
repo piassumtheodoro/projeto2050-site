@@ -203,13 +203,16 @@ function ligarForm(pre, o, depois){
     marca(g("aceite"), g("aceite").checked ? "" : "marque o aceite para continuar.");
     if (primeiro){ primeiro.focus(); return; }
     const b = document.getElementById(pre + "enviar"), rotulo = b ? b.textContent : "";
+    const nome = g("nome").value.trim(), email = g("email").value.trim().toLowerCase(), empresa = g("empresa").value;   // o que foi validado: depois da espera só estas constantes valem
     ocupado = true;
     if (b && cx && decide() === undefined){ b.disabled = true; b.textContent = "Enviando…"; }   // a caixa ainda verifica: o botão espera por ela
     const token = await provaDoEnvio();
     ocupado = false;
+    const emDlg = form.closest("dialog");
+    if (form.isConnected === false || (emDlg && !emDlg.open)){ if (b){ b.disabled = false; b.textContent = rotulo; } return; }   // a pessoa fechou ou reabriu a janela durante a espera: este envio não vale mais
     if (token === null){ if (b){ b.disabled = false; b.textContent = rotulo; } aguardaClique = true; g("captcha-erro").textContent = TEXTO_CAIXA; try{ cx.scrollIntoView({ block: "center" }); }catch(e){} return; }   // o botão fica fixo embaixo e a caixa pode estar fora da vista
     caixas = caixas.filter(c => c.el !== cx || tirar(c));   // a prova foi tirada: o formulário será redesenhado e a caixa não pode ficar órfã no Cloudflare
-    Object.assign(contato, { nome: g("nome").value.trim(), email: g("email").value.trim().toLowerCase(), whatsapp: wd, aceites: comAceite(contato.aceites, o.texto), empresa: g("empresa").value });
+    Object.assign(contato, { nome, email, whatsapp: wd, aceites: comAceite(contato.aceites, o.texto), empresa });
     if (!leadId) leadId = novoId();
     gravar("p2050_lead", { id: leadId, chave: leadChave, contato: { nome: contato.nome, email: contato.email, whatsapp: contato.whatsapp, aceites: contato.aceites } });
     if (ganchos.aoGravarContato) ganchos.aoGravarContato("gravado");

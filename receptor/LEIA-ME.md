@@ -117,7 +117,7 @@ Para revogar uma credencial antiga: myaccount.google.com → Segurança → Cone
   Se algo sair errado, volte a implantação para a versão anterior (acima, em "Como a publicação funciona").
 - **Mandar as linhas antigas ao OS.** Com as duas propriedades preenchidas e a permissão aceita, rode `mandarTudo` uma vez no editor. Ela manda lote atrás de lote as linhas com aceite que o OS ainda não tem; se o registro disser que ainda há pendentes, rode de novo.
 - **Propriedades do script.** O que não pode ficar num repositório público mora em Configurações do projeto → Propriedades do script, no editor do Apps Script, e não vai pelo repositório:
-  - `AVISAR_EMAIL`: endereços que recebem o aviso interno, separados por vírgula. Sem ela, não há aviso.
+  - `AVISAR_EMAIL`: endereços que recebem o aviso interno, separados por vírgula. Sem ela, não há aviso. O aviso de pedido de consultoria sai uma vez por pessoa, no primeiro pedido.
   - `AGENDA_CHAMADA`: frase do bloco "Agendar reunião com especialista" do e-mail do plano. Sem ela, vale um texto padrão sem nome.
   - `TURNSTILE_SECRET`: a chave secreta do widget do Cloudflare Turnstile do Projeto 2050 (no painel do Cloudflare, em Turnstile, no widget do site). Nunca vai para o repositório. Sem ela, nenhuma prova é conferida (veja "O captcha").
   - `OS_URL`: o endereço da rota do OS que recebe os leads (`/leads/projeto-2050`), começando com `https://`. Atenção: o receptor manda para esse endereço o segredo e os dados de quem deu aceite (nome, e-mail, WhatsApp e simulação), então ele só pode ser o endereço do OS. Confira antes de salvar.

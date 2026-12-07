@@ -467,7 +467,9 @@ secao('captcha: a linha nova sem prova fica retida (Cloudflare Turnstile)');
     ['chave recusada (invalid-input-secret)', recusa('invalid-input-secret'), 'invalid-input-secret'],
     ['chave ausente (missing-input-secret)', recusa('missing-input-secret'), 'missing-input-secret'],
     ['pedido recusado (bad-request)', recusa('bad-request'), 'bad-request'],
-    ['erro do Cloudflare (internal-error)', recusa('internal-error'), 'internal-error']]) {
+    ['erro do Cloudflare (internal-error)', recusa('internal-error'), 'internal-error'],
+    ['chave malformada (invalid-parsed-secret)', recusa('invalid-parsed-secret'), 'invalid-parsed-secret'],
+    ['widget inválido (invalid-widget-id)', recusa('invalid-widget-id'), 'invalid-widget-id']]) {
     const a = novoCf(turnstile);
     a.post(simulador('C5', { captcha_token: TOKEN }));
     const avisos = a.registro.filter(l => l.startsWith('aviso: '));
@@ -591,6 +593,19 @@ secao('captcha: a linha nova sem prova fica retida (Cloudflare Turnstile)');
     ok(a.post(simulador('C15b', { email: 'semarroba', captcha_token: TOKEN })).erro === 'email' && a.post(Object.assign(simulador('C15c', { captcha_token: TOKEN }), { id: '' })).erro === 'id' && a.chamadasCaptcha.length === 0, 'e-mail e id inválidos seguem recusados, antes de chamar o Cloudflare'); }
   { const a = novoCf(passa);
     ok(JSON.parse(a.ctx.doPost({ postData: { contents: '{não é json' } }).t).erro === 'interno' && a.erros.length === 1 && a.chamadasCaptcha.length === 0, 'corpo que não é JSON: segue respondendo interno e registrando o erro'); }
+
+  // 16: coluna que já existe (criada por um receptor antigo ou à mão) nunca recebe a prova nem o resultado vindo do corpo
+  { const a = novoCf(passa);
+    a.post(simulador('C16', { captcha_token: TOKEN }));
+    a.dados[0].push('captcha_token'); a.dados.slice(1).forEach(l => l.push(''));   // o receptor antigo criou a coluna
+    a.post(simulador('C16b', { email: 'bruno@exemplo.com', captcha_token: TOKEN }));
+    a.post(simulador('C16', { captcha_token: TOKEN, destino: 'Espanha' }));   // e a atualização de uma linha existente
+    ok(a.dados.length === 3 && cel(a, 2, 'captcha') === 'ok' && cel(a, 1, 'captcha_token') === '' && cel(a, 2, 'captcha_token') === '' && !JSON.stringify(a.dados).includes(TOKEN), 'coluna captcha_token que já existe: a prova não é gravada, nem em linha nova nem em atualização');
+    const b = novoCf(null, PROPS);
+    b.post(simulador('C16c'));
+    b.dados[0].push('captcha'); b.dados.slice(1).forEach(l => l.push(''));   // coluna captcha criada à mão antes de o segredo existir
+    b.post(simulador('C16d', { email: 'bruno@exemplo.com', captcha: 'ok', captcha_token: TOKEN }));
+    ok(b.dados.length === 3 && cel(b, 2, 'captcha') === '' && !JSON.stringify(b.dados).includes(TOKEN), 'coluna captcha criada à mão, sem segredo: o corpo não a preenche'); }
 }
 
 secao('o que está no repositório');

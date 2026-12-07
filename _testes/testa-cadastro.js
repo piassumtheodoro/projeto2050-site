@@ -38,13 +38,15 @@ function navegador({ local, sessao, url = 'https://www.projeto2050.com/assinatur
   const cabeca = { appendChild: s => { scripts.push(s); if (script === 'ok') queueMicrotask(() => { sandbox.turnstile = turnstile; s.onload(); }); else if (script === 'falha') queueMicrotask(() => s.onerror()); } };
   // como no navegador: redesenhar o diálogo (innerHTML) joga fora a caixa antiga do l- e do k-, que fica desconectada
   const redesenha = el => { let h = ''; Object.defineProperty(el, 'innerHTML', { get: () => h, set: v => { h = v; for (const [i, x] of els) if (/^[lk]-captcha$/.test(i)) { x.isConnected = false; els.delete(i); } } }); };
+  // o formulário do diálogo (l- e k-) fica dentro do <dialog> enquanto o HTML dele está desenhado; o do simulador (c-) não está em diálogo
+  const novoForm = pre => { const f = elemento('form-' + pre); f.closest = sel => sel === 'dialog' ? (pegar('dlg-c').innerHTML.includes('id="' + pre + '-nome"') ? pegar('dlg') : null) : f; return f; };
   const pegar = id => { if (!els.has(id)) { const e = elemento(id); if (id === 'dlg-c') redesenha(e); els.set(id, e); } return els.get(id); };
   const doc = {
     referrer: '', readyState: 'complete', head: cabeca, documentElement: { classList: { contains: c => mov && c === 'mov' } },
     getElementById: id => {
       if (/^[lk]-captcha(-erro)?$/.test(id) && !pegar('dlg-c').innerHTML.includes('id="' + id + '"')) return null;   // como no navegador: sem a caixa desenhada, não há elemento
       const el = pegar(id);
-      if (!el.closestPronto) { el.closestPronto = true; el.closest = sel => { if (sel !== 'form') return el; const pre = id.split('-')[0]; if (!forms.has(pre)) forms.set(pre, elemento('form-' + pre)); return forms.get(pre); }; }
+      if (!el.closestPronto) { el.closestPronto = true; el.closest = sel => { if (sel !== 'form') return el; const pre = id.split('-')[0]; if (!forms.has(pre)) forms.set(pre, novoForm(pre)); return forms.get(pre); }; }
       return el;
     },
     querySelector: q => semDlg && q === '#dlg' ? null : q[0] === '#' ? doc.getElementById(q.slice(1)) : pegar(q), querySelectorAll: () => [], addEventListener() {},
@@ -432,6 +434,23 @@ const falha = () => Promise.reject(new TypeError('Failed to fetch'));
     const depoisDoEnvio = n.removidos.join();
     n.C.abrirConsultoria(); await tick();
     return n.chamadas[0].corpo.captcha_token === 'TOKEN-E' && depoisDoEnvio === 'w1' && n.removidos.join() === 'w1';
+  });
+  ta('caixa: durante a espera da prova o campo muda: o envio sai com o valor já validado', async () => {
+    const n = navegador({ fetch: ok, relogio: true, config: { TURNSTILE_SITEKEY: CHAVE } });
+    const g = await abrirLista(n);
+    const p = submeter(n, 'l-'); await tick();
+    g('email').value = 'isto nao e um email'; g('nome').value = 'x'; g('empresa').value = 'Spam Ltda';
+    n.renders[0].o.callback('TOKEN-F'); await p;
+    return n.chamadas.length === 1 && n.chamadas[0].corpo.email === 'ana@exemplo.com' && n.chamadas[0].corpo.nome === 'Ana Teste' && n.chamadas[0].corpo.empresa === '' && lerLoja(n.lojaLocal, 'p2050_lead').contato.email === 'ana@exemplo.com';
+  });
+  ta('caixa: a janela fecha durante a espera da prova: nada é enviado nem gravado, e o botão volta ao rótulo', async () => {
+    const n = navegador({ fetch: ok, relogio: true, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(n);
+    const p = submeter(n, 'l-'); await tick();
+    n.C.fecharDlg(); n.dispara(200);
+    n.renders[0].o.callback('TOKEN-G'); await p;
+    const b = n.pegar('l-enviar');
+    return n.pegar('dlg').open === false && n.chamadas.length === 0 && n.lojaLocal.getItem('p2050_lead') === null && b.disabled === false && b.textContent === 'Entrar na lista' && n.removidos.length === 0 && !/Pronto/.test(n.pegar('dlg-c').innerHTML);
   });
   ta('caixa: as opções do render são as do Cloudflare (sitekey, language, theme, size flexible e os cinco callbacks), no idioma e no tema da página', async () => {
     const n = navegador({ fetch: ok, config: { TURNSTILE_SITEKEY: CHAVE } });

@@ -64,7 +64,8 @@ function conferirCaptcha(prova, segredo) {
     if (r.success === true) return 'ok';
     const erros = Array.isArray(r['error-codes']) ? r['error-codes'] : [];
     // o Cloudflare recusou o nosso pedido ou a nossa chave, ou caiu: a prova da pessoa não foi julgada
-    const nosso = ['missing-input-secret', 'invalid-input-secret', 'bad-request', 'internal-error'].filter(function (c) { return erros.indexOf(c) >= 0; })[0];
+    // invalid-parsed-secret e invalid-widget-id: o Cloudflare já os documentou para chave malformada, mas não estão na tabela atual; também são erro nosso
+    const nosso = ['missing-input-secret', 'invalid-input-secret', 'invalid-parsed-secret', 'invalid-widget-id', 'bad-request', 'internal-error'].filter(function (c) { return erros.indexOf(c) >= 0; })[0];
     return nosso ? naoConferido(nosso) : 'falhou';
   } catch (err) {
     return naoConferido('erro na chamada');
@@ -124,7 +125,7 @@ function doPost(e) {
     const tinhaPlano = !novo && !!valores[col('vida_global_usd')];   // esta pessoa já tinha feito a simulação antes deste envio
     const tinhaConsultoria = !novo && col('interesse_consultoria') >= 0 && valores[col('interesse_consultoria')] === 'sim';   // idem para a Consultoria Global
     cab.forEach(function (c, i) {
-      if (c === 'criado_em' || c === 'email_enviado' || c === 'chave' || c === 'os_enviado_em' || c === 'os_erro' || c === 'captcha') return;
+      if (c === 'criado_em' || c === 'email_enviado' || IGNORAR.indexOf(c) >= 0) return;   // IGNORAR vale também para coluna que já existe (a prova e o resultado do captcha nunca vêm do corpo)
       if (c === 'atualizado_em') { valores[i] = agora; return; }
       if (!Object.prototype.hasOwnProperty.call(d, c)) return;   // campo ausente: mantém o que já estava
       const v = d[c];
