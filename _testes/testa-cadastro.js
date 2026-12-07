@@ -418,6 +418,15 @@ const falha = () => Promise.reject(new TypeError('Failed to fetch'));
     n.C.abrirConsultoria(); await tick();
     return antigo.isConnected === false && n.removidos.join() === 'w1' && n.renders.length === 2;
   });
+  ta('caixa: a caixa que continua pedindo o clique não prende a pessoa: o segundo aperto envia sem prova', async () => {
+    const n = navegador({ fetch: ok, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(n);
+    n.renders[0].o['before-interactive-callback']();
+    await submeter(n, 'l-');
+    const primeiro = n.chamadas.length === 0 && n.pegar('l-captcha-erro').textContent === 'Marque a caixa de verificação para enviar.' && n.lojaLocal.getItem('p2050_lead') === null;
+    await submeter(n, 'l-');
+    return primeiro && n.chamadas.length === 1 && !('captcha_token' in n.chamadas[0].corpo) && n.pegar('l-captcha-erro').textContent === '' && /Pronto, Ana/.test(n.pegar('dlg-c').innerHTML);
+  });
   ta('caixa: quando a caixa pede o clique, ela é trazida para a vista uma vez, no centro', async () => {
     const n = navegador({ fetch: ok, config: { TURNSTILE_SITEKEY: CHAVE } });
     await abrirLista(n);

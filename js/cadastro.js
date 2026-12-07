@@ -206,11 +206,14 @@ function ligarForm(pre, o, depois){
     const nome = g("nome").value.trim(), email = g("email").value.trim().toLowerCase(), empresa = g("empresa").value;   // o que foi validado: depois da espera só estas constantes valem
     ocupado = true;
     if (b && cx && decide() === undefined){ b.disabled = true; b.textContent = "Enviando…"; }   // a caixa ainda verifica: o botão espera por ela
-    const token = await provaDoEnvio();
+    let token = await provaDoEnvio();
     ocupado = false;
     const emDlg = form.closest("dialog");
     if (form.isConnected === false || (emDlg && !emDlg.open)){ if (b){ b.disabled = false; b.textContent = rotulo; } return; }   // a pessoa fechou ou reabriu a janela durante a espera: este envio não vale mais
-    if (token === null){ if (b){ b.disabled = false; b.textContent = rotulo; } aguardaClique = true; g("captcha-erro").textContent = TEXTO_CAIXA; try{ cx.scrollIntoView({ block: "center" }); }catch(e){} return; }   // o botão fica fixo embaixo e a caixa pode estar fora da vista
+    if (token === null){
+      if (!aguardaClique){ if (b){ b.disabled = false; b.textContent = rotulo; } aguardaClique = true; g("captcha-erro").textContent = TEXTO_CAIXA; try{ cx.scrollIntoView({ block: "center" }); }catch(e){} return; }   // o botão fica fixo embaixo e a caixa pode estar fora da vista
+      aguardaClique = false; g("captcha-erro").textContent = ""; token = "";   // a caixa segue pedindo o clique no segundo aperto: a página nunca trava, o envio vai sem prova e o receptor retém a linha
+    }
     caixas = caixas.filter(c => c.el !== cx || tirar(c));   // a prova foi tirada: o formulário será redesenhado e a caixa não pode ficar órfã no Cloudflare
     Object.assign(contato, { nome, email, whatsapp: wd, aceites: comAceite(contato.aceites, o.texto), empresa });
     if (!leadId) leadId = novoId();
