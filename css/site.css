@@ -308,6 +308,7 @@ section{position:relative}
 .campo [aria-invalid="true"]:focus-visible{outline-color:var(--erro)}
 .erro{font-size:13px;font-weight:600;line-height:1.35;color:var(--erro)}
 .erro:empty{display:none}
+.captcha{width:100%;min-height:65px}   /* a caixa do Turnstile (size flexible) tem 65px de altura: o espaço fica reservado e nada pula quando ela desenha */
 .check{position:relative;display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;min-height:44px;padding-block:4px;font-size:15px;font-weight:500;line-height:1.45;cursor:pointer}
 .check input{position:absolute;left:0;top:4px;width:24px;height:24px;margin:0;opacity:0;cursor:pointer}
 .check .cx{display:grid;place-items:center;width:24px;height:24px;border:1.5px solid var(--texto);border-radius:var(--r-s);background:var(--campo);color:#fff;transition:background-color var(--d-estado) var(--dado),border-color var(--d-estado) var(--dado),scale var(--d-toque) var(--dado)}

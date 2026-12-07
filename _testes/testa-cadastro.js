@@ -21,23 +21,32 @@ const armazem = inicial => { const m = new Map(Object.entries(inicial || {}).map
 function elemento(id) {
   const ouvintes = {}, el = {
     id, value: '', checked: false, innerHTML: '', textContent: '', hidden: false, open: false, scrollTop: 0, tabIndex: 0, offsetWidth: 1, style: {}, ouvintes,
-    attrs: {}, classes: new Set(), focado: false,
+    attrs: {}, classes: new Set(), focado: false, isConnected: true,
     classList: { add: c => el.classes.add(c), remove: c => el.classes.delete(c), contains: c => el.classes.has(c) },
     setAttribute(k, v) { el.attrs[k] = String(v); }, removeAttribute(k) { delete el.attrs[k]; }, getAttribute: k => el.attrs[k] ?? null,
     addEventListener(tipo, f) { (ouvintes[tipo] = ouvintes[tipo] || []).push(f); },
-    focus() { el.focado = true; }, showModal() { el.open = true; }, close() { el.open = false; }, closest: () => el,
+    focus() { el.focado = true; }, scrollIntoView(o) { el.rolagens = (el.rolagens || []).concat([o]); }, showModal() { el.open = true; }, close() { el.open = false; }, closest: () => el,
     querySelector: () => null, querySelectorAll: () => []
   };
   return el;
 }
-function navegador({ local, sessao, url = 'https://www.projeto2050.com/assinatura/', fetch, ganchos, config = {}, mov = false, semDlg = false }) {
+function navegador({ local, sessao, url = 'https://www.projeto2050.com/assinatura/', fetch, ganchos, config = {}, mov = false, semDlg = false, script = 'ok', relogio = false }) {
   const els = new Map(), forms = new Map(), chamadas = [], abertos = [];
-  const pegar = id => { if (!els.has(id)) els.set(id, elemento(id)); return els.get(id); };
+  // o Turnstile falso: o script do Cloudflare nunca é carregado de verdade. script: 'ok' (carrega), 'falha' (bloqueado) ou 'nunca' (não responde). relogio: os timers só disparam quando o teste manda.
+  const scripts = [], renders = [], removidos = [], timers = [];
+  const turnstile = { render: (el, o) => { renders.push({ el, o }); return 'w' + renders.length; }, remove: id => removidos.push(id) };
+  const cabeca = { appendChild: s => { scripts.push(s); if (script === 'ok') queueMicrotask(() => { sandbox.turnstile = turnstile; s.onload(); }); else if (script === 'falha') queueMicrotask(() => s.onerror()); } };
+  // como no navegador: redesenhar o diálogo (innerHTML) joga fora a caixa antiga do l- e do k-, que fica desconectada
+  const redesenha = el => { let h = ''; Object.defineProperty(el, 'innerHTML', { get: () => h, set: v => { h = v; for (const [i, x] of els) if (/^[lk]-captcha$/.test(i)) { x.isConnected = false; els.delete(i); } } }); };
+  // o formulário do diálogo (l- e k-) fica dentro do <dialog> enquanto o HTML dele está desenhado; o do simulador (c-) não está em diálogo
+  const novoForm = pre => { const f = elemento('form-' + pre); f.closest = sel => sel === 'dialog' ? (pegar('dlg-c').innerHTML.includes('id="' + pre + '-nome"') ? pegar('dlg') : null) : f; return f; };
+  const pegar = id => { if (!els.has(id)) { const e = elemento(id); if (id === 'dlg-c') redesenha(e); els.set(id, e); } return els.get(id); };
   const doc = {
-    referrer: '', readyState: 'complete', documentElement: { classList: { contains: c => mov && c === 'mov' } },
+    referrer: '', readyState: 'complete', head: cabeca, documentElement: { classList: { contains: c => mov && c === 'mov' } },
     getElementById: id => {
+      if (/^[lk]-captcha(-erro)?$/.test(id) && !pegar('dlg-c').innerHTML.includes('id="' + id + '"')) return null;   // como no navegador: sem a caixa desenhada, não há elemento
       const el = pegar(id);
-      if (!el.closestPronto) { el.closestPronto = true; el.closest = sel => { if (sel !== 'form') return el; const pre = id.split('-')[0]; if (!forms.has(pre)) forms.set(pre, elemento('form-' + pre)); return forms.get(pre); }; }
+      if (!el.closestPronto) { el.closestPronto = true; el.closest = sel => { if (sel !== 'form') return el; const pre = id.split('-')[0]; if (!forms.has(pre)) forms.set(pre, novoForm(pre)); return forms.get(pre); }; }
       return el;
     },
     querySelector: q => semDlg && q === '#dlg' ? null : q[0] === '#' ? doc.getElementById(q.slice(1)) : pegar(q), querySelectorAll: () => [], addEventListener() {},
@@ -46,17 +55,20 @@ function navegador({ local, sessao, url = 'https://www.projeto2050.com/assinatur
   const sandbox = {
     document: doc, location: { href: url + '?utm_source=teste#x', search: '?utm_source=teste' }, navigator: { userAgent: 'Mozilla/5.0 (X11; Linux) teste' },
     localStorage: armazem(local), sessionStorage: armazem(sessao), URLSearchParams, console: { warn() {}, log() {}, error() {} },
-    setTimeout: (f, ms) => { const h = setTimeout(f, ms); if (h.unref) h.unref(); return h; }, clearTimeout,
+    setTimeout: (f, ms) => { if (relogio) { timers.push({ f, ms, vivo: true }); return timers.length - 1; } const h = setTimeout(f, ms); if (h.unref) h.unref(); return h; },
+    clearTimeout: h => { if (relogio) { if (timers[h]) timers[h].vivo = false; } else clearTimeout(h); },
     fetch: (u, o) => { chamadas.push({ u, o, corpo: JSON.parse(o.body) }); return fetch ? fetch(u, o) : Promise.resolve({}); },
     open: (...a) => abertos.push(a)
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(fonte('js/config.js'), sandbox, { filename: 'js/config.js' });
+  vm.runInContext('CONFIG.TURNSTILE_SITEKEY = ' + JSON.stringify(config.TURNSTILE_SITEKEY ?? ''), sandbox);   // o config real traz a chave; os testes partem sem ela, e quem quer a caixa passa a sua
   if (config.CONSULTORIA_URL !== undefined) vm.runInContext('CONFIG.CONSULTORIA_URL = ' + JSON.stringify(config.CONSULTORIA_URL), sandbox);
   vm.runInContext(fonte('js/cadastro.js'), sandbox, { filename: 'js/cadastro.js' });
   if (ganchos) Object.assign(sandbox.Cadastro.ganchos, ganchos);   // a home põe os ganchos depois do arquivo comum, pelo objeto exposto
-  return { cfg: () => vm.runInContext('CONFIG', sandbox), w: sandbox, C: sandbox.Cadastro, els, pegar, forms, chamadas, abertos, lojaLocal: sandbox.localStorage, lojaSessao: sandbox.sessionStorage };
+  return { cfg: () => vm.runInContext('CONFIG', sandbox), w: sandbox, C: sandbox.Cadastro, els, pegar, forms, chamadas, abertos, scripts, renders, removidos, lojaLocal: sandbox.localStorage, lojaSessao: sandbox.sessionStorage,
+    dispara: ms => timers.filter(x => x.vivo && x.ms === ms).forEach(x => { x.vivo = false; x.f(); }) };
 }
 const lerLoja = (loja, k) => JSON.parse(loja.getItem(k) || 'null');
 
@@ -349,6 +361,209 @@ const falha = () => Promise.reject(new TypeError('Failed to fetch'));
     const abriu = dlg.open && t.focado && t.tabIndex === -1;
     n.C.fecharDlg();
     return abriu && dlg.open === false;
+  });
+
+  // ---------- a caixa de verificação (Turnstile, PRD 18 do CRM): nada de Cloudflare é carregado de verdade ----------
+  const CHAVE = '0xCHAVE_PUBLICA_DE_TESTE';
+  const tick = () => new Promise(r => setTimeout(r, 0));
+  const submeter = (n, pre) => n.forms.get(pre.replace('-', '')).ouvintes.submit[0]({ preventDefault() {} });   // sem esperar o fim: a espera é o que se mede
+  const abrirLista = async (n, jovem = false) => { n.C.abrirLista(jovem); await tick(); n.pegar('l-enviar').textContent = 'Entrar na lista'; const { g } = prepara(n, 'l-'); preencheValido(g); return g; };
+  const corpoDe = n => n.chamadas.map(c => c.corpo);
+
+  ta('caixa: sem a chave no CONFIG não há caixa, nem script, nem render', async () => {
+    const n = navegador({ fetch: ok });
+    n.C.abrirLista(false); await tick();
+    return n.C.campoCaptcha('l-') === '' && !/captcha/.test(n.pegar('dlg-c').innerHTML) && n.scripts.length === 0 && n.renders.length === 0 && n.cfg().TURNSTILE_SITEKEY === '';
+  });
+  ta('caixa: com a chave e sem id guardado, a lista, a consultoria e o simulador desenham a caixa e o espaço do erro (role alert)', async () => {
+    const n = navegador({ fetch: ok, config: { TURNSTILE_SITEKEY: CHAVE } });
+    const c = n.C.campoCaptcha('c-');
+    n.C.abrirLista(false); const lista = n.pegar('dlg-c').innerHTML;
+    n.C.abrirConsultoria(); const cons = n.pegar('dlg-c').innerHTML;
+    const antesDoBotao = h => h.indexOf('id="x-captcha-erro"'.replace('x-', h === lista ? 'l-' : 'k-')) < h.indexOf('<div class="acao-fixa">') && h.indexOf('<div class="acao-fixa">') > 0;
+    return /id="c-captcha"/.test(c) && /<span class="erro" id="c-captcha-erro" role="alert"><\/span>/.test(c) &&
+      /id="l-captcha"/.test(lista) && /id="l-captcha-erro" role="alert"/.test(lista) && antesDoBotao(lista) &&
+      /id="k-captcha"/.test(cons) && /id="k-captcha-erro" role="alert"/.test(cons) && antesDoBotao(cons);
+  });
+  ta('caixa: quem já tem id guardado não vê a caixa e o Cloudflare nem é carregado', async () => {
+    const n = navegador({ fetch: ok, local: { p2050_lead: LEAD }, config: { TURNSTILE_SITEKEY: CHAVE } });
+    n.C.abrirLista(false); await tick();
+    n.C.abrirConsultoria(); await tick();
+    return n.C.campoCaptcha('l-') === '' && !/captcha/.test(n.pegar('dlg-c').innerHTML) && n.scripts.length === 0 && n.renders.length === 0;
+  });
+  ta('caixa: o script é uma tag criada pelo código, uma só, mesmo com a janela aberta várias vezes; cada abertura renderiza de novo e tira a caixa da anterior', async () => {
+    const n = navegador({ fetch: ok, config: { TURNSTILE_SITEKEY: CHAVE } });
+    n.C.abrirLista(false); await tick();
+    n.C.abrirLista(true); await tick();
+    n.C.abrirConsultoria(); await tick();
+    return n.scripts.length === 1 && n.scripts[0].src === 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit' && n.renders.length === 3 && n.removidos.join() === 'w1,w2' &&
+      n.renders.map(r => r.el.id).join() === 'l-captcha,l-captcha,k-captcha' && n.renders[0].o.sitekey === CHAVE;
+  });
+  ta('caixa: dois formulários com caixa ao mesmo tempo (simulador e diálogo): abrir o diálogo não remove a caixa do simulador, que envia com a prova dela', async () => {
+    const n = navegador({ fetch: ok, config: { TURNSTILE_SITEKEY: CHAVE } });
+    n.C.ligarForm('c-', { whatsOpcional: true, texto: n.C.TEXTO_ACEITE }, async prova => { await n.C.enviar(n.C.payload('simulador'), prova); });
+    await tick();
+    n.C.abrirLista(false); await tick();
+    n.C.fecharDlg();
+    const semRemover = n.removidos.length === 0;
+    n.renders[0].o.callback('TOKEN-SIM');
+    preencheValido(prepara(n, 'c-').g);
+    await submeter(n, 'c-');
+    return n.renders.map(r => r.el.id).join() === 'c-captcha,l-captcha' && semRemover && n.chamadas.length === 1 && n.chamadas[0].corpo.captcha_token === 'TOKEN-SIM';
+  });
+  ta('caixa: redesenho do diálogo (contêiner anterior desconectado) remove a caixa antiga uma vez e só ela', async () => {
+    const n = navegador({ fetch: ok, config: { TURNSTILE_SITEKEY: CHAVE } });
+    n.C.abrirLista(false); await tick();
+    const antigo = n.renders[0].el;
+    n.C.abrirConsultoria(); await tick();
+    return antigo.isConnected === false && n.removidos.join() === 'w1' && n.renders.length === 2;
+  });
+  ta('caixa: a caixa que continua pedindo o clique não prende a pessoa: o segundo aperto envia sem prova', async () => {
+    const n = navegador({ fetch: ok, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(n);
+    n.renders[0].o['before-interactive-callback']();
+    await submeter(n, 'l-');
+    const primeiro = n.chamadas.length === 0 && n.pegar('l-captcha-erro').textContent === 'Marque a caixa de verificação para enviar.' && n.lojaLocal.getItem('p2050_lead') === null;
+    await submeter(n, 'l-');
+    return primeiro && n.chamadas.length === 1 && !('captcha_token' in n.chamadas[0].corpo) && n.pegar('l-captcha-erro').textContent === '' && /Pronto, Ana/.test(n.pegar('dlg-c').innerHTML);
+  });
+  ta('caixa: quando a caixa pede o clique, ela é trazida para a vista uma vez, no centro', async () => {
+    const n = navegador({ fetch: ok, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(n);
+    n.renders[0].o['before-interactive-callback']();
+    await submeter(n, 'l-');
+    const cx = n.renders[0].el;
+    return cx.rolagens.length === 1 && cx.rolagens[0].block === 'center' && n.pegar('l-captcha-erro').textContent === 'Marque a caixa de verificação para enviar.';
+  });
+  ta('caixa: depois do envio com prova a caixa é solta uma vez, e o redesenho seguinte não a remove de novo', async () => {
+    const n = navegador({ fetch: ok, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(n);
+    n.renders[0].o.callback('TOKEN-E');
+    await submeter(n, 'l-');   // o sucesso redesenha o diálogo
+    const depoisDoEnvio = n.removidos.join();
+    n.C.abrirConsultoria(); await tick();
+    return n.chamadas[0].corpo.captcha_token === 'TOKEN-E' && depoisDoEnvio === 'w1' && n.removidos.join() === 'w1';
+  });
+  ta('caixa: durante a espera da prova o campo muda: o envio sai com o valor já validado', async () => {
+    const n = navegador({ fetch: ok, relogio: true, config: { TURNSTILE_SITEKEY: CHAVE } });
+    const g = await abrirLista(n);
+    const p = submeter(n, 'l-'); await tick();
+    g('email').value = 'isto nao e um email'; g('nome').value = 'x'; g('empresa').value = 'Spam Ltda';
+    n.renders[0].o.callback('TOKEN-F'); await p;
+    return n.chamadas.length === 1 && n.chamadas[0].corpo.email === 'ana@exemplo.com' && n.chamadas[0].corpo.nome === 'Ana Teste' && n.chamadas[0].corpo.empresa === '' && lerLoja(n.lojaLocal, 'p2050_lead').contato.email === 'ana@exemplo.com';
+  });
+  ta('caixa: a janela fecha durante a espera da prova: nada é enviado nem gravado, e o botão volta ao rótulo', async () => {
+    const n = navegador({ fetch: ok, relogio: true, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(n);
+    const p = submeter(n, 'l-'); await tick();
+    n.C.fecharDlg(); n.dispara(200);
+    n.renders[0].o.callback('TOKEN-G'); await p;
+    const b = n.pegar('l-enviar');
+    return n.pegar('dlg').open === false && n.chamadas.length === 0 && n.lojaLocal.getItem('p2050_lead') === null && b.disabled === false && b.textContent === 'Entrar na lista' && n.removidos.length === 0 && !/Pronto/.test(n.pegar('dlg-c').innerHTML);
+  });
+  ta('caixa: as opções do render são as do Cloudflare (sitekey, language, theme, size flexible e os cinco callbacks), no idioma e no tema da página', async () => {
+    const n = navegador({ fetch: ok, config: { TURNSTILE_SITEKEY: CHAVE } });
+    n.C.abrirLista(false); await tick();
+    const o = n.renders[0].o;
+    const callbacks = ['callback', 'expired-callback', 'error-callback', 'before-interactive-callback', 'after-interactive-callback'];
+    const escuro = navegador({ fetch: ok, config: { TURNSTILE_SITEKEY: CHAVE } });
+    escuro.w.document.documentElement.lang = 'en';
+    escuro.C.abrirLista(false); escuro.forms.get('l').attrs['data-fundo'] = 'tinta'; await tick();
+    return o.language === 'pt-br' && o.theme === 'light' && o.size === 'flexible' && callbacks.every(k => typeof o[k] === 'function') && Object.keys(o).length === 9 &&
+      escuro.renders[0].o.language === 'en' && escuro.renders[0].o.theme === 'dark';
+  });
+  ta('caixa: o token vai no corpo do envio do formulário e só nele; não fica em p2050_lead, no armazenamento nem na fila', async () => {
+    const n = navegador({ fetch: ok, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(n);
+    n.renders[0].o.callback('TOKEN-A');
+    await submeter(n, 'l-');
+    const guardado = [...n.lojaLocal.m.values(), ...n.lojaSessao.m.values()].join('|');
+    await n.C.enviar({ id: 'S1', baixou_pdf: 'sim' });   // o aviso do PDF, a simulação e a fila vão sem prova
+    return n.chamadas.length === 2 && corpoDe(n)[0].captcha_token === 'TOKEN-A' && !('captcha_token' in corpoDe(n)[1]) && !guardado.includes('TOKEN-A');
+  });
+  ta('caixa: o envio que falha entra na fila sem o token', async () => {
+    const n = navegador({ fetch: falha, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(n);
+    n.renders[0].o.callback('TOKEN-B');
+    await submeter(n, 'l-');
+    const fila = lerLoja(n.lojaLocal, 'p2050_pendentes');
+    return n.chamadas.length === 1 && n.chamadas[0].corpo.captcha_token === 'TOKEN-B' && fila.length === 1 && !JSON.stringify(fila).includes('TOKEN-B') && !('captcha_token' in fila[0]) && !n.lojaLocal.getItem('p2050_lead').includes('TOKEN-B');
+  });
+  ta('caixa: esperando o clique, enviar mostra a frase, não envia nem grava o contato; ao marcar a caixa o envio segue sozinho', async () => {
+    const n = navegador({ fetch: ok, config: { TURNSTILE_SITEKEY: CHAVE } });
+    const g = await abrirLista(n);
+    n.renders[0].o['before-interactive-callback']();
+    await submeter(n, 'l-');
+    const msg = n.pegar('l-captcha-erro').textContent, parado = n.chamadas.length === 0 && n.lojaLocal.getItem('p2050_lead') === null && n.pegar('l-enviar').disabled !== true && n.pegar('l-enviar').textContent === 'Entrar na lista';
+    n.renders[0].o.callback('TOKEN-C'); await tick();
+    return msg === 'Marque a caixa de verificação para enviar.' && parado && n.chamadas.length === 1 && n.chamadas[0].corpo.captcha_token === 'TOKEN-C' && n.pegar('l-captcha-erro').textContent === '' && /Pronto, Ana/.test(n.pegar('dlg-c').innerHTML) && !!g;
+  });
+  ta('caixa: ainda verificando, o botão vai a "Enviando…" e o envio sai com o token que chega', async () => {
+    const n = navegador({ fetch: ok, relogio: true, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(n);
+    const p = submeter(n, 'l-'); await tick();
+    const espera = n.pegar('l-enviar').disabled === true && n.pegar('l-enviar').textContent === 'Enviando…' && n.chamadas.length === 0 && n.lojaLocal.getItem('p2050_lead') === null;
+    n.renders[0].o.callback('TOKEN-D'); await p;
+    return espera && n.chamadas.length === 1 && n.chamadas[0].corpo.captcha_token === 'TOKEN-D';
+  });
+  ta('caixa: ainda verificando depois de 5 segundos, o envio sai sem token', async () => {
+    const n = navegador({ fetch: ok, relogio: true, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(n);
+    const p = submeter(n, 'l-'); await tick();
+    const antes = n.chamadas.length;
+    n.dispara(3000); await tick();   // o prazo do receptor (3 s) não é o da caixa
+    const meio = n.chamadas.length;
+    n.dispara(5000); await p;
+    return antes === 0 && meio === 0 && n.chamadas.length === 1 && !('captcha_token' in n.chamadas[0].corpo);
+  });
+  ta('caixa: ainda verificando e a caixa pede o clique: devolve o botão e mostra a frase', async () => {
+    const n = navegador({ fetch: ok, relogio: true, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(n);
+    const p = submeter(n, 'l-'); await tick();
+    n.renders[0].o['before-interactive-callback'](); await p;
+    return n.pegar('l-enviar').disabled !== true && n.pegar('l-enviar').textContent === 'Entrar na lista' && n.pegar('l-captcha-erro').textContent === 'Marque a caixa de verificação para enviar.' && n.chamadas.length === 0;
+  });
+  ta('caixa: o script bloqueado ou que falha deixa o formulário enviar sem token, sem esperar', async () => {
+    const n = navegador({ fetch: ok, script: 'falha', relogio: true, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(n);
+    await submeter(n, 'l-');
+    return n.scripts.length === 1 && n.renders.length === 0 && n.chamadas.length === 1 && !('captcha_token' in n.chamadas[0].corpo) && /Pronto, Ana/.test(n.pegar('dlg-c').innerHTML);
+  });
+  ta('caixa: o script que nunca responde não segura o envio além dos 5 segundos', async () => {
+    const n = navegador({ fetch: ok, script: 'nunca', relogio: true, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(n);
+    const p = submeter(n, 'l-'); await tick();
+    const antes = n.chamadas.length;
+    n.dispara(5000); await p;
+    return antes === 0 && n.chamadas.length === 1 && !('captcha_token' in n.chamadas[0].corpo);
+  });
+  ta('caixa: o error-callback libera o envio sem token, inclusive quando a pessoa já via a frase do clique', async () => {
+    const n = navegador({ fetch: ok, relogio: true, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(n);
+    n.renders[0].o['error-callback']();
+    await submeter(n, 'l-');
+    const direto = n.chamadas.length === 1 && !('captcha_token' in n.chamadas[0].corpo);
+    const m = navegador({ fetch: ok, relogio: true, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(m);
+    m.renders[0].o['before-interactive-callback']();
+    await submeter(m, 'l-');
+    m.renders[0].o['error-callback'](); await tick();
+    return direto && m.chamadas.length === 1 && !('captcha_token' in m.chamadas[0].corpo) && m.pegar('l-captcha-erro').textContent === '';
+  });
+  ta('caixa: o expired-callback apaga o token, e o envio não usa o vencido', async () => {
+    const n = navegador({ fetch: ok, relogio: true, config: { TURNSTILE_SITEKEY: CHAVE } });
+    await abrirLista(n);
+    n.renders[0].o.callback('TOKEN-VELHO');
+    n.renders[0].o['expired-callback']();
+    const p = submeter(n, 'l-'); await tick();
+    n.dispara(5000); await p;
+    return n.chamadas.length === 1 && !('captcha_token' in n.chamadas[0].corpo) && !JSON.stringify(n.chamadas).includes('TOKEN-VELHO');
+  });
+  ta('caixa: os erros de campo vêm antes e não gastam a espera nem a prova', async () => {
+    const n = navegador({ fetch: ok, relogio: true, config: { TURNSTILE_SITEKEY: CHAVE } });
+    n.C.abrirLista(false); await tick();
+    await submeter(n, 'l-');   // nada preenchido
+    return n.renders.length === 1 && n.pegar('l-nome-erro').textContent !== '' && n.chamadas.length === 0 && n.pegar('l-captcha-erro').textContent === '' && n.pegar('l-enviar').disabled !== true;
   });
 
   for (const [msg, fn] of resultados) {

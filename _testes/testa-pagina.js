@@ -620,6 +620,17 @@ t('T5', '9.4 nada na home abre a lista nem o Jovem; a janela da consultoria (o b
   return !abrir.includes('lista') && !abrir.includes('jovem') && abrir.length === 2 && abrir.every(a => a === 'consultoria') && /data-abrir="consultoria">Quero aplicar<\/button>/.test(index) &&
     /ligarForm\("c-"/.test(index) && /function abrirLista\(/.test(cadastro) && /function abrirConsultoria\(/.test(cadastro);
 });
+t('A3', 'PRD 18: o #f-contato leva campoCaptcha("c-") por último e repassa a prova ao envio; a chave pública do Turnstile está em js/config.js; a janela e a home usam o mesmo campo', () => {
+  const form = (index.match(/<form id="f-contato"[\s\S]*?<\/form>/) || [''])[0];
+  return /\$\{campoCaptcha\("c-"\)\}\s*<\/form>$/.test(form) && /\bcampoCaptcha\b[^}]*\} = Cadastro;/.test(index) && /ligarForm\("c-", \{[^}]*\}, async prova => \{[\s\S]*?enviar\(payload\("simulador"\), prova\)/.test(index) &&
+    CONFIG.TURNSTILE_SITEKEY === '0x4AAAAAAGk4dADIjiLW-o7o' && /\$\{campoCaptcha\("l-"\)\}\s*<div class="acao-fixa">/.test(cadastro) && /\$\{campoCaptcha\("k-"\)\}\s*<div class="acao-fixa">/.test(cadastro) &&
+    /\.captcha\{[^}]*min-height:65px/.test(index) && /\.captcha\{[^}]*min-height:65px/.test(ler('css/site.css'));
+});
+t('A3', 'PRD 18: o ?v= de js/config.js e de js/cadastro.js no index.html é o começo do sha256 do arquivo (sem CR)', () => {
+  const hash = f => require('crypto').createHash('sha256').update((ler(f) || '').replace(/\r\n/g, '\n')).digest('hex').slice(0, 8);
+  return ['config', 'cadastro'].every(n => index.includes('<script src="/js/' + n + '.js?v=' + hash('js/' + n + '.js') + '"></script>'));
+});
+
 t('T5', '9.5 o link "Conhecer o Projeto 2050" do relatório leva a /assinatura/, e nada na página leva mais a #projeto', () =>
   /<a class="link" href="\/assinatura\/">Conhecer o Projeto 2050<span aria-hidden="true">\$\{SETA16\}<\/span><\/a>/.test(index) && !/href="#projeto"|href="\/#projeto"/.test(index));
 t('T5', '9.6 as colunas do rodapé trazem os produtos (Assinatura, Consultoria Global e Jovem 2050) antes do conteúdo (Blog, Dados, Dolarização e Perguntas)', () => {

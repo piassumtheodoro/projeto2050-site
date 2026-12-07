@@ -42,27 +42,61 @@ const COLUNAS = [
   'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ref', 'indicado_por',
   'referrer', 'pagina', 'dispositivo', 'instagram_app', 'chave'
 ];
-const IGNORAR = ['empresa', 'relatorio', 'chave', 'os_enviado_em', 'os_erro'];   // "relatorio" são os números do PDF: servem ao anexo, não viram coluna; a chave só o doPost escreve, e as duas do OS só o Os.gs
+const IGNORAR = ['empresa', 'relatorio', 'chave', 'os_enviado_em', 'os_erro', 'captcha_token', 'captcha'];   // "relatorio" são os números do PDF: servem ao anexo, não viram coluna; a chave só o doPost escreve, e as duas do OS só o Os.gs; a prova do captcha nunca é gravada, e a coluna captcha só o doPost escreve
 // Origem do primeiro contato: um envio posterior sem esses campos não apaga o que já foi gravado.
 const PRIMEIRO_TOQUE = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ref', 'indicado_por', 'referrer'];
 
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
-  let saida, idGravado = '';
+const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+const CAPTCHA_RETIDA = ['sem', 'falhou'];   // a linha com um destes valores fica gravada, mas sem plano, sem aviso interno e fora do OS
+
+// 'ok' | 'sem' | 'falhou' | 'nao_conferido'. Nunca lança. Não manda o IP de ninguém: o campo remoteip é opcional e fica de fora.
+function conferirCaptcha(prova, segredo) {
+  if (typeof prova !== 'string' || !prova.trim() || prova.length > 2048) return 'sem';
+  // O registro leva só o motivo: nunca a prova, a chave nem nada da pessoa.
+  const naoConferido = function (motivo) { console.warn('captcha não conferido: ' + motivo); return 'nao_conferido'; };
   try {
-    const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const resp = UrlFetchApp.fetch(TURNSTILE_URL, { method: 'post', payload: { secret: segredo, response: prova }, muteHttpExceptions: true, followRedirects: false });
+    const codigo = resp.getResponseCode();
+    if (codigo !== 200) return naoConferido('HTTP ' + codigo);
+    let r = null;
+    try { r = JSON.parse(resp.getContentText()); } catch (e) { r = null; }
+    if (!r || typeof r !== 'object') return naoConferido('resposta que não é JSON');
+    if (r.success === true) return 'ok';
+    const erros = Array.isArray(r['error-codes']) ? r['error-codes'] : [];
+    // o Cloudflare recusou o nosso pedido ou a nossa chave, ou caiu: a prova da pessoa não foi julgada
+    // invalid-parsed-secret e invalid-widget-id: o Cloudflare já os documentou para chave malformada, mas não estão na tabela atual; também são erro nosso
+    const nosso = ['missing-input-secret', 'invalid-input-secret', 'invalid-parsed-secret', 'invalid-widget-id', 'bad-request', 'internal-error'].filter(function (c) { return erros.indexOf(c) >= 0; })[0];
+    return nosso ? naoConferido(nosso) : 'falhou';
+  } catch (err) {
+    return naoConferido('erro na chamada');
+  }
+}
+
+function doPost(e) {
+  let d;
+  try {
+    d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (d.empresa) return resposta({ ok: true });                       // robô: campo escondido preenchido
     d.email = String(d.email || '').trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(d.email)) return resposta({ ok: false, erro: 'email' });
     if (!d.id || String(d.id).length > 40) return resposta({ ok: false, erro: 'id' });
-
+  } catch (err) {
+    console.error(err);
+    return resposta({ ok: false, erro: 'interno' });
+  }
+  // A conferência pode levar segundos: fica antes da trava, para não segurar o script inteiro. Sem a chave, nada é conferido.
+  const segredo = propriedade('TURNSTILE_SECRET', '');
+  const captcha = segredo ? conferirCaptcha(d.captcha_token, segredo) : '';
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  let saida, idGravado = '';
+  try {
     const aba = obterAba();
     // O id aparece no link de compartilhar, então não basta para escrever numa linha: só o dono escreve, e dono é quem manda a chave
     // que o navegador dele guarda (linha sem chave gravada: quem manda o mesmo e-mail). Chave fora do formato vale como ausente.
     const chave = /^[A-Za-z0-9]{16,64}$/.test(String(d.chave || '')) ? String(d.chave) : '';
     // Nome de campo vira cabeçalho de coluna: só passa nome simples, para um envio não escrever fórmula no cabeçalho.
-    const cab = garantirColunas(aba, Object.keys(d).filter(function (k) { return IGNORAR.indexOf(k) < 0 && /^[a-z][a-z0-9_]{0,39}$/.test(k); }).concat('chave'));
+    const cab = garantirColunas(aba, Object.keys(d).filter(function (k) { return IGNORAR.indexOf(k) < 0 && /^[a-z][a-z0-9_]{0,39}$/.test(k); }).concat(segredo ? ['chave', 'captcha'] : ['chave']));
     const agora = new Date();
     const ultima = aba.getLastRow();
     const ids = ultima > 1 ? aba.getRange(2, 1, ultima - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
@@ -89,8 +123,9 @@ function doPost(e) {
       valores[col('criado_em')] = agora;
     }
     const tinhaPlano = !novo && !!valores[col('vida_global_usd')];   // esta pessoa já tinha feito a simulação antes deste envio
+    const tinhaConsultoria = !novo && col('interesse_consultoria') >= 0 && valores[col('interesse_consultoria')] === 'sim';   // idem para a Consultoria Global
     cab.forEach(function (c, i) {
-      if (c === 'criado_em' || c === 'email_enviado' || c === 'chave' || c === 'os_enviado_em' || c === 'os_erro') return;
+      if (c === 'criado_em' || c === 'email_enviado' || IGNORAR.indexOf(c) >= 0) return;   // IGNORAR vale também para coluna que já existe (a prova e o resultado do captcha nunca vêm do corpo)
       if (c === 'atualizado_em') { valores[i] = agora; return; }
       if (!Object.prototype.hasOwnProperty.call(d, c)) return;   // campo ausente: mantém o que já estava
       const v = d[c];
@@ -101,8 +136,13 @@ function doPost(e) {
 
     if (chave && !valores[col('chave')]) valores[col('chave')] = chave;   // linha nova, ou antiga que adota a chave no primeiro uso
 
+    // O resultado do captcha vale só na criação da linha: um envio seguinte não o muda, para ninguém liberar a própria linha.
+    if (novo && segredo) valores[col('captcha')] = captcha;
+    // Linha retida (sem prova ou prova recusada): fica gravada, mas sem plano, sem aviso interno e fora do OS. Célula vazia (linha antiga) não é retida.
+    const retida = col('captcha') >= 0 && CAPTCHA_RETIDA.indexOf(String(valores[col('captcha')])) >= 0;
+
     const jaEnviado = valores[col('email_enviado')];
-    if (ENVIAR_RESULTADO && d.vida_global_usd && d.consentimento === 'sim' && !jaEnviado) {
+    if (!retida && ENVIAR_RESULTADO && d.vida_global_usd && d.consentimento === 'sim' && !jaEnviado) {
       if (enviarPlano(d)) valores[col('email_enviado')] = agora;
     }
 
@@ -110,10 +150,11 @@ function doPost(e) {
     else aba.getRange(linha, 1, 1, cab.length).setValues([valores]);
     idGravado = String(d.id);
     // Avisa a cada contato novo, na primeira vez que a pessoa pede o plano (mesmo que já estivesse na lista de espera)
-    // e a cada aplicação para a Consultoria Global. Refazer a simulação atualiza a linha, sem aviso novo.
+    // e à primeira vez que a pessoa aplica para a Consultoria Global. Refazer a simulação ou reenviar a Consultoria atualiza a linha, sem aviso novo.
     const pediuPlano = !!d.vida_global_usd && !tinhaPlano;
+    const pediuConsultoria = d.interesse_consultoria === 'sim' && !tinhaConsultoria;
     const avisarEmail = propriedade('AVISAR_EMAIL', '');
-    if (avisarEmail && (novo || pediuPlano || d.interesse_consultoria === 'sim')) avisarDono(d, pediuPlano, avisarEmail);
+    if (avisarEmail && !retida && (novo || pediuPlano || pediuConsultoria)) avisarDono(d, pediuPlano, avisarEmail, pediuConsultoria);
     saida = resposta({ ok: true });
   } catch (err) {
     console.error(err);
@@ -332,6 +373,7 @@ function enviarPlano(d) {
 // Ficam em Configurações do projeto → Propriedades do script, no editor do Apps Script. Não vão pelo repositório.
 //   AVISAR_EMAIL    endereços que recebem o aviso interno, separados por vírgula. Sem ela, não há aviso.
 //   AGENDA_CHAMADA  frase do bloco "Agendar reunião com especialista" do e-mail do plano. Sem ela, vale AGENDA_CHAMADA_PADRAO.
+//   TURNSTILE_SECRET  chave secreta do widget Turnstile do Projeto 2050. Sem ela, nenhuma prova de captcha é conferida.
 function propriedade(chave, padrao) {
   try {
     const v = PropertiesService.getScriptProperties().getProperty(chave);
@@ -347,6 +389,7 @@ function conferirConfiguracao() {
   const aviso = propriedade('AVISAR_EMAIL', '');
   console.log('AVISAR_EMAIL: ' + (aviso ? 'definida, ' + aviso.split(',').filter(function (e) { return e.trim(); }).length + ' endereço(s)' : 'não definida (aviso interno desligado)'));
   console.log('AGENDA_CHAMADA: ' + (propriedade('AGENDA_CHAMADA', '') ? 'definida' : 'não definida (vale o texto padrão)'));
+  console.log('TURNSTILE_SECRET: ' + (propriedade('TURNSTILE_SECRET', '') ? 'definida (a prova do captcha é conferida)' : 'não definida (nada é conferido)'));
   console.log('Link da agenda (aba Config): ' + (urlSegura(config('agenda_url', AGENDA_URL)) ? 'definido' : 'não definido (e-mail sem o botão)'));
   console.log('Arquivo Pdf.gs: ' + (typeof jspdf !== 'undefined' && typeof desenharRelatorio === 'function' ? 'presente' : 'ausente (e-mail sem anexo)'));
   console.log('Aviso ao OS: ' + (typeof osConfig !== 'function' ? 'arquivo Os.gs ausente' : osConfig() ? 'configurado' : 'não configurado (faltam OS_URL e OS_SEGREDO, ou o endereço não começa com https)'));
@@ -491,11 +534,12 @@ function testarPdf() {
   console.log(pdf ? 'PDF gerado: ' + pdf.getBytes().length + ' bytes' : 'PDF não gerado');
 }
 
-// Aviso interno. pediuPlano = é a primeira vez que esta pessoa pede o plano. destinatarios = o valor da propriedade AVISAR_EMAIL.
-function avisarDono(d, pediuPlano, destinatarios) {
+// Aviso interno. pediuPlano = é a primeira vez que esta pessoa pede o plano; pediuConsultoria = é a primeira vez que aplica para a Consultoria.
+// destinatarios = o valor da propriedade AVISAR_EMAIL.
+function avisarDono(d, pediuPlano, destinatarios, pediuConsultoria) {
   try {
     const origem = [d.utm_source, d.utm_medium, d.ref ? 'ref ' + d.ref : ''].filter(String).join(' · ') || 'direto';
-    const consultoria = d.interesse_consultoria === 'sim';
+    const consultoria = pediuConsultoria;   // o aviso fala do motivo de agora: quem já aplicou e só pediu o plano recebe o aviso do plano
     const quem = d.nome || d.email;
     const assunto = consultoria ? 'Aplicação Consultoria Global: ' + quem
       : pediuPlano ? 'Novo Plano de Voo: ' + quem + ' · US$ ' + fmt(d.vida_global_usd)
