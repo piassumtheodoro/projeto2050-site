@@ -755,6 +755,7 @@ section{position:relative}
 .campo [aria-invalid="true"]:focus-visible{outline-color:var(--erro)}
 .erro{font-size:13px;font-weight:600;line-height:1.35;color:var(--erro)}
 .erro:empty{display:none}
+.captcha{width:100%;min-height:65px}   /* a caixa do Turnstile (size flexible) tem 65px de altura: o espaço fica reservado e nada pula quando ela desenha */
 .passo-num{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;border-bottom:1px solid var(--filete);font-size:16px;font-weight:600;line-height:1.2}
 .passo-num div{flex:none;display:flex;align-items:center;gap:4px}
 .passo-num button{display:grid;place-items:center;width:48px;height:48px;border:1.5px solid var(--texto);border-radius:50%;background:transparent;color:var(--texto);transition:background-color var(--d-estado) var(--dado),color var(--d-estado) var(--dado),scale var(--d-toque) var(--dado)}
@@ -2013,8 +2014,8 @@ section{position:relative}
 <div class="toast" id="toast" role="status" hidden></div>
 
 
-<script src="/js/config.js?v=2d00fed5"></script>
-<script src="/js/cadastro.js?v=aadf3b98"></script>
+<script src="/js/config.js?v=171248c5"></script>
+<script src="/js/cadastro.js?v=c9daa257"></script>
 <script>
 (function(){
 "use strict";
@@ -2057,7 +2058,7 @@ const ANO = new Date().getFullYear();
 const TEXTO_DADOS = "Usamos seu nome, e-mail e WhatsApp para enviar seu plano, avisar sobre o lançamento do Projeto 2050 e mandar conteúdos. Suas respostas ficam guardadas para montar seu Plano de Voo quando você entrar. Os dados ficam numa planilha do Google do Tiago Piassum, com uma cópia no sistema da Rivool, onde quem tem acesso à área de vendas vê a lista. Não vendemos seus dados. Para sair ou pedir a exclusão, responda qualquer e-mail do Projeto 2050.";
 
 /* ---------- formatação ---------- */
-const { $, $$, esc, nq, digitos, VISTO, ler, gravar, evento, urlBase, TEXTO_ACEITE, contato, camposContato, campoAceite, ligarForm, payload, enviar } = Cadastro;
+const { $, $$, esc, nq, digitos, VISTO, ler, gravar, evento, urlBase, TEXTO_ACEITE, contato, camposContato, campoAceite, campoCaptcha, ligarForm, payload, enviar } = Cadastro;
 const fmt = v => Math.round(v).toLocaleString("pt-BR");
 const usd = v => "US$\u00a0" + fmt(v);
 const brl = v => "R$\u00a0" + fmt(v);
@@ -2690,12 +2691,13 @@ const TELAS = {
           ${camposContato("c-", { whatsOpcional:true })}
           ${campoAceite("c-", TEXTO_ACEITE)}
           <details class="dados"><summary>Como usamos seus dados</summary><p>${nq(TEXTO_DADOS)}${CONFIG.POLITICA_URL ? ` <a href="${esc(CONFIG.POLITICA_URL)}" target="_blank" rel="noopener">Política de privacidade</a>.` : ""}</p></details>
+          ${campoCaptcha("c-")}
         </form>`,
       acao: `<button type="submit" form="f-contato" class="sim-btn" id="c-enviar">Ver meu relatório</button>`,
       montar(){
-        ligarForm("c-", { whatsOpcional:true, texto: TEXTO_ACEITE }, async () => {
+        ligarForm("c-", { whatsOpcional:true, texto: TEXTO_ACEITE }, async prova => {
           if (simulacaoCompleta()) ultimaSimEnviada = assinaturaSim();
-          envio = await enviar(payload("simulador"));
+          envio = await enviar(payload("simulador"), prova);
           evento("Lead", { content_name:"Simulador vida global" });
           ir("plano");
         });

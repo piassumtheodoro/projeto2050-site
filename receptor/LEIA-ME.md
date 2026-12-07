@@ -33,7 +33,7 @@ Campo novo que a página mandar só vira coluna se o nome for simples: letras mi
 
 ## O captcha
 
-Com a propriedade `TURNSTILE_SECRET` definida, o receptor confere a prova do Cloudflare Turnstile que a página manda em `captcha_token`, uma vez, só quando vai criar uma linha nova (a linha de id derivado também conta). Sem a propriedade, nada é conferido, a coluna `captcha` não é criada e tudo funciona como antes. A prova nunca é gravada: não vira coluna e não aparece no registro.
+Com a propriedade `TURNSTILE_SECRET` definida, o receptor confere a prova do Cloudflare Turnstile que a página manda em `captcha_token`, uma vez por envio que traz prova. O resultado só é gravado quando o envio cria uma linha nova (a linha de id derivado também conta); num envio que atualiza uma linha ele é descartado. Sem a propriedade, nada é conferido, a coluna `captcha` não é criada e tudo funciona como antes. A prova nunca é gravada: não vira coluna e não aparece no registro.
 
 O resultado fica na coluna `captcha` da aba Leads, escrito uma vez, na criação da linha. Um envio seguinte não o muda, e um campo `captcha` no corpo do envio é ignorado. Os valores:
 
@@ -46,9 +46,11 @@ O resultado fica na coluna `captcha` da aba Leads, escrito uma vez, na criação
 
 Linha antiga, de antes do captcha, fica com a célula vazia e vale como `ok`.
 
+Gente de verdade também pode cair em `sem`: a página manda a prova só no primeiro envio, e o reenvio automático de um envio que não chegou vai sem ela. Ao conferir as retidas, uma linha `sem` com dados coerentes costuma ser esse caso.
+
 A linha retida fica gravada com tudo o que a pessoa preencheu, e a página responde como a um envio aceito. Ela não recebe o plano por e-mail, não gera o aviso interno e não vai ao OS. Os envios seguintes da mesma pessoa atualizam a linha e continuam retidos.
 
-Para liberar uma linha de gente de verdade, troque a célula `captcha` para `ok`. Ela vai ao OS no próximo envio de qualquer pessoa à página, ou na hora, rodando `mandarTudo` no editor. O plano por e-mail não sai para quem foi liberado depois: só se a pessoa refizer a simulação.
+Para liberar uma linha de gente de verdade, troque a célula `captcha` para `ok`. Ela vai ao OS no próximo envio de qualquer pessoa à página, ou na hora, rodando `mandarTudo` no editor. O plano por e-mail não sai para quem foi liberado depois: só se a pessoa refizer a simulação. O aviso interno daquele cadastro também não sai depois da liberação: quem libera já viu a linha.
 
 Se a chave estiver errada, o Cloudflare a recusa e todo envio vira `nao_conferido`, sem aviso na tela: confira o registro depois de colar a chave.
 

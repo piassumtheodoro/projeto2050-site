@@ -71,9 +71,9 @@ function evento(nome, dados, custom){ try{ if (window.fbq) fbq(custom ? 'trackCu
 const urlBase = () => String(location.href).split(/[?#]/)[0];
 const novoId = () => "S" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,6).toUpperCase();
 const ESPERA_RECEPTOR_MS = 3000;   // o receptor grava, desenha o PDF e manda e-mail antes de responder: a tela não espera mais que isso
-async function enviar(p){
+async function enviar(p, prova){   // prova: o token da caixa de verificação, só no corpo deste envio; nunca na fila, no armazenamento nem no objeto p
   if (!CONFIG.ENDPOINT){ try{ console.warn("Projeto 2050: ENDPOINT vazio em CONFIG. O contato não foi salvo."); }catch(e){} return "demo"; }
-  const req = fetch(CONFIG.ENDPOINT, { method:"POST", mode:"no-cors", keepalive:true, headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ chave: leadChave }, p)) })
+  const req = fetch(CONFIG.ENDPOINT, { method:"POST", mode:"no-cors", keepalive:true, headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ chave: leadChave }, p, prova ? { captcha_token: prova } : {})) })
     .then(() => "ok", () => {
       const fila = ler("p2050_pendentes") || []; fila.push(p); gravar("p2050_pendentes", fila.slice(-5));
       return "pendente";
@@ -127,12 +127,64 @@ function camposContato(pre, o){
 function campoAceite(pre, texto){
   return `<div><label class="check" for="${pre}aceite"><input id="${pre}aceite" type="checkbox" aria-describedby="${pre}aceite-erro"><span class="cx" aria-hidden="true">${VISTO}</span><span>${nq(texto)}</span></label><span class="erro" id="${pre}aceite-erro" role="alert"></span></div>`;
 }
+/* ---------- caixa de verificação (Cloudflare Turnstile) ----------
+   Só no primeiro envio de quem ainda não deixou contato neste navegador (é ele que cria o lead). A página nunca trava por causa dela:
+   sem a chave, sem o script, ou com a caixa em erro, o formulário envia sem a prova, e quem confere (o receptor) segura o cadastro. */
+const TURNSTILE_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const ESPERA_PROVA_MS = 5000;   // a caixa ainda verificando: o botão espera a prova até aqui e depois envia sem ela
+const TEXTO_CAIXA = "Marque a caixa de verificação para enviar.";
+let carregaTurnstile = null, caixas = [];   // caixas = [{ ts, id, el }]: as caixas desenhadas na página
+function carregarTurnstile(){   // uma tag só, criada aqui; devolve a API, ou null se o navegador bloqueou o Cloudflare
+  if (!carregaTurnstile) carregaTurnstile = new Promise(ok => {
+    try{ const s = document.createElement("script"); s.src = TURNSTILE_URL; s.async = true; s.onload = () => ok(window.turnstile || null); s.onerror = () => ok(null); document.head.appendChild(s); }catch(e){ ok(null); }
+  });
+  return carregaTurnstile;
+}
+function campoCaptcha(pre){
+  if (!CONFIG.TURNSTILE_SITEKEY || leadId) return "";
+  return `<div><div class="captcha" id="${pre}captcha"></div><span class="erro" id="${pre}captcha-erro" role="alert"></span></div>`;
+}
 function ligarForm(pre, o, depois){
   const g = id => document.getElementById(pre + id);
   const form = g("nome").closest("form");
+  // a caixa: estado "verificando" (ainda sem prova), "pronto" (com prova), "clique" (pede o clique da pessoa), "erro", ou "livre" (sem caixa neste formulário)
+  const cx = g("captcha");
+  let estado = cx ? "verificando" : "livre", prova = "", acordar = null, aguardaClique = false;
+  const mudou = () => { if (acordar) acordar(); };
+  const tirar = c => { try{ c.ts.remove(c.id); }catch(e){} return false; };   // solta a caixa no Cloudflare; false para o filter tirá-la da lista
+  caixas = caixas.filter(c => c.el.isConnected || tirar(c));   // só some a caixa cujo contêiner saiu da página; a do simulador convive com a do diálogo
+  if (cx) carregarTurnstile().then(ts => {
+    if (!ts || cx.isConnected === false){ estado = "erro"; cx.hidden = true; return mudou(); }
+    const sup = form.closest("[data-fundo],[data-tom]");
+    try{
+      const id = ts.render(cx, {
+        sitekey: CONFIG.TURNSTILE_SITEKEY, language: (document.documentElement.lang || "pt-BR").toLowerCase(), size: "flexible",
+        theme: sup && (sup.getAttribute("data-fundo") === "tinta" || sup.getAttribute("data-tom") === "azul") ? "dark" : "light",
+        callback: t => { prova = t; estado = "pronto"; seAguardava(); mudou(); },
+        "expired-callback": () => { prova = ""; estado = "verificando"; },
+        "error-callback": () => { prova = ""; estado = "erro"; seAguardava(); mudou(); },
+        "before-interactive-callback": () => { estado = "clique"; mudou(); },
+        "after-interactive-callback": () => { if (estado === "clique") estado = "verificando"; }
+      });
+      caixas.push({ ts, id, el: cx });
+    }catch(e){ estado = "erro"; cx.hidden = true; mudou(); }
+  });
+  const seAguardava = () => { if (!aguardaClique) return; aguardaClique = false; g("captcha-erro").textContent = ""; enviarForm(); };   // a pessoa viu a frase: marcou a caixa (ou a caixa falhou) e o envio segue
+  // a prova do envio: o token, "" (segue sem ele) ou null (a caixa pede o clique). "Verificando" espera até ESPERA_PROVA_MS.
+  const decide = () => estado === "pronto" ? prova : estado === "clique" ? null : estado === "verificando" ? undefined : "";
+  const provaDoEnvio = () => {
+    const r = decide(); if (r !== undefined) return r;
+    return new Promise(ok => {
+      const fim = v => { clearTimeout(t); acordar = null; ok(v); };
+      const t = setTimeout(() => fim(""), ESPERA_PROVA_MS);
+      acordar = () => { const v = decide(); if (v !== undefined) fim(v); };
+    });
+  };
   ["nome","email","whats","aceite"].forEach(id => g(id).addEventListener("input", () => { g(id).setAttribute("aria-invalid", "false"); g(id + "-erro").textContent = ""; }));
-  form.addEventListener("submit", async e => {
-    e.preventDefault();
+  form.addEventListener("submit", e => { e.preventDefault(); return enviarForm(); });
+  let ocupado = false;
+  async function enviarForm(){
+    if (ocupado) return;
     let primeiro = null;
     const marca = (el, msg) => {
       el.setAttribute("aria-invalid", msg ? "true" : "false");
@@ -150,13 +202,20 @@ function ligarForm(pre, o, depois){
     if (o.extra) o.extra(marca);
     marca(g("aceite"), g("aceite").checked ? "" : "marque o aceite para continuar.");
     if (primeiro){ primeiro.focus(); return; }
+    const b = document.getElementById(pre + "enviar"), rotulo = b ? b.textContent : "";
+    ocupado = true;
+    if (b && cx && decide() === undefined){ b.disabled = true; b.textContent = "Enviando…"; }   // a caixa ainda verifica: o botão espera por ela
+    const token = await provaDoEnvio();
+    ocupado = false;
+    if (token === null){ if (b){ b.disabled = false; b.textContent = rotulo; } aguardaClique = true; g("captcha-erro").textContent = TEXTO_CAIXA; try{ cx.scrollIntoView({ block: "center" }); }catch(e){} return; }   // o botão fica fixo embaixo e a caixa pode estar fora da vista
+    caixas = caixas.filter(c => c.el !== cx || tirar(c));   // a prova foi tirada: o formulário será redesenhado e a caixa não pode ficar órfã no Cloudflare
     Object.assign(contato, { nome: g("nome").value.trim(), email: g("email").value.trim().toLowerCase(), whatsapp: wd, aceites: comAceite(contato.aceites, o.texto), empresa: g("empresa").value });
     if (!leadId) leadId = novoId();
     gravar("p2050_lead", { id: leadId, chave: leadChave, contato: { nome: contato.nome, email: contato.email, whatsapp: contato.whatsapp, aceites: contato.aceites } });
     if (ganchos.aoGravarContato) ganchos.aoGravarContato("gravado");
-    const b = document.getElementById(pre + "enviar"); if (b){ b.disabled = true; b.textContent = "Enviando…"; }
-    await depois();
-  });
+    if (b){ b.disabled = true; b.textContent = "Enviando…"; }
+    await depois(token);
+  }
 }
 
 /* ---------- janelas: lista de espera, Jovem 2050 e consultoria ---------- */
@@ -191,11 +250,12 @@ function abrirLista(jovem){
     <form id="f-lista" novalidate>
       ${camposContato("l-", { whatsOpcional:true })}
       ${campoAceite("l-", TEXTO_ACEITE)}
+      ${campoCaptcha("l-")}
       <div class="acao-fixa"><button type="submit" class="sim-btn" id="l-enviar">${jovem ? "Quero ser avisado" : "Entrar na lista"}</button></div>
     </form>`);
   const eraNovo = !leadId;
-  ligarForm("l-", { whatsOpcional:true, texto: TEXTO_ACEITE }, async () => {
-    const r = await enviar(montarLista(jovem, eraNovo));
+  ligarForm("l-", { whatsOpcional:true, texto: TEXTO_ACEITE }, async prova => {
+    const r = await enviar(montarLista(jovem, eraNovo), prova);
     evento("Lead", { content_name: jovem ? "Lista Jovem 2050" : "Lista de espera" });
     const nome = contato.nome.split(" ")[0], simulou = jaSimulou(), irSim = ganchos.dadosDaSimulacao ? "#sim" : "/?utm_source=site&utm_medium=pagina&utm_campaign=" + urlBase().split("/").filter(Boolean).pop() + "#sim";   // na home o link fica na página; numa página de produto leva a origem, como os links do corpo
     abrirDlg(`
@@ -223,13 +283,14 @@ function abrirConsultoria(){
       <div class="campo"><label for="k-faixa">Quanto você tem investido hoje</label><select id="k-faixa" aria-describedby="k-faixa-erro"><option value="">Escolha uma faixa</option>${FAIXAS_PATRIMONIO.map(f => `<option${f === sugerida ? " selected" : ""}>${f}</option>`).join("")}</select><span class="erro" id="k-faixa-erro" role="alert"></span></div>
       <div class="campo"><label for="k-msg">O que você quer resolver? (opcional)</label><textarea id="k-msg" maxlength="500"></textarea></div>
       ${campoAceite("k-", TEXTO_ACEITE_CONS)}
+      ${campoCaptcha("k-")}
       <div class="acao-fixa"><button type="submit" class="sim-btn" id="k-enviar">Enviar o pedido de conversa</button></div>
     </form>`);
   const faixa = $("#k-faixa");
   faixa.addEventListener("change", () => { faixa.setAttribute("aria-invalid", "false"); $("#k-faixa-erro").textContent = ""; });
   const eraNovo = !leadId;
-  ligarForm("k-", { whatsOpcional:false, texto: TEXTO_ACEITE_CONS, extra: marca => marca(faixa, faixa.value ? "" : "escolha a faixa de patrimônio.") }, async () => {
-    const r = await enviar(montarConsultoria(eraNovo, faixa.value, $("#k-msg").value.trim()));
+  ligarForm("k-", { whatsOpcional:false, texto: TEXTO_ACEITE_CONS, extra: marca => marca(faixa, faixa.value ? "" : "escolha a faixa de patrimônio.") }, async prova => {
+    const r = await enviar(montarConsultoria(eraNovo, faixa.value, $("#k-msg").value.trim()), prova);
     evento("Lead", { content_name:"Consultoria Global" });
     evento("SubmitApplication", { content_name:"Consultoria Global" });   // só a aplicação enviada: o Lead também dispara no simulador e nas listas
     abrirDlg(`
@@ -253,6 +314,6 @@ window.Cadastro = {
   ganchos, contato, get leadId(){ return leadId; },
   $, $$, esc, nq, digitos, VISTO, ler, gravar, evento, urlBase,
   TEXTO_ACEITE, TEXTO_ACEITE_CONS, FAIXAS_PATRIMONIO,
-  payload, enviar, jaSimulou, camposContato, campoAceite, ligarForm, abrirLista, abrirConsultoria, fecharDlg, montarLista, montarConsultoria
+  payload, enviar, jaSimulou, camposContato, campoAceite, campoCaptcha, ligarForm, abrirLista, abrirConsultoria, fecharDlg, montarLista, montarConsultoria
 };
 })();

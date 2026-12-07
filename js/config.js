@@ -11,6 +11,7 @@ const CONFIG = {
   SITE_NOME: "projeto2050.com", // endereço escrito no rodapé do relatório em PDF
   CONTA_GLOBAL_URL: "https://rivool.finance/app/link-advisor/tiago-piassum",    // para onde vai o botão "Abra sua conta global" do PDF. Vazio = leva ao site acima.
   META_PIXEL_ID: "1467694318211278",     // Pixel da Meta (opcional)
+  TURNSTILE_SITEKEY: "0x4AAAAAAGk4dADIjiLW-o7o",   // chave pública do widget Cloudflare Turnstile do Projeto 2050 (feita para ir na página, não é segredo). Vazia = a caixa de verificação nunca aparece e nada do Cloudflare é carregado.
   FONTES_ESTADOS: "",      // PREENCHA ANTES DE DIVULGAR: fonte dos índices de custo de vida por estado (Brasil e EUA)
   CAMBIO: 5.40,            // R$ por US$
   PPC: 2.49,               // R$ por dólar internacional (PPC do Brasil, Banco Mundial 2024)
