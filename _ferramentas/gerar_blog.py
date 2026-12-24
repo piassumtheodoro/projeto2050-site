@@ -1205,6 +1205,7 @@ class Modelos:
                 raise ErroSite('_modelos/%s.html: o arquivo não existe.' % n)
         self.d = {n: Template((raiz / '_modelos' / (n + '.html')).read_text(encoding='utf-8')) for n in ('artigo', 'pagina', 'produto', 'indice', 'categoria', 'cabecalho', 'rodape')}
         self.css = {'v_' + n: versao_arq(raiz, 'css/%s.css' % n) for n in ('site', 'blog', 'produto')}   # o ?v= dos <link> dos modelos
+        self.css['v_medicao'] = versao_arq(raiz, 'js/medicao.js')   # e o do script de medição, que vai em todos eles
 
     def __call__(self, _modelo, **v):
         return self.d[_modelo].substitute(**self.css, **v)

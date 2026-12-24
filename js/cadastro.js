@@ -59,13 +59,19 @@ const origem = (function(){
   if (!primeira && (agora.utm_source || agora.ref || agora.indicado_por)) gravar("p2050_origem", agora);
   return primeira || agora;
 })();
+// o ref_lead identifica quem indicou: já lido, sai da barra de endereço, para o pixel da Meta e a próxima página não o receberem
+try{ const u = new URL(location.href); if (u.searchParams.has("ref_lead")){ u.searchParams.delete("ref_lead"); history.replaceState(history.state, "", u.href); } }catch(e){}
 
 /* ---------- Pixel da Meta (opcional) ---------- */
 if (CONFIG.META_PIXEL_ID){
   !function(f,b,e,v,n,t,z){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;z=b.getElementsByTagName(e)[0];z.parentNode.insertBefore(t,z)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   try{ fbq('init', CONFIG.META_PIXEL_ID); fbq('track','PageView'); }catch(e){}
 }
-function evento(nome, dados, custom){ try{ if (window.fbq) fbq(custom ? 'trackCustom' : 'track', nome, dados || {}); }catch(e){} }
+// o único ponto por onde passam os eventos: o pixel da Meta e, se js/medicao.js carregou, o Google Analytics
+function evento(nome, dados, custom){
+  try{ if (window.fbq) fbq(custom ? 'trackCustom' : 'track', nome, dados || {}); }catch(e){}
+  try{ if (window.medir) window.medir(nome, dados); }catch(e){}
+}
 
 /* ---------- envio do lead (mesmo formato do apps-script.gs do simulador) ---------- */
 const urlBase = () => String(location.href).split(/[?#]/)[0];

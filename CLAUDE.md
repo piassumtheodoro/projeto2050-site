@@ -8,8 +8,9 @@ Site do simulador "Sua vida global" e do blog do Tiago Piassum, em https://www.p
   (`modelo: produto`: `/assinatura/`, `/consultoria-global/`, `/jovem-2050/`). Fonte.
 - `blog/`, `/dados/`, `/dolarizar-patrimonio/`, `/assinatura/`, `/consultoria-global/`, `/jovem-2050/` e `sitemap.xml`: **gerados** por
   `_ferramentas/gerar_blog.py`. Nunca edite à mão.
-- `js/` (`config.js`, `cadastro.js`, `movimento.js`) e `css/`: **não são gerados**; edita-se à mão. A home e as páginas de produto carregam os
-  três scripts. O `CONFIG` do simulador está em `js/config.js`, não mais no `index.html`.
+- `js/` (`config.js`, `cadastro.js`, `movimento.js`, `medicao.js`) e `css/`: **não são gerados**; edita-se à mão. A home e as páginas de produto carregam os
+  três primeiros. O `medicao.js` (Google Analytics 4, sem dado pessoal) vai, com `defer`, nos cinco modelos, no `index.html` e na `404.html`; a política
+  de privacidade não leva script nenhum. O `CONFIG` do simulador está em `js/config.js`, não mais no `index.html`.
 - `_modelos/`: os modelos das páginas geradas, inclusive `cabecalho.html` e `rodape.html` (o cabeçalho e o rodapé delas; o da inicial é à mão no `index.html`).
 - `receptor/`: o Apps Script que recebe os leads. Não se mexe nele numa mudança de conteúdo.
 - `.claude/skills/seo-do-site/`: a skill de SEO, AEO e GEO deste site.
@@ -37,7 +38,7 @@ Primeira vez: `pip install -r _ferramentas/requisitos.txt`.
 
 - **O repositório é público.** Nenhum dado pessoal, e-mail, credencial, valor interno, dúvida jurídica ou de produto, nem rascunho de
   ficha de fatos entra nele, nem em comentário, nem em mensagem de commit. Arquivo de trabalho fica fora do repositório.
-- **Mudou um arquivo de `js/` ou de `css/`? Atualize o `?v=` dele no `index.html`** (os testes cobram). O `?v=` são os 8 primeiros caracteres do
+- **Mudou um arquivo de `js/` ou de `css/`? Atualize o `?v=` dele no `index.html`** (os testes cobram). O do `medicao.js` está também na `404.html`. O `?v=` são os 8 primeiros caracteres do
   sha256 do arquivo, sem CR; o gerador carimba o das páginas que escreve, o `index.html` é à mão. Como calcular: seção "Os scripts comuns e a
   versão deles" de `_ferramentas/LEIA-ME-blog.md`.
 - **Rode o gerador depois de mexer em `_artigos/` ou `_paginas/`** e commite a fonte e o gerado juntos. O Pages publica o que está na
