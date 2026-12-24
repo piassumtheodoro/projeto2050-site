@@ -43,7 +43,7 @@ Em reais, são R$ 5 milhões. O simulador faz a conta em dólar, a mesma moeda p
 
 ## De onde vem essa conta?
 
-De três hipóteses do simulador, todas à vista na explicação da conta. A primeira é o câmbio de referência de R$ 5,40, um valor fixo e não a cotação do dia. A segunda é a retirada de 0,4% ao mês, o ritmo em que o patrimônio paga o custo mensal. A terceira é a hipótese de 4% ao ano acima da inflação, em dólar, que só entra no cálculo de quanto guardar por mês.
+De três hipóteses do simulador, todas à vista na página inicial. A primeira é o câmbio de referência de R$ 5,40, um valor fixo e não a cotação do dia. A segunda é a retirada de 0,4% ao mês, o ritmo em que o patrimônio paga o custo mensal. A terceira é a hipótese de 4% ao ano acima da inflação, em dólar, que só entra no cálculo de quanto guardar por mês.
 
 As três são hipóteses do simulador, escolhidas para a conta, e não dados de mercado. Nenhuma delas é promessa de retorno. O rendimento de verdade varia de ano para ano, e o simulador mostra o que sai se a hipótese se confirmar, não o que vai acontecer. Quem quiser testar outro cenário muda o gasto, o destino ou o prazo e vê o número mudar.
 
@@ -128,6 +128,6 @@ O simulador não trata de tributos, previdência nem herança, e este texto tamb
 
 ## Como usar essa conta no seu caso?
 
-Para fazer a sua, troque os números do exemplo pelos seus, o custo mensal da vida que você quer, o país e o prazo. O simulador devolve o patrimônio que paga esse custo e quanto guardar por mês até lá. As dúvidas mais comuns sobre o método estão nas perguntas da página inicial.
+Para fazer a sua, troque os números do exemplo pelos seus, o custo mensal da vida que você quer, o país e o prazo. O simulador devolve o patrimônio que paga esse custo e quanto guardar por mês até lá. As dúvidas mais comuns sobre o método estão respondidas na página inicial.
 
 O número é o começo. Falta decidir em que moeda, em que país e em que estrutura o patrimônio vai estar até lá, e uma escolha feita sozinha pode atrapalhar a outra. A [consultoria de planejamento patrimonial](/consultoria-global/) do Tiago trata essas decisões juntas, para quem tem a partir de R$ 1 milhão.

@@ -31,7 +31,7 @@ página de produto ele não confere: quem confere é `scripts/medir.py`. O contr
 - Fora do recorte do site (não crie): ranking de conta ou de plataforma, comparação de marcas, holding, herança, imposto de herança, offshore, notícia
   ou cotação de câmbio, eleição ou lado político.
 - **A única exceção**: holding, herança e sucessão se tratam só na `/consultoria-global/`, com a validação do advogado e do contador, porque o assunto é
-  deles. Continuam fora dos artigos.
+  deles. Continuam fora dos artigos: ali, só a frase que convida para a Consultoria pode citá-los, sem explicar.
 
 ## 2. O cabeçalho do artigo, campo a campo
 

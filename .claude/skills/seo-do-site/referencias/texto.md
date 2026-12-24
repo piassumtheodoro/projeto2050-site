@@ -128,5 +128,5 @@ Os motivos de cada código e os testes estão em `_ferramentas/LEIA-ME-blog.md`.
 
 Promessa, garantia, rendimento com número, liquidez imediata, "como renda fixa". Percentual de custo da Rivool, comparação de custo com concorrente pelo nome, frase de IOF sem mês e ano.
 Ordem ao leitor, previsão de câmbio, cotação do dia. Termo técnico sem definição. "Cripto" como rótulo. A Rivool como banco, gestora ou custodiante. Ranking de conta, "melhor conta global",
-comparação de marcas. Offshore (é do advogado e do contador). Holding, herança e sucessão, que só a `/consultoria-global/` trata, com a validação do advogado e do contador, e nenhum artigo. Eleição, lado político, crítica a governo. Número sem fonte, fonte sem link, data que não é real.
+comparação de marcas. Offshore (é do advogado e do contador). Holding, herança e sucessão, que só a `/consultoria-global/` trata, com a validação do advogado e do contador, e nenhum artigo (a frase que convida para a Consultoria pode citar os temas, sem explicar). Eleição, lado político, crítica a governo. Número sem fonte, fonte sem link, data que não é real.
 Travessão. Dois-pontos. Dado pessoal, e-mail, credencial, valor interno e dúvida jurídica ou de produto (o repositório é público).

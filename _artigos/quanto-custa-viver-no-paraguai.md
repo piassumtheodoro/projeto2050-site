@@ -127,4 +127,4 @@ A conta está em dólar e em reais. O simulador não converte para guarani, a mo
 
 ## Como fazer a conta da sua vida?
 
-O seu número depende sobretudo de três valores, o custo mensal da vida que você leva hoje, o destino e o prazo. Com eles no simulador, o resultado é o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese está em como a conta é feita, e as dúvidas mais comuns estão nas perguntas da página inicial.
+O seu número depende sobretudo de três valores, o custo mensal da vida que você leva hoje, o destino e o prazo. Com eles no simulador, o resultado é o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese e as dúvidas mais comuns estão na página inicial.

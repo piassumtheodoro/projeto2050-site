@@ -149,4 +149,4 @@ O número é uma média nacional, e a vida de cada pessoa raramente é a média.
 
 O patrimônio é o de quem pagaria essa vida sem salário, porque o simulador mede custo, não renda. O visto (inclusive o de estudante), a residência e os impostos de cada país ficam fora do número, e são assunto de advogado e de contador. Este texto mede custo de vida e patrimônio, e não diz se vale a pena morar na Irlanda. Se o câmbio, o retorno ou o ritmo de retirada forem outros, o número muda, e por isso o simulador serve para comparar cenários, não para prever.
 
-O seu número depende de três valores, o custo mensal da vida que você leva hoje, o destino e o prazo. Com eles, o simulador mostra o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese está em como a conta é feita.
+O seu número depende de três valores, o custo mensal da vida que você leva hoje, o destino e o prazo. Com eles, o simulador mostra o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese está na página inicial.

@@ -128,4 +128,4 @@ Visto, residência e imposto ficam fora desse número, e são assunto de advogad
 
 ## Como fazer a conta da sua vida?
 
-O seu número depende sobretudo do custo mensal da vida que você leva hoje, do destino, do prazo e do que você já tem guardado, que o simulador projeta junto com o que você guarda por mês. Com esses valores, o resultado é o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese está em como a conta é feita, e as dúvidas mais comuns estão nas perguntas da página inicial.
+O seu número depende sobretudo do custo mensal da vida que você leva hoje, do destino, do prazo e do que você já tem guardado, que o simulador projeta junto com o que você guarda por mês. Com esses valores, o resultado é o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese e as dúvidas mais comuns estão na página inicial.
