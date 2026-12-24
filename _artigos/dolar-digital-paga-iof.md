@@ -1,12 +1,13 @@
 ---
-titulo: Dólar digital paga IOF? O que a Receita respondeu
+titulo: IOF na compra de dólar e no dólar digital
 slug: dolar-digital-paga-iof
 categoria: comprar-dolar-para-investir
 tipo: pergunta
-resumo: A Receita respondeu na Cosit 218 se comprar dólar digital gera IOF, no caso de um banco. O que ela diz, o que não diz e a conta do imposto em R$ 10 mil.
-resposta: Na Solução de Consulta Cosit 218, de 05/11/2026, a Receita respondeu a um banco que comprar dólar digital, um ativo digital que acompanha o valor do dólar, no exterior não gera, por si só, IOF, imposto que incide sobre o câmbio e outras operações. O imposto vem se há operação de câmbio, com entrega de reais e de moeda estrangeira.
+resumo: Em novembro de 2026, o IOF na compra de dólar é de 1,1% na remessa para investir e de 3,5% em espécie. E o que a Receita disse do dólar digital.
+resposta: Em novembro de 2026, o IOF, imposto sobre câmbio e outras operações, é de 1,1% na remessa para investir e de 3,5% no dólar em espécie, pelo Decreto 6.306. No dólar digital, que acompanha o valor do dólar, a Receita respondeu a um banco, na Cosit 218, que comprar no exterior não gera, por si só, esse imposto.
 publicado: 2026-11-30
-atualizado: 2026-11-30
+atualizado: 2026-12-24
+mudanca: O título e a resposta curta passam a abrir pela alíquota do IOF na compra de dólar.
 revisao: trimestral
 capa_alt: Carimbo com cabo de madeira sobre papel pardo, em preto e branco, com a palavra IOF, ilustrando o imposto sobre câmbio
 perguntas:
