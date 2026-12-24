@@ -115,7 +115,7 @@ Padronizado quer dizer ajustado ao tipo de imóvel de cada região. Contratos no
 
 Pela regra de retirada do simulador, que tira 0,4% do patrimônio a cada mês, o patrimônio é o custo mensal dividido por 0,4%. Os US$ 6.441 fecham em cerca de US$ 1,61 milhão, e a conta sem arredondar o custo dá US$ 1.610.241.
 
-Considere quem parte do zero e tem 24 anos pela frente, de 2026 a 2050, o prazo do exemplo. Para essa pessoa, a vida que custa R$ 20.000 por mês no Brasil, levada à Irlanda, pede guardar cerca de US$ 3.372 por mês, ou R$ 18.210 no câmbio de referência. No Brasil, a mesma vida pede cerca de US$ 1.939 por mês, ou R$ 10.470.
+Considere quem parte do zero e tem um prazo de 24 anos, de 2026 a 2050, o prazo do exemplo. Para essa pessoa, a vida que custa R$ 20.000 por mês no Brasil, levada à Irlanda, pede guardar cerca de US$ 3.372 por mês, ou R$ 18.210 no câmbio de referência. No Brasil, a mesma vida pede cerca de US$ 1.939 por mês, ou R$ 10.470.
 
 Os US$ 3.372 depositados durante 24 anos somam cerca de US$ 971 mil. O resto do US$ 1,61 milhão vem da hipótese de 4% ao ano acima da inflação, em dólar. Essa hipótese é do simulador e não promete rendimento. O bloco abaixo mostra cada passo.
 

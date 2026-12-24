@@ -126,7 +126,7 @@ fonte: Simulador do Projeto 2050, com 4% ao ano acima da inflação, em dólar, 
 fonte_url: https://www.projeto2050.com/#simulador
 ```
 
-A moeda e o país do que já existe são assunto da [consultoria de planejamento patrimonial](/consultoria-global/) do Tiago.
+A [consultoria de planejamento patrimonial](/consultoria-global/) do Tiago trata da moeda e do país do que você já tem.
 
 ## Em que casos essa conta deixa de valer?
 

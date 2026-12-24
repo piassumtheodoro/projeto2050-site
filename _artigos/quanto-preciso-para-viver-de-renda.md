@@ -94,7 +94,7 @@ A vida que custa R$ 10.000 por mês no Brasil pede US$ 347.791 se for levada ao 
 
 ## Quanto guardar por mês para viver de renda?
 
-Partindo do zero e com 24 anos pela frente, de 2026 a 2050, quem fica no Brasil e quer a vida de R$ 20.000 por mês chega aos US$ 925.926 guardando cerca de US$ 1.939 por mês, ou R$ 10.470 no câmbio de referência. Quem leva essa vida ao Paraguai chega ao patrimônio dele, menor, guardando cerca de US$ 1.457 por mês, ou R$ 7.870. O cálculo parte da hipótese de 4% ao ano acima da inflação, em dólar, e o bloco abaixo mostra cada passo para o Paraguai.
+Partindo do zero e num prazo de 24 anos, de 2026 a 2050, quem fica no Brasil e quer a vida de R$ 20.000 por mês chega aos US$ 925.926 guardando cerca de US$ 1.939 por mês, ou R$ 10.470 no câmbio de referência. Quem leva essa vida ao Paraguai chega ao patrimônio dele, menor, guardando cerca de US$ 1.457 por mês, ou R$ 7.870. O cálculo parte da hipótese de 4% ao ano acima da inflação, em dólar, e o bloco abaixo mostra cada passo para o Paraguai.
 
 ```conta
 destino: PRY

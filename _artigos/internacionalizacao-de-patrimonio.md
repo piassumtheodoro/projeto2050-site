@@ -117,7 +117,7 @@ fonte_url: https://www.projeto2050.com/#simulador
 
 Os níveis de preços são de 2024, do Banco Mundial, com base no Programa de Comparação Internacional de 2021, na série aberta do [Our World in Data](https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us). O câmbio de referência do simulador, R$ 5,40, a retirada de 0,4% ao mês e os 4% ao ano acima da inflação são hipóteses do simulador, escolhidas para a conta. Nenhuma é promessa de retorno, e o texto não diz que algum ativo renda os 4%.
 
-Para formar esse patrimônio partindo do zero, com 24 anos pela frente, de 2026 a 2050, a conta do simulador dá cerca de US$ 2.729 por mês, ou R$ 14.740 no câmbio de referência, na hipótese de 4% ao ano acima da inflação, em dólar.
+Para formar esse patrimônio partindo do zero, num prazo de 24 anos, de 2026 a 2050, a conta do simulador dá cerca de US$ 2.729 por mês, ou R$ 14.740 no câmbio de referência, na hipótese de 4% ao ano acima da inflação, em dólar.
 
 ```tabela
 legenda: Quanto guardar por mês para chegar a US$ 1.303.213, partindo do zero

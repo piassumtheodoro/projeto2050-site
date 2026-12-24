@@ -106,7 +106,7 @@ fonte_url: https://www.projeto2050.com/#simulador
 
 A retirada de 0,4% ao mês é a parcela do patrimônio que o simulador tira a cada mês para pagar a renda. Ela não é rendimento nem taxa de produto algum, e o rendimento de verdade, o juro de um título ou o dividendo de uma empresa, pode variar de ano para ano. O câmbio de referência, R$ 5,40, também é hipótese do simulador, e não a cotação do dia. Por isso o resultado vale se as hipóteses valerem, e não prevê o que vai acontecer.
 
-Partindo do zero, com 24 anos pela frente, de 2026 a 2050, a conta do simulador dá cerca de US$ 524 por mês para juntar os US$ 250.000, ou R$ 2.830 no câmbio de referência. Esse cálculo usa a hipótese de 4% ao ano acima da inflação, em dólar, para o dinheiro guardado crescer. Ela só entra na conta de quanto guardar, e não é rendimento de produto nenhum. O simulador pede o gasto em reais no Brasil e o converte pelo poder de compra, e não pelo câmbio, com R$ 2,49 gastos no Brasil comprando o que US$ 1 compra nos Estados Unidos, pela média nacional. No bloco abaixo, os US$ 1.000 por mês nos Estados Unidos entram como R$ 2.490.
+Partindo do zero, num prazo de 24 anos, de 2026 a 2050, a conta do simulador dá cerca de US$ 524 por mês para juntar os US$ 250.000, ou R$ 2.830 no câmbio de referência. Esse cálculo usa a hipótese de 4% ao ano acima da inflação, em dólar, para o dinheiro guardado crescer. Ela só entra na conta de quanto guardar, e não é rendimento de produto nenhum. O simulador pede o gasto em reais no Brasil e o converte pelo poder de compra, e não pelo câmbio, com R$ 2,49 gastos no Brasil comprando o que US$ 1 compra nos Estados Unidos, pela média nacional. No bloco abaixo, os US$ 1.000 por mês nos Estados Unidos entram como R$ 2.490.
 
 ```conta
 destino: USA

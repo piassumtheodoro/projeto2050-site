@@ -16,7 +16,7 @@ perguntas:
   - pergunta: Quanto patrimônio paga, no Canadá, a vida que custa R$ 20 mil por mês no Brasil?
     resposta: A vida que custa R$ 20.000 por mês no Brasil, levada ao Canadá, pede US$ 1.687.149, ou cerca de R$ 9,11 milhões no câmbio de referência do simulador, R$ 5,40, com retirada de 0,4% do patrimônio por mês. É 82% a mais do que o mesmo padrão de vida pede no Brasil, pela média nacional de preços dos dois países.
   - pergunta: Quanto guardar por mês para formar o patrimônio de US$ 1.687.149?
-    resposta: Partindo do zero, com 24 anos pela frente, de 2026 a 2050, e com a hipótese de 4% ao ano acima da inflação, em dólar, a conta do simulador dá cerca de US$ 3.533 por mês, ou R$ 19.080 no câmbio de referência de R$ 5,40, para a vida que custa R$ 20.000 por mês no Brasil, levada ao Canadá. No Brasil, para chegar a US$ 925.926, são cerca de US$ 1.939, ou R$ 10.470.
+    resposta: Partindo do zero, num prazo de 24 anos, de 2026 a 2050, e com a hipótese de 4% ao ano acima da inflação, em dólar, a conta do simulador dá cerca de US$ 3.533 por mês, ou R$ 19.080 no câmbio de referência de R$ 5,40, para a vida que custa R$ 20.000 por mês no Brasil, levada ao Canadá. No Brasil, para chegar a US$ 925.926, são cerca de US$ 1.939, ou R$ 10.470.
   - pergunta: O simulador faz a conta em dólar canadense?
     resposta: Não. O simulador faz a conta em dólar dos Estados Unidos, a mesma moeda para os 65 destinos, e o resultado mostra quanto a vida pesa em dólar americano. O gasto no Canadá é pago em dólar canadense, que a conta não calcula.
   - pergunta: O rendimento de aplicação no exterior entra na declaração do imposto de renda?
@@ -99,7 +99,7 @@ Há um limite nessa conta. O simulador mede em dólar dos Estados Unidos o que a
 
 ## Quanto guardar por mês para formar esse patrimônio?
 
-Partindo do zero e com 24 anos pela frente, de 2026 a 2050, a conta do simulador dá, para quem fica no Brasil, cerca de US$ 1.939 por mês, ou R$ 10.470 no câmbio de referência, para chegar aos US$ 925.926. Para quem leva o mesmo padrão de vida ao Canadá, dá cerca de US$ 3.533 por mês, ou R$ 19.080, para chegar aos US$ 1.687.149. O cálculo parte da hipótese de 4% ao ano acima da inflação, em dólar, e o texto não indica onde aplicar para chegar a ela. Se o dinheiro render menos, o valor de cada mês é maior.
+Partindo do zero e num prazo de 24 anos, de 2026 a 2050, a conta do simulador dá, para quem fica no Brasil, cerca de US$ 1.939 por mês, ou R$ 10.470 no câmbio de referência, para chegar aos US$ 925.926. Para quem leva o mesmo padrão de vida ao Canadá, dá cerca de US$ 3.533 por mês, ou R$ 19.080, para chegar aos US$ 1.687.149. O cálculo parte da hipótese de 4% ao ano acima da inflação, em dólar, e o texto não indica onde aplicar para chegar a ela. Se o dinheiro render menos, o valor de cada mês é maior.
 
 ```tabela
 legenda: Quanto guardar por mês para chegar a US$ 1.687.149, partindo do zero, com a vida de R$ 20.000 por mês no Brasil levada ao Canadá
