@@ -174,15 +174,15 @@ t('sem history no navegador a página carrega e indicado_por segue no envio', ()
 console.log('\n=== a medição do GA4 (js/medicao.js) ===');
 const SUJO = 'https://www.projeto2050.com/?utm_source=x&ref_lead=ABC12345&nome=Fulano#sim';
 function medicao({ url = SUJO, referrer = 'https://www.projeto2050.com/?ref_lead=ABC12345', semOcioso = false } = {}) {
-  const scripts = [], ouvintes = {}, ociosos = [], timers = [];
+  const scripts = [], ouvintes = {}, ociosos = [], prazos = [], timers = [];
   const sandbox = { URL, URLSearchParams, location: { href: url, hostname: new URL(url).hostname }, document: { referrer, createElement: () => ({}), head: { appendChild: s => scripts.push(s) } },
     addEventListener: (tipo, f) => { ouvintes[tipo] = f; }, setTimeout: f => timers.push(f) };
-  if (!semOcioso) sandbox.requestIdleCallback = f => ociosos.push(f);
+  if (!semOcioso) sandbox.requestIdleCallback = (f, o) => { ociosos.push(f); prazos.push(o && o.timeout); };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(fonte('js/medicao.js'), sandbox, { filename: 'js/medicao.js' });
   const fila = () => (sandbox.dataLayer || []).map(a => [...a]);
-  return { w: sandbox, scripts, ouvintes, ociosos, timers, fila, eventos: () => fila().filter(a => a[0] === 'event').map(a => a.slice(1)) };
+  return { w: sandbox, scripts, ouvintes, ociosos, prazos, timers, fila, eventos: () => fila().filter(a => a[0] === 'event').map(a => a.slice(1)) };
 }
 const ajustes = m => (m.fila().find(a => a[0] === 'set') || [])[1] || {};
 
@@ -216,12 +216,12 @@ t('fora de projeto2050.com (local, prévia) nada vai para a fila e nenhum script
     const m = medicao({ url });
     return m.w.dataLayer === undefined && m.w.gtag === undefined && m.w.medir === undefined && !m.ouvintes.load && m.scripts.length === 0;
   }));
-t('o gtag.js só é pedido depois do load, num momento ocioso', () => {
+t('o gtag.js só é pedido depois do load, num momento ocioso, com prazo de 2 s (aparelho que nunca fica ocioso também conta)', () => {
   const m = medicao(), antes = m.scripts.length;
   m.ouvintes.load();
   const noLoad = m.scripts.length;
   m.ociosos.forEach(f => f());
-  return antes === 0 && noLoad === 0 && m.scripts.length === 1 && m.scripts[0].src === 'https://www.googletagmanager.com/gtag/js?id=G-FRLXTSDM2T' && m.scripts[0].async === true;
+  return antes === 0 && noLoad === 0 && m.prazos.join() === '2000' && m.scripts.length === 1 && m.scripts[0].src === 'https://www.googletagmanager.com/gtag/js?id=G-FRLXTSDM2T' && m.scripts[0].async === true;
 });
 t('sem requestIdleCallback, o setTimeout pede o gtag.js depois do load', () => {
   const m = medicao({ semOcioso: true }), antes = m.timers.length + m.scripts.length;
