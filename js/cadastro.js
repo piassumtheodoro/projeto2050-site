@@ -34,7 +34,8 @@ function gravar(k, v, tipo){ try{ loja(tipo).setItem(k, JSON.stringify(v)); }cat
 const leadSalvo = ler("p2050_lead") || {};
 // Aceites: a lista dos textos que a pessoa marcou, na ordem, sem repetição. O formato anterior guardava um só (aceiteTexto); contato de antes do texto (aceite: true) fica sem aceite e marca de novo.
 const aceitesDe = c => Array.isArray(c.aceites) ? c.aceites : c.aceiteTexto ? [c.aceiteTexto] : [];
-const comAceite = (lista, texto) => lista.includes(texto) ? lista : [...lista, texto];
+// um texto por formulário (o começo da frase diz qual): o novo toma o lugar do antigo, senão o registro passa dos 500 caracteres que o receptor guarda
+const comAceite = (lista, texto) => [...new Map([...lista, texto].map(t => [t.slice(0, 20), t])).values()];
 const contato = Object.assign({}, leadSalvo.contato);   // nunca se troca o objeto: quem o recebe de Cadastro.contato vê as mudanças
 contato.aceites = aceitesDe(contato);
 let leadId = leadSalvo.id || null;

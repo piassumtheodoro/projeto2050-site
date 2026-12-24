@@ -560,6 +560,12 @@ t('A3', '3.15 o receptor corta consentimento_texto em 500 caracteres: os textos 
   const todos = [...cadastro.matchAll(/const (TEXTO_ACEITE\w*) = "([^"]*)";/g)].map(m => m[2]);
   return todos.length >= 2 && todos.join(' | ').length <= 500;
 });
+t('A3', '3.15 quem já tinha aceitado versões antigas: o texto novo toma o lugar do antigo do mesmo formulário, e o registro cabe nos 500', () => {
+  const planoVelho = 'Aceito receber meu plano e conteúdos do Projeto 2050 por e-mail e WhatsApp. Posso sair quando quiser.';
+  const consVelho = 'Aceito ser contatado pela equipe do Tiago Piassum e pelo time da Rivool por e-mail e WhatsApp sobre a Consultoria Global. Posso sair quando quiser.';
+  const r = comAceite([planoVelho, TEXTO_ACEITE, consVelho], TEXTO_ACEITE_CONS), so = comAceite([planoVelho], TEXTO_ACEITE_CONS);
+  return JSON.stringify(r) === JSON.stringify([TEXTO_ACEITE, TEXTO_ACEITE_CONS]) && r.join(' | ').length <= 500 && JSON.stringify(so) === JSON.stringify([planoVelho, TEXTO_ACEITE_CONS]);
+});
 t('A3', '3.15 o aceite guardado: lista sem repetição, gravada por formulário; contato do formato anterior migra; aceite: true sem texto não vale', () => {
   const ligar = [...codigoDoFormulario.matchAll(/ligarForm\("([clk])-", \{([^}]*?)(?:, extra:[^}]*)?\}, async/g)];
   const textos = Object.fromEntries(ligar.map(m => [m[1], (m[2].match(/texto: (\w+)/) || [])[1]]));

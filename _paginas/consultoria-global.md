@@ -21,11 +21,11 @@ perguntas:
   - pergunta: O que é a Consultoria Global?
     resposta: A Consultoria Global é a consultoria de planejamento patrimonial internacional de Tiago Piassum, feita pela 2050 Wealth, para o empresário ou o investidor com patrimônio a partir de R$ 1 milhão. Ela trata juntas quatro decisões, a moeda, o patrimônio fora do Brasil, a holding ou a carteira no seu nome e a sucessão, até chegar a um plano só. O blog explica [como fazer planejamento patrimonial em mais de uma moeda](/blog/como-fazer-planejamento-patrimonial/).
   - pergunta: O que entra na carteira no seu nome, no lugar da holding?
-    resposta: A carteira no seu nome reúne os ativos sem uma empresa no meio. Na Rivool, da qual o Tiago é CEO, uma conta só, no seu nome, recebe por Pix e reúne [dólar digital](/blog/o-que-e-dolar-digital/), que acompanha o valor do dólar, renda em dólar com rendimento variável e mais de 400 ações e ETFs americanos [tokenizados](/blog/o-que-e-tokenizacao-de-ativos/), que acompanham o preço de cada um. O patrimônio fica em [autocustódia](/blog/o-que-e-autocustodia/), e só você assina cada transação. Ativos digitais têm risco, inclusive de perda do valor aplicado.
+    resposta: A carteira no seu nome reúne os ativos sem uma empresa no meio. Na Rivool, da qual o Tiago é CEO, uma conta só, no seu nome, recebe por Pix e reúne [dólar digital](/blog/o-que-e-dolar-digital/), que acompanha o valor do dólar, renda em dólar com rendimento variável e mais de 400 ações e ETFs americanos [tokenizados](/blog/o-que-e-tokenizacao-de-ativos/), ativos digitais que acompanham o preço de cada um. Na [autocustódia](/blog/o-que-e-autocustodia/), só você assina cada transação. Ativos digitais têm risco, inclusive de perda do valor aplicado.
   - pergunta: Ainda vale a pena abrir uma holding no exterior?
     resposta: Depende do caso. Pela Lei 14.754, de 2023, desde 2024 a holding em país de tributação favorecida, ou com menos de 60% da renda vinda de atividade própria, tem o lucro tributado em 15% todo 31 de dezembro, mesmo sem distribuir. Parte do que ela fazia hoje cabe na carteira no seu nome. Na Consultoria Global, Tiago Piassum compara os dois caminhos para o seu patrimônio.
   - pergunta: Quem entra em contato depois do pedido?
-    resposta: A equipe do Tiago, por WhatsApp ou e-mail, para marcar a primeira conversa com ele, gratuita, de 30 minutos. Você pode sair quando quiser.
+    resposta: A equipe do Tiago chama quem tem o perfil, por WhatsApp ou e-mail, para a primeira conversa com ele, gratuita, de 30 minutos. Você sai da lista quando quiser.
 ---
 
 ```abertura
@@ -92,7 +92,7 @@ A Consultoria Global não é para quem procura recomendação de investimento ou
   texto: Um formulário curto, com o seu contato, a faixa do seu patrimônio e o que você quer resolver.
 - numero: "02"
   nome: Conversa
-  texto: Uma conversa gratuita de 30 minutos com Tiago Piassum sobre o seu perfil e os seus desafios, para os dois verem se a Consultoria Global faz sentido para você. A equipe dele chama quem tem o perfil, por WhatsApp ou e-mail.
+  texto: Uma conversa gratuita de 30 minutos com Tiago Piassum sobre o seu perfil e os seus desafios, para os dois verem se a Consultoria Global faz sentido para você. A equipe dele chama quem tem o perfil.
 - numero: "03"
   nome: O mapa do que você tem
   texto: Você vê o que tem, em que moeda, no nome de quem, e o que falta decidir. É o primeiro de três encontros mensais.
