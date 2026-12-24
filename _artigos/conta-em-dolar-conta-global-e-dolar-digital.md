@@ -67,11 +67,11 @@ Este texto não descreve o que cada banco oferece. Algumas ofertas vendidas no B
 
 ## O que muda na conta no exterior, a conta global?
 
-A conta no exterior, que este artigo chama de conta global e que também se ouve como conta internacional, é a mantida no nome do cliente numa instituição de fora do Brasil. O dinheiro sai do País por uma remessa, o envio ao exterior.
+A conta no exterior, que este artigo chama de conta global e que também se ouve como conta internacional, é a mantida no nome do cliente numa instituição de fora do Brasil. O dinheiro sai do País por uma remessa, o envio ao exterior. Ter conta lá fora é uma forma de [internacionalização de patrimônio](/blog/internacionalizacao-de-patrimonio/).
 
 ### Quanto custa entrar?
 
-O custo tem duas partes, o imposto e a diferença de preço do câmbio, o spread. O imposto é o IOF, que incide sobre câmbio e outras operações. Em novembro de 2026, segundo o [texto compilado do Decreto 6.306](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306compilado.htm), art. 15-B, a remessa com finalidade de investimento paga 1,10% (inciso XXI-A), e as demais remessas de residente ao exterior, quando não isentas, pagam 3,5% (incisos XXI e XXIV). Numa remessa de R$ 100 mil, o imposto é de R$ 1.100 ou de R$ 3.500, uma diferença de R$ 2.400.
+O custo tem duas partes, o imposto e a diferença de preço do câmbio, o spread. O imposto é o IOF, que incide sobre câmbio e outras operações. Em novembro de 2026, segundo o [texto compilado do Decreto 6.306](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306compilado.htm), art. 15-B, a remessa com finalidade de investimento paga 1,10% (inciso XXI-A), e as demais remessas de residente ao exterior, quando não isentas, pagam 3,5% (incisos XXI e XXIV). Numa remessa de R$ 100 mil, o imposto é de R$ 1.100 ou de R$ 3.500, uma diferença de R$ 2.400. O artigo sobre [IOF na compra de dólar](/blog/dolar-digital-paga-iof/) compara a remessa para investir com o dólar em espécie.
 
 O decreto não define finalidade de investimento, e a Receita pode regulamentar o termo (§ 5º), por isso este texto não decide qual das duas alíquotas vale para cada remessa. Na [página com as redações](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm), o decreto traz anotações de que seus efeitos foram suspensos e de uma ação no Supremo. Segundo a [notícia do STF de 16/07/2025](https://noticias.stf.jus.br/postsnoticias/stf-restabelece-parcialmente-decreto-que-eleva-aliquotas-do-iof/), um ministro restabeleceu o decreto em parte, e a notícia dizia que essa decisão provisória seria analisada pelo Plenário. Por isso a alíquota pode mudar. O [artigo sobre quanto comprar de dólar por mês](/blog/quanto-comprar-de-dolar-por-mes/) mostra esse custo em cada compra.
 
@@ -97,7 +97,7 @@ A norma manda a plataforma avisar de forma explícita que o ativo não tem cober
 
 No imposto de renda, as [Perguntas e Respostas da Receita](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirpf/p-r-irpf-2026-v1-00-2026-04-23.pdf) mandam declarar criptoativos, nome que a Receita usa para esses ativos, na ficha Bens e Direitos da declaração quando o valor de aquisição de cada tipo é de R$ 5.000 ou mais, e as stablecoins têm o código 03 dessa ficha (pergunta 473). O ativo guardado ou negociado por instituição no exterior é considerado localizado no exterior. Na autocustódia, a residência de quem declara define se o ativo está localizado no Brasil ou no exterior.
 
-Este texto não decide o enquadramento dos ativos virtuais, que a Lei 14.754 deixa para a Receita (art. 3º, § 3º), nem onde fica o saldo em dólar digital comprado por uma plataforma. Se essa compra paga IOF é a pergunta do [artigo sobre IOF e dólar digital](/blog/dolar-digital-paga-iof/).
+Este texto não decide o enquadramento dos ativos virtuais, que a Lei 14.754 deixa para a Receita (art. 3º, § 3º), nem onde fica o saldo em dólar digital comprado por uma plataforma. Se essa compra paga IOF é a pergunta do artigo sobre IOF e dólar digital.
 
 ## Como é o dólar digital da Rivool?
 

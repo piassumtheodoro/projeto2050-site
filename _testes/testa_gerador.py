@@ -374,6 +374,15 @@ class Quinze(Base):
         self.assertEqual(h.count('<h1'), 1)
         self.assertNotIn('class="rel"', h, 'um só artigo não tem "Continue lendo"')
 
+    def test_15_1_01b_capa_de_640_no_celular_sem_prioridade(self):
+        _, h = self.gerado()
+        capa = re.search(r'<figure class="capa">.*?</figure>', h).group(0)
+        self.assertIn('<picture><source media="(max-width:640px)" srcset="/img/blog/%s-640.jpg"><img src="/img/blog/%s.jpg"' % (SLUG, SLUG), capa)
+        self.assertIn('decoding="async"', capa)
+        self.assertNotIn('fetchpriority', capa)
+        self.assertIn('<meta property="og:image" content="https://www.projeto2050.com/img/blog/%s.jpg">' % SLUG, h)
+        self.assertIn('"url":"https://www.projeto2050.com/img/blog/%s.jpg"' % SLUG, h.replace('": ', '":'))
+
     def test_15_1_02_bloco_de_conta_do_exemplo(self):
         """Os esperados são constantes, iguais às do conta_simulador.py (PRT, R$ 20.000, 24 anos); arredondamento meio para cima."""
         _, h = self.gerado()
@@ -450,7 +459,7 @@ class Quinze(Base):
         idx0 = sha(r.raiz / 'index.html')
         self.assertEqual(r.gerar().recusas, [])
         def arvore():
-            return {str(p.relative_to(r.raiz)): sha(p) for p in sorted(r.raiz.rglob('*')) if p.is_file() and ('blog' in p.parts[len(r.raiz.parts):] or p.name == 'sitemap.xml')}
+            return {str(p.relative_to(r.raiz)): sha(p) for p in sorted(r.raiz.rglob('*')) if p.is_file() and ('blog' in p.parts[len(r.raiz.parts):] or p.name in ('sitemap.xml', 'llms.txt'))}
         a = arvore()
         self.assertGreater(len(a), 5)
         self.assertEqual(r.gerar().recusas, [])
@@ -459,14 +468,33 @@ class Quinze(Base):
         for rel in ('robots.txt', '404.html'):
             self.assertFalse(r.existe(rel), 'o gerador não escreve ' + rel)
 
-    def test_15_1_04b_o_gerador_so_escreve_em_blog_e_no_sitemap(self):
+    def test_15_1_04b_o_gerador_so_escreve_em_blog_no_sitemap_e_no_llms(self):
         r = self.repo()
         antes = {str(p.relative_to(r.raiz)): sha(p) for p in r.raiz.rglob('*') if p.is_file()}
         self.assertEqual(r.gerar().recusas, [])
         depois = {str(p.relative_to(r.raiz)): sha(p) for p in r.raiz.rglob('*') if p.is_file()}
         mudou = {k for k in depois if k not in antes or antes[k] != depois[k]}
-        self.assertTrue(all(k.replace('\\', '/').startswith('blog/') or k == 'sitemap.xml' for k in mudou), mudou)
+        self.assertTrue(all(k.replace('\\', '/').startswith('blog/') or k in ('sitemap.xml', 'llms.txt') for k in mudou), mudou)
         self.assertEqual({k for k in antes if k not in depois}, set())
+
+    def test_15_1_04c_llms_txt_leva_os_enderecos_do_mapa_do_site(self):
+        r = self.repo(artigos=False)
+        for pasta in ('_artigos', '_paginas', 'img/blog'):
+            shutil.copytree(RAIZ / pasta, r.raiz / pasta, dirs_exist_ok=True)
+        self.assertEqual(r.gerar().recusas, [])
+        dados = (r.raiz / 'llms.txt').read_bytes()
+        txt = dados.decode('utf-8')
+        sitemap = SITE + '/sitemap.xml'
+        self.assertIn(sitemap, txt)
+        self.assertEqual(set(re.findall(r'https?://[^\s)]+', txt)) - {sitemap}, set(re.findall(r'<loc>([^<]*)</loc>', r.le('sitemap.xml'))))
+        for f in (RAIZ / '_artigos').glob('*.md'):
+            titulo = re.search(r'(?m)^titulo: (.+)$', f.read_text(encoding='utf-8')).group(1).strip()
+            self.assertIn('- [%s](%s/blog/%s/): ' % (titulo, SITE, f.stem), txt)
+        paginas = [s for s in re.findall(r'\]\(%s/([a-z0-9-]+)/\)' % re.escape(SITE), txt) if (RAIZ / '_paginas' / (s + '.md')).is_file()]
+        self.assertEqual(paginas[0], 'consultoria-global')
+        self.assertNotIn('\u2014', txt)
+        self.assertEqual(r.gerar().recusas, [])
+        self.assertEqual((r.raiz / 'llms.txt').read_bytes(), dados)
 
     def test_15_1_05_dados_estruturados(self):
         r = self.repo()
@@ -545,7 +573,7 @@ class Quinze(Base):
         self.assertNotIn('empresa de tecnologia que oferece conta em dólar', h)
         self.assertEqual(h.count(TRANSPARENCIA), 1, 'com o bloco rivool a frase não se repete no bloco do autor')
         self.assertIn('Tiago Piassum é economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais.', h)
-        self.assertIn('Fundou a Marco Investimentos, assessoria que saiu do zero ao bilhão de custódia em três anos, e é coautor do livro', h)
+        self.assertIn('Fundou a Marco Investimentos, assessoria que saiu do zero ao bilhão de custódia em três anos, e é autor do livro', h)
 
     def test_15_1_07b_conta_global_vazia(self):
         r = self.repo(index=lambda t: re.sub(r'CONTA_GLOBAL_URL: "[^"]*"', 'CONTA_GLOBAL_URL: ""', t))
@@ -747,7 +775,7 @@ class Quinze(Base):
         self.assertEqual(r.gerar().recusas, [])
         h0 = r.le('blog/%s/index.html' % SLUG)
         self.assertNotIn('livro.exemplo', h0)
-        self.assertIn('coautor do livro Declare Independência.', h0)
+        self.assertIn('autor do livro Declare Independência.', h0)
         self.assertNotIn('Política de privacidade', h0)
 
     def test_15_1_12_zero_artigos_nao_ha_blog(self):
@@ -790,7 +818,8 @@ class Quinze(Base):
         self.assertEqual(feitos, existentes)
         for rel in sorted(feitos):
             self.assertEqual(sha(r.raiz / rel), sha(RAIZ / rel), 'desatualizado: %s' % rel)
-        self.assertEqual(sha(r.raiz / 'sitemap.xml'), sha(RAIZ / 'sitemap.xml'), 'sitemap.xml desatualizado')
+        for rel in ('sitemap.xml', 'llms.txt'):
+            self.assertEqual(sha(r.raiz / rel), sha(RAIZ / rel), '%s desatualizado' % rel)
 
 
 # ------------------------------------------------------------------------------------------------------------
@@ -1220,7 +1249,7 @@ class Paginas(Base):
                 self.assertIn(esperado, self.recusado(pagina_com(slug), slug, r=r))
 
     def test_15_1_p04c_slug_reservado_e_caixa_do_nome(self):
-        for slug in ('blog', 'sitemap', 'receptor', '404', 'robots', 'cname', 'index'):
+        for slug in ('blog', 'sitemap', 'receptor', '404', 'robots', 'llms', 'cname', 'index'):
             with self.subTest(slug):
                 self.assertIn(E_RESERVADO % slug, self.recusado(pagina_com(slug), slug, r=self.repo()))
         with self.subTest('nome da raiz com outra caixa'):

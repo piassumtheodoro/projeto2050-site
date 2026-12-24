@@ -1,6 +1,6 @@
 ---
 modelo: produto
-titulo: Consultoria de planejamento patrimonial num plano só
+titulo: Consultoria de planejamento patrimonial internacional
 slug: consultoria-global
 trilha: Consultoria Global
 rotulo: Consultoria Global
@@ -10,22 +10,22 @@ selo: Por seleção
 botao: Pedir uma conversa com Tiago Piassum
 colagem: col-mala
 cadastro: consultoria
-descricao: Moeda, patrimônio fora do Brasil, holding e sucessão decididos juntos, com Tiago Piassum, na Consultoria Global. Para patrimônio a partir de R$ 1 milhão.
+descricao: Moeda, exterior, holding e sucessão num plano escrito e 12 meses de acompanhamento, com Tiago Piassum. Para patrimônio a partir de R$ 1 milhão.
 publicado: 2026-12-01
-atualizado: 2026-12-04
-mudanca: A página passou a dizer quem é o Tiago Piassum, o que custa adiar cada decisão e para quem a Consultoria Global não é.
+atualizado: 2026-12-24
+mudanca: A página passou a dizer o que você leva em cada um dos três encontros e como o plano é acompanhado até o mês 12.
 revisao: trimestral
 perguntas:
   - pergunta: A Consultoria Global substitui o advogado e o contador?
     resposta: Não. A Consultoria Global organiza as decisões e o plano. O que é jurídico ou tributário se valida com o seu advogado e o seu contador.
   - pergunta: O que é a Consultoria Global?
-    resposta: A Consultoria Global é a consultoria de planejamento patrimonial de Tiago Piassum, feita pela 2050 Wealth, para o empresário ou o investidor com patrimônio a partir de R$ 1 milhão. Ela trata juntas quatro decisões, a moeda, o patrimônio fora do Brasil, a holding ou a carteira no seu nome e a sucessão, até chegar a um plano só. O blog explica [como fazer planejamento patrimonial em mais de uma moeda](/blog/como-fazer-planejamento-patrimonial/).
+    resposta: A Consultoria Global é a consultoria de planejamento patrimonial internacional de Tiago Piassum, feita pela 2050 Wealth, para o empresário ou o investidor com patrimônio a partir de R$ 1 milhão. Ela trata juntas quatro decisões, a moeda, o patrimônio fora do Brasil, a holding ou a carteira no seu nome e a sucessão, até chegar a um plano só. O blog explica [como fazer planejamento patrimonial em mais de uma moeda](/blog/como-fazer-planejamento-patrimonial/).
   - pergunta: O que entra na carteira no seu nome, no lugar da holding?
-    resposta: A carteira no seu nome são os ativos em seu próprio nome, sem uma empresa no meio. Entre os caminhos novos do mercado estão o [dólar digital](/blog/o-que-e-dolar-digital/), que acompanha o valor do dólar, e os [ativos tokenizados](/blog/o-que-e-tokenizacao-de-ativos/), que acompanham o preço de um ativo real, como uma ação. Os dois são ativos digitais. Na [autocustódia](/blog/o-que-e-autocustodia/), o patrimônio fica no seu nome, e nada sai da conta sem a sua autorização. Ativos digitais têm risco, inclusive de perda do valor aplicado.
+    resposta: A carteira no seu nome reúne os ativos sem uma empresa no meio, como uma conta com investimentos num banco ou numa corretora no exterior. Entre os caminhos novos do mercado estão o [dólar digital](/blog/o-que-e-dolar-digital/), que acompanha o valor do dólar, e os [ativos tokenizados](/blog/o-que-e-tokenizacao-de-ativos/), que acompanham o preço de um ativo real, como uma ação. Os dois são ativos digitais. Na [autocustódia](/blog/o-que-e-autocustodia/), o patrimônio fica no seu nome, e só você assina cada transação. Ativos digitais têm risco, inclusive de perda do valor aplicado.
   - pergunta: Ainda vale a pena abrir uma holding no exterior?
     resposta: Depende do caso. Pela Lei 14.754, de 2023, desde 2024 a holding em país de tributação favorecida, ou com menos de 60% da renda vinda de atividade própria, tem o lucro tributado em 15% todo 31 de dezembro, mesmo sem distribuir. Parte do que ela fazia hoje cabe na carteira no seu nome. Na Consultoria Global, Tiago Piassum compara os dois caminhos para o seu patrimônio.
   - pergunta: Quem entra em contato depois do pedido?
-    resposta: A equipe de Tiago Piassum e o time da Rivool, por e-mail e WhatsApp, sobre a Consultoria Global. Você pode sair quando quiser. Tiago Piassum é CEO da Rivool.
+    resposta: A conversa é com Tiago Piassum. O contato por e-mail e WhatsApp vem da equipe dele e do time da Rivool, da qual ele é CEO. Você pode sair quando quiser.
 ---
 
 ```abertura
@@ -54,6 +54,8 @@ Quem já fez a conta no [simulador gratuito do Projeto 2050](/#sim), que calcula
 ## Quatro decisões, | um plano só
 
 Uma decisão puxa a outra. A holding no exterior, por exemplo, servia ao mesmo tempo para adiar o imposto e para afastar da herança o imposto americano, e por isso ter ou não a holding e organizar a sucessão andam juntos. Na Consultoria Global, Tiago Piassum trata as quatro decisões juntas com você, até chegar a um plano só.
+
+Com o plano na mão, você executa com o banco, a corretora e os prestadores que escolher, e o dinheiro continua nas suas contas.
 
 ```pontos
 - rotulo: Moeda
@@ -90,13 +92,22 @@ A Consultoria Global não é para quem procura recomendação de investimento ou
   texto: Um formulário curto, com o seu contato, a faixa do seu patrimônio e o que você quer resolver.
 - numero: "02"
   nome: Conversa
-  texto: Uma conversa individual com Tiago Piassum sobre o seu perfil e os seus desafios, para os dois verem se a Consultoria Global faz sentido para você. Quem tem o perfil é chamado para essa conversa pelo WhatsApp ou pelo e-mail informado.
+  texto: Uma conversa individual com Tiago Piassum sobre o seu perfil e os seus desafios, para os dois verem se a Consultoria Global faz sentido para você. Quem tem o perfil é chamado para ela por WhatsApp ou e-mail.
 - numero: "03"
-  nome: Encontros
-  texto: Encontros sobre organização financeira e sobre as decisões de maior impacto, moeda, país, estrutura e sucessão. Ao fim, você chega a um plano só, em mais de uma moeda, até 2050.
+  nome: O mapa do que você tem
+  texto: Você vê o que tem, em que moeda, no nome de quem, e o que falta decidir. É o primeiro de três encontros mensais.
+- numero: "04"
+  nome: O plano por escrito
+  texto: No segundo encontro, você recebe o plano em mais de uma moeda, de hoje até 2050, pronto para o advogado e o contador validarem.
+- numero: "05"
+  nome: Quem faz o quê, e até quando
+  texto: No terceiro encontro, cada passo ganha um responsável e um prazo.
+- numero: "06"
+  nome: Um ano de acompanhamento
+  texto: Três acompanhamentos, nos meses 6, 9 e 12, atualizam o plano.
 ```
 
 ```cadastro
-frase: Uma conversa individual com Tiago Piassum sobre o seu perfil e os seus desafios é o jeito de saber se a Consultoria Global faz sentido para o seu caso.
+frase: A conversa individual com Tiago Piassum mostra se a Consultoria Global faz sentido para você.
 aviso: Conteúdo educativo. Não é recomendação de investimento, não promete retorno e não substitui consultoria regulada.
 ```

@@ -4,12 +4,15 @@ slug: o-que-e-tokenizacao-de-ativos
 categoria: dolar-digital-e-ativos-tokenizados
 tipo: pergunta
 resumo: Veja o que acontece com o ativo original, em que a tokenização difere de uma criptomoeda e que piloto de testes a CVM abriu em 2026.
-resposta: Neste texto, tokenização é o registro, numa rede digital, do direito sobre um ativo que já existe, como uma ação ou um imóvel, na forma de um token, um registro digital de valor. O que o token dá depende do direito que representa, e a CVM, regulador do mercado de capitais, olha esse direito para dizer se é valor mobiliário.
+resposta: Tokenização é o registro, numa rede digital, do direito sobre um ativo que já existe, na forma de um token, um registro digital de valor. O que o token dá depende do direito que representa, e a CVM, regulador do mercado de capitais, olha esse direito para dizer se é valor mobiliário.
 publicado: 2026-11-30
-atualizado: 2026-11-30
+atualizado: 2026-12-24
+mudanca: A resposta curta vai direto à definição, e entrou uma pergunta sobre ativos tokenizados.
 revisao: trimestral
 capa_alt: Casa de madeira em miniatura com etiqueta, em preto e branco sobre papel pardo, com a palavra Token, ilustrando a tokenização
 perguntas:
+  - pergunta: O que são ativos tokenizados?
+    resposta: São tokens que representam, numa rede digital, o direito sobre um ativo que já existe, como um imóvel.
   - pergunta: O que acontece com o ativo original na tokenização?
     resposta: No modelo do BIS, o Banco de Compensações Internacionais, o ativo original fica travado no registro tradicional e sustenta os tokens. Não é regra para todo token.
   - pergunta: A CVM precisa aprovar a tokenização?

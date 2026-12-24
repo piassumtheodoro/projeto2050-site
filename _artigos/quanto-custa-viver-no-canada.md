@@ -16,7 +16,7 @@ perguntas:
   - pergunta: O custo de vida no Canadá é mais alto do que no Brasil?
     resposta: Em média, sim. O nível de preços mede quanto custam, em dólares, os mesmos bens e serviços em cada país, com os Estados Unidos valendo 1. Em 2024, pelo Banco Mundial, na série aberta do Our World in Data, ele é 0,8402 no Canadá e 0,4616 no Brasil, cerca de 82% a mais no Canadá, numa média em que a vida de cada pessoa pode custar mais ou menos.
   - pergunta: Quanto guardar por mês para pagar no Canadá a vida que custa R$ 20 mil no Brasil?
-    resposta: Na conta do simulador, partindo do zero e com 24 anos pela frente, de 2026 a 2050, a vida que custa R$ 20.000 por mês no Brasil, levada ao Canadá, pede guardar cerca de US$ 3.533 por mês, ou R$ 19.080 no câmbio de referência do simulador, R$ 5,40. A hipótese de 4% ao ano acima da inflação, em dólar, é do simulador e não promete rendimento.
+    resposta: Na conta do simulador, partindo do zero e num prazo de 24 anos, de 2026 a 2050, a vida que custa R$ 20.000 por mês no Brasil, levada ao Canadá, pede guardar cerca de US$ 3.533 por mês, ou R$ 19.080 no câmbio de referência do simulador, R$ 5,40. A hipótese de 4% ao ano acima da inflação, em dólar, é do simulador e não promete rendimento.
   - pergunta: A conta do simulador sai em dólar canadense?
     resposta: Não. O simulador do Projeto 2050 faz a conta em dólar dos Estados Unidos, a moeda comum aos 65 destinos, e devolve o resultado em reais, no câmbio de referência de R$ 5,40. O gasto no Canadá é pago em dólar canadense, que a conta não calcula.
 fontes:
@@ -85,7 +85,7 @@ A conta de dois passos tem um segundo caminho para o 82%, o dos níveis de preç
 
 Pela regra de retirada do simulador, o patrimônio paga o custo mensal tirando 0,4% dele a cada mês. Os US$ 6.749 por mês, divididos por 0,4%, fecham em cerca de US$ 1,69 milhão, e a conta sem arredondar o custo dá US$ 1.687.149, cerca de R$ 9,11 milhões.
 
-Partindo do zero, sem patrimônio hoje, e com 24 anos pela frente, de 2026 a 2050, a vida que custa R$ 20.000 por mês no Brasil, levada ao Canadá, pede guardar cerca de US$ 3.533 por mês, ou R$ 19.080 no câmbio de referência. No Brasil, a mesma vida pede cerca de US$ 1.939 por mês, ou R$ 10.470. Na conta do simulador, guardar US$ 3.533 por mês durante 24 anos, com a hipótese de 4% ao ano acima da inflação, em dólar, chega a cerca de US$ 1,69 milhão, porque nessa hipótese o que já foi guardado também rende. Ela é do simulador e não promete rendimento. O bloco abaixo mostra cada passo.
+Partindo do zero, sem patrimônio hoje, e num prazo de 24 anos, de 2026 a 2050, a vida que custa R$ 20.000 por mês no Brasil, levada ao Canadá, pede guardar cerca de US$ 3.533 por mês, ou R$ 19.080 no câmbio de referência. No Brasil, a mesma vida pede cerca de US$ 1.939 por mês, ou R$ 10.470. Na conta do simulador, guardar US$ 3.533 por mês durante 24 anos, com a hipótese de 4% ao ano acima da inflação, em dólar, chega a cerca de US$ 1,69 milhão, porque nessa hipótese o que já foi guardado também rende. Ela é do simulador e não promete rendimento. O bloco abaixo mostra cada passo.
 
 ```conta
 destino: CAN
@@ -119,7 +119,7 @@ O número é uma média nacional, e a vida de cada pessoa raramente é a média.
 
 O nível de preços mede a cesta da economia inteira do país (o PIB, tudo o que ele produz), bem mais ampla que as compras de uma pessoa. Um índice só do consumo das famílias daria um percentual maior que 82% para o Canadá, e outras fontes, que medem outra cesta, dão outros. O próprio [Banco Mundial](https://databank.worldbank.org/metadataglossary/world-development-indicators/series/PA.NUS.PPPC.RF) avisa que o nível de preços não serve para um ranking exato de países e tem limitações para comparar custo de vida. Por isso o número é uma estimativa internacional, e não uma estatística oficial do Canadá ou do Brasil.
 
-Aluguel e supermercado em dólar canadense, cidade por cidade, são o que os guias de intercâmbio dão. Visto, residência e os impostos de cada país ficam fora, e são assunto de advogado e de contador. Salário também fica fora, porque o simulador mede custo, não renda, e para quem vai ganhar salário lá o patrimônio é a conta de quem pagaria a vida só com ele. Para outro destino, a mesma conta está no artigo sobre [custo de vida em Portugal](/blog/quanto-custa-viver-em-portugal/). Se o câmbio, o retorno ou o ritmo de retirada forem outros, o resultado muda, e por isso o simulador serve para comparar cenários, não para prever.
+Aluguel e supermercado em dólar canadense, cidade por cidade, são o que os guias de intercâmbio dão. Visto, residência e os impostos de cada país ficam fora, e são assunto de advogado e de contador. Salário também fica fora, porque o simulador mede custo, não renda, e para quem vai ganhar salário lá o patrimônio é a conta de quem pagaria a vida só com ele. Para outro destino, a mesma conta está no artigo sobre o [custo de vida na Irlanda](/blog/quanto-custa-viver-na-irlanda/). Se o câmbio, o retorno ou o ritmo de retirada forem outros, o resultado muda, e por isso o simulador serve para comparar cenários, não para prever.
 
 ## Como fazer a conta da sua vida?
 

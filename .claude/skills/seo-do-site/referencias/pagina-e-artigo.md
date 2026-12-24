@@ -30,6 +30,8 @@ página de produto ele não confere: quem confere é `scripts/medir.py`. O contr
 - Antes de criar, `grep -h "^titulo:" _artigos/*.md _paginas/*.md`: se a busca já tem página, atualize essa.
 - Fora do recorte do site (não crie): ranking de conta ou de plataforma, comparação de marcas, holding, herança, imposto de herança, offshore, notícia
   ou cotação de câmbio, eleição ou lado político.
+- **A única exceção**: holding, herança e sucessão se tratam só na `/consultoria-global/`, com a validação do advogado e do contador, porque o assunto é
+  deles. Continuam fora dos artigos: ali, só a frase que convida para a Consultoria pode citá-los, sem explicar.
 
 ## 2. O cabeçalho do artigo, campo a campo
 
@@ -71,6 +73,8 @@ Obrigatórios: `modelo: produto`, `titulo` (20 a 60 caracteres, **sem** o sufixo
 
 O corpo tem, nesta ordem, um bloco `abertura`, uma ou mais seções e um bloco `cadastro`; `pontos` e `metodo` entram dentro das seções. `conta`, `acao`, `tabela`, `rivool` e
 `destinos` são recusados. A sintaxe de cada bloco está no LEIA-ME do gerador.
+
+**A página diz o que a pessoa recebe e o que acontece depois do pedido, passo a passo**: quem não sabe o que vem depois do formulário não tem como decidir se o preenche.
 
 **A faixa de tamanho não está no cabeçalho.** O gerador não tem campo para ela, e por isso ela vive aqui e em `scripts/medir.py`: a regra geral é de **200 a 750
 palavras escritas** (abertura, títulos e texto das seções, nome e texto de cada ponto, a frase e o aviso do cadastro e as respostas das perguntas; o cabeçalho e o
@@ -117,10 +121,11 @@ estruturados. O arquivo termina no último bloco.
   `/` (menos a âncora), aponta para página e âncora que existem (E8). O gerador reescreve `/#sim` com a origem
   (`/?utm_source=blog&utm_medium=artigo&utm_campaign=<slug>#sim`). **De 3 a 6 links internos** quando há artigos irmãos, contando o simulador.
 - **Texto do link descreve o destino**. "Saiba mais" e "clique aqui" não servem: o texto âncora é sinal de assunto para o buscador.
+- **O texto do link não repete o título de outra página do site**: o buscador ligaria essas palavras à página errada, e as duas disputariam a mesma busca.
 - **Externo**: só `https://`, e só fonte (norma, órgão, emissor, estudo), no ponto da afirmação. Link para página de cadastro ou venda não é fonte.
 - **O link para a Rivool só entra pelo bloco `rivool`.** Escrever `rivool.finance` fora dele é recusado.
-- **Nenhuma página órfã**: toda página nova precisa de um link de alguma outra (o índice do blog e o "Continue lendo" cuidam dos artigos; página própria
-  precisa de link a partir da inicial, do rodapé ou de um artigo). O menu e o rodapé são da inicial: mexer neles é mexer no `index.html` e, para as páginas geradas, em `_modelos/cabecalho.html` e `_modelos/rodape.html`.
+- **Nenhuma página órfã**: toda página nova, artigo ou não, recebe no mesmo PR pelo menos dois links no texto de outras páginas. O índice, o "Continue lendo",
+  o menu e o rodapé não contam: é o link no meio da frase que diz ao buscador e ao leitor do que a página trata. O menu e o rodapé são da inicial: mexer neles é mexer no `index.html` e, para as páginas geradas, em `_modelos/cabecalho.html` e `_modelos/rodape.html`.
 
 ## 8. Imagens
 
@@ -129,6 +134,8 @@ estruturados. O arquivo termina no último bloco.
   em azul-tinta. **Sem percentual** nem número que se leia como rendimento (a capa circula sozinha). Não repita o objeto e a palavra de um artigo
   vizinho. Gere com `python -X utf8 .claude/skills/seo-do-site/scripts/compor_capa.py col-globo-regua img/blog/<slug>.jpg --palavra "Dólar."` (os
   recortes são os `img/col-*.webp`) e **olhe a imagem**.
+- **No celular (até 640 px de largura) o artigo baixa o `-640.jpg`**, sem prioridade, porque o maior elemento da abertura é o texto. A `og:image` e o dado estruturado
+  continuam no JPG de 1.200 px.
 - **Texto alternativo** (`capa_alt`): descreve a cena e o assunto, não "imagem de". A IA e o leitor de tela usam.
 - **Prévia de compartilhamento da inicial e das páginas** (inclusive as de produto): `img/previa-2.jpg`, 1.200 por 630, com o topo da página inicial. Trocar exige conferir o `og:image:alt`.
 - Imagem do corpo: `/img/blog/<slug>/<nome>.jpg`. Nome sem acento e sem espaço. Não renomeie imagem em uso.

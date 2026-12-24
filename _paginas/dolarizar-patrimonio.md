@@ -5,13 +5,16 @@ trilha: Dolarização
 descricao: O que é dolarizar o patrimônio, por que a conta começa pela vida que você quer pagar e como começar aos poucos, com a posição do Tiago Piassum.
 resposta: Dolarizar o patrimônio é manter parte do que você tem em dólar, em vez de tudo em reais. Não exige morar fora. A conta começa pela vida que você quer pagar, e o simulador mede quanto ela custa em dólar e quanto patrimônio em dólar paga essa vida.
 publicado: 2026-11-30
-atualizado: 2026-11-30
+atualizado: 2026-12-24
+mudanca: Entraram a pergunta sobre como dolarizar o dinheiro que está em reais e um título mais claro para o começo.
 revisao: trimestral
 perguntas:
   - pergunta: Dolarizar o patrimônio é o mesmo que investir no exterior?
     resposta: Não só. Para o Tiago, o assunto vai além dos investimentos e inclui o gasto futuro em dólar, como estudo, moradia e viagem. Investir no exterior é o jeito comum de falar de uma parte da internacionalização do patrimônio, ter parte dele em outro país ou em outra moeda.
   - pergunta: O que o nome conta em dólar inclui?
     resposta: O nome junta três estruturas, a conta em moeda estrangeira no País, a conta no exterior, chamada de conta global, e o dólar digital, um ativo digital que acompanha o valor do dólar. Pelas definições do blog do Projeto 2050, que não são de lei, elas se separam por onde o dinheiro fica, quem o guarda e o que se declara.
+  - pergunta: Como dolarizar o dinheiro que está em reais?
+    resposta: Um caminho é a conta no exterior, chamada de conta global, mantida no nome do cliente numa instituição de fora do Brasil. Outro é o dólar digital, um ativo digital que acompanha o valor do dólar. O método do Tiago é comprar dólar aos poucos, todo mês, uma posição de caráter geral.
   - pergunta: A dolarização do patrimônio depende de prever o câmbio?
     resposta: Não. A conta não tenta prever o câmbio, e ninguém sabe de antemão o mês mais barato. Para o Tiago, o método é comprar dólar aos poucos, todo mês, uma posição dele de caráter geral, e o simulador calcula quanto guardar por mês até a meta.
 fontes: []
@@ -39,9 +42,11 @@ Para o Tiago, 20% do patrimônio em dólar é o mínimo como ponto de partida. O
 
 A moeda em que você vai gastar decide a moeda da meta, e a conta não diz qual moeda rende mais, porque isso depende de um futuro que ninguém conhece. Quem vai gastar em dólar e guarda em reais depende do câmbio, a cotação do dólar em reais, para chegar à meta, e ele pode ajudar ou atrapalhar. Para quem já tem o patrimônio na moeda do gasto, o câmbio, na conta, não muda quanto da meta está coberto, mas o investimento ainda pode cair. O texto [investir em dólar ou em real](/blog/investir-em-dolar-ou-em-real/) mostra o que muda quando o gasto é em dólar e quando é em reais.
 
-## Como começar?
+## Como começar a dolarizar o patrimônio?
 
 Para o Tiago, o método é comprar dólar aos poucos, todo mês. Essa é uma posição dele, de caráter geral, e o simulador calcula quanto guardar por mês até a meta. Ninguém sabe de antemão o mês mais barato, e a conta não tenta prever o câmbio. O texto sobre [quanto comprar de dólar por mês](/blog/quanto-comprar-de-dolar-por-mes/) traz o valor mensal para cada prazo.
+
+Comprar aos poucos resolve o ritmo e deixa em aberto o país, a estrutura e a sucessão. Decididas uma de cada vez, essas escolhas podem puxar para lados diferentes. Para tratar todas juntas, com o Tiago, há a [consultoria de planejamento patrimonial para quem tem a partir de R$ 1 milhão](/consultoria-global/).
 
 ## Por onde o dinheiro vai?
 

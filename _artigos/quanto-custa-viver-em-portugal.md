@@ -16,7 +16,7 @@ perguntas:
   - pergunta: O custo de vida em Portugal é mais alto do que no Brasil?
     resposta: Em média, sim. O nível de preços de 2024 do Banco Mundial, na série aberta do Our World in Data, que mede quanto custam em dólares os mesmos bens e serviços da economia inteira de cada país, o PIB, com os Estados Unidos valendo 1, é 0,5585 em Portugal e 0,4616 no Brasil, cerca de 21% a mais. A vida de cada pessoa pode custar mais ou menos que essa média nacional.
   - pergunta: Quanto guardar por mês para pagar em Portugal a vida que custa R$ 20 mil no Brasil?
-    resposta: Na conta do simulador, partindo do zero e com 24 anos pela frente, de 2026 a 2050, a vida que custa R$ 20.000 por mês no Brasil, levada a Portugal, pede cerca de US$ 2.349 por mês, ou R$ 12.680 no câmbio de referência do simulador, R$ 5,40. A hipótese é de 4% ao ano acima da inflação, em dólar, e não promete rendimento.
+    resposta: Na conta do simulador, partindo do zero e num prazo de 24 anos, de 2026 a 2050, a vida que custa R$ 20.000 por mês no Brasil, levada a Portugal, pede cerca de US$ 2.349 por mês, ou R$ 12.680 no câmbio de referência do simulador, R$ 5,40. A hipótese é de 4% ao ano acima da inflação, em dólar, e não promete rendimento.
   - pergunta: A conta do simulador vale para quem quer morar em Lisboa?
     resposta: Só como ponto de partida. A conta do simulador do Projeto 2050 usa a média nacional de Portugal, e as capitais costumam custar mais do que ela. O aluguel mediano por metro quadrado de contratos novos em Lisboa é bem mais alto do que o do país, segundo o INE, no 2.º trimestre de 2026.
   - pergunta: A conta do simulador sai em euros?
@@ -85,7 +85,7 @@ A origem está no nível de preços de 2024 do [Banco Mundial](https://databank.
 
 Pela regra de retirada do simulador, o patrimônio paga o custo mensal tirando 0,4% dele a cada mês. Os US$ 4.486 por mês, divididos por 0,4%, fecham em cerca de US$ 1,12 milhão, e a conta sem arredondar dá US$ 1.121.486, ou R$ 6,06 milhões. Em Portugal, o patrimônio é US$ 195.560 maior do que os US$ 925.926 da mesma vida no Brasil.
 
-Partindo do zero e com 24 anos pela frente, de 2026 a 2050, a vida que custa R$ 20.000 por mês no Brasil, levada a Portugal, pede cerca de US$ 2.349 por mês, ou R$ 12.680 no câmbio de referência. No Brasil, a mesma vida pede cerca de US$ 1.939 por mês, ou R$ 10.470. Os US$ 2.349 de Portugal, guardados todo mês durante 24 anos e com a hipótese de 4% ao ano acima da inflação, chegam aos US$ 1.121.486. O prazo de 24 anos é o do exemplo, e o simulador aceita outro.
+Partindo do zero e num prazo de 24 anos, de 2026 a 2050, a vida que custa R$ 20.000 por mês no Brasil, levada a Portugal, pede cerca de US$ 2.349 por mês, ou R$ 12.680 no câmbio de referência. No Brasil, a mesma vida pede cerca de US$ 1.939 por mês, ou R$ 10.470. Os US$ 2.349 de Portugal, guardados todo mês durante 24 anos e com a hipótese de 4% ao ano acima da inflação, chegam aos US$ 1.121.486. O prazo de 24 anos é o do exemplo, e o simulador aceita outro.
 
 O cálculo parte da hipótese de 4% ao ano acima da inflação, em dólar. Isso quer dizer que, descontada a alta dos preços, o patrimônio cresceria 4% ao ano, contado em dólar. A hipótese é do simulador e não promete rendimento. O bloco abaixo mostra cada passo.
 

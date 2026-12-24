@@ -93,7 +93,7 @@ Uma IA só recomenda o que reconhece. O site deve dizer **o mesmo** em todo luga
 - **Um cargo só**: CEO da Rivool, descrita como `texto.md` manda, e a mesma frase sobre ela em toda parte. O vínculo com a Rivool é dito, com a frase de
   transparência, antes do link de indicação.
 - **A posição do Tiago é dele**, em terceira pessoa, e aparece como tal ao lado da conta. Isso também protege: o número é de uma pessoa, não da empresa.
-- **Nunca invente credencial, prêmio, cobertura de imprensa nem avaliação**, e nenhum `AggregateRating` ou `Review`. O livro tem coautores, e se escreve assim.
+- **Nunca invente credencial, prêmio, cobertura de imprensa nem avaliação**, e nenhum `AggregateRating` ou `Review`.
 - **Entidade fora do site é trabalho do dono**: bios das redes com o mesmo nome, cargo e link para o site, vídeos com título no formato da busca e o simulador
   na descrição (o YouTube e o Instagram estão entre as fontes que o resumo de IA do Google mais cita), uma página sobre o fundador no site da Rivool linkando para
   este site. Wikipédia e Wikidata só quando houver cobertura independente sobre ele. Não compre link, não troque link em rede, não publique texto de IA em escala.
@@ -125,7 +125,7 @@ os dados estruturados. Número divergente entre duas páginas faz a IA citar uma
 ## 11. O que não fazer
 
 - Repetir a palavra de busca para "otimizar". Piora.
-- Criar `llms.txt`, página de "perguntas para a IA" ou texto escondido para robô.
+- Criar página de "perguntas para a IA" ou texto escondido para robô.
 - Prometer posição, destaque, "ser a primeira resposta da IA", ou número de ganho de tráfego.
 - Texto genérico de IA em escala. Cada página tem dado e texto próprios; 60 versões da mesma frase com o nome do país trocado são conteúdo duplicado.
 - Criar página só para pegar uma busca que o site não consegue responder bem (ranking de conta, notícia de câmbio, assunto de advogado).

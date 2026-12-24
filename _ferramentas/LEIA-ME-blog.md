@@ -1,6 +1,6 @@
 # O gerador do blog do Projeto 2050
 
-Transforma cada artigo em Markdown (`_artigos/<slug>.md`) numa página pronta em `blog/`, cada página própria ou de produto (`_paginas/<slug>.md`) numa página em `/<slug>/`, e escreve o `sitemap.xml`. Este arquivo registra o contrato do gerador: o formato do artigo e da página, o que ele recusa e o que ele escreve.
+Transforma cada artigo em Markdown (`_artigos/<slug>.md`) numa página pronta em `blog/`, cada página própria ou de produto (`_paginas/<slug>.md`) numa página em `/<slug>/`, e escreve o `sitemap.xml` e o `llms.txt`. Este arquivo registra o contrato do gerador: o formato do artigo e da página, o que ele recusa e o que ele escreve.
 
 ## Como rodar
 
@@ -22,7 +22,7 @@ As bibliotecas são Markdown, PyYAML e Pillow, nas versões de `requisitos.txt`.
 1. Escrever `_artigos/<slug>.md` (cabeçalho YAML entre duas linhas `---`, corpo em Markdown, blocos `conta`, `acao`, `tabela` e `rivool`). O arquivo `_artigos/quanto-comprar-de-dolar-por-mes.md` é o modelo.
 2. Pôr a capa em `img/blog/<slug>.jpg` (1.200 por 675) e `img/blog/<slug>-640.jpg`, que chegam prontas. Imagens do corpo vão em `img/blog/<slug>/<nome>.jpg`.
 3. Rodar o gerador e os testes. Se houver recusa, ela diz o arquivo e o motivo, e quem escreveu corrige.
-4. Commitar o artigo, as capas e o gerado (`blog/` e `sitemap.xml`) juntos.
+4. Commitar o artigo, as capas e o gerado (`blog/`, `sitemap.xml` e `llms.txt`) juntos.
 
 ## Como entra uma página própria
 
@@ -34,7 +34,7 @@ Página própria (PRD 9) é texto fora do blog, como `/dados/` e `/dolarizar-pat
 
 A página com `fontes` vazio não desenha o bloco de fontes, "Como este texto foi feito" nem o aviso das contas. O botão do bloco `acao` leva a `/?utm_source=site&utm_medium=pagina&utm_campaign=<slug>#sim`. Como o corpo termina no bloco `acao`, a faixa do fim não aparece. O menu não marca item atual. Os dados estruturados são `WebPage`, `BreadcrumbList` (Início e a página), `FAQPage` quando há perguntas e o `Person` do Tiago.
 
-**O gerador não apaga nada fora de `blog/`.** Tirar uma página é à mão: apagar o arquivo de `_paginas/`, apagar a pasta `/<slug>/` e tirar os links para ela. Se o arquivo sai e a pasta com a marca fica, o gerador para com "a página /<slug>/ não tem mais arquivo em _paginas; apague a pasta à mão ou devolva o arquivo". Ele recusa também o slug que é o nome de uma pasta ou arquivo da raiz sem a marca (sem diferenciar maiúscula de minúscula), que é um nome reservado do site (`blog`, `sitemap`, `img`, `css`, `fontes`, `privacidade`, `receptor`, `404`, `index`, `robots`, `cname`), que começa com `_` ou ponto, ou que repete o de um artigo, e o `continue` que leva a um slug que não é de artigo. Um link de artigo ou de página para uma página de `_paginas/` da mesma rodada é aceito.
+**O gerador não apaga nada fora de `blog/`.** Tirar uma página é à mão: apagar o arquivo de `_paginas/`, apagar a pasta `/<slug>/` e tirar os links para ela. Se o arquivo sai e a pasta com a marca fica, o gerador para com "a página /<slug>/ não tem mais arquivo em _paginas; apague a pasta à mão ou devolva o arquivo". Ele recusa também o slug que é o nome de uma pasta ou arquivo da raiz sem a marca (sem diferenciar maiúscula de minúscula), que é um nome reservado do site (`blog`, `sitemap`, `img`, `css`, `fontes`, `privacidade`, `receptor`, `404`, `index`, `robots`, `llms`, `cname`), que começa com `_` ou ponto, ou que repete o de um artigo, e o `continue` que leva a um slug que não é de artigo. Um link de artigo ou de página para uma página de `_paginas/` da mesma rodada é aceito.
 
 Dois blocos valem só em página, e em artigo o gerador recusa com "o bloco <nome> só vale em página própria, e não em artigo". Nenhum leva campo (o corpo do bloco fica vazio). `destinos` é a tabela dos destinos para R$ 20 mil, uma linha por país de `PAISES`, do menor custo ao maior, pela mesma conta e pelo mesmo arredondamento de `_ferramentas/gerar_tabela_destinos.js`, na moldura `.tb` que rola na horizontal. `destinos-frases` traz o título "O que a tabela mostra?" e cinco frases com os valores calculados, entre elas o exemplo de Portugal para R$ 10 e 30 mil, que sai do gasto sem arredondar (o gerador recusa se Portugal sair de `PAISES`). Na página que tem `destinos`, o gerador também recusa título ou descrição com um número de destinos diferente da contagem de `PAISES`, recusa todo valor em dólar escrito pelo time (cabeçalho, corpo e perguntas) que não seja o custo ou o patrimônio de algum destino para R$ 10, 20 ou 30 mil, e acrescenta o nó `Dataset` aos dados estruturados (sem `license`).
 
@@ -152,9 +152,10 @@ Os avisos não barram e saem no fim da geração, para artigos e páginas: **rev
 - `blog/index.html`, `blog/<slug>/index.html`, e, quando há mais de nove artigos, `blog/pagina/<n>/index.html`;
 - `blog/categoria/<slug>/index.html`, a partir do nono artigo (os filtros do índice nascem junto);
 - `<slug>/index.html` de cada arquivo de `_paginas/` (o gerador escreve e atualiza; não apaga);
-- `sitemap.xml`, com a página inicial (`lastmod` igual ao `dateModified` do `index.html`), a política (quando `CONFIG.POLITICA_URL` tem valor), as páginas próprias, o índice, as categorias e cada artigo (`lastmod` igual a `atualizado`).
+- `sitemap.xml`, com a página inicial (`lastmod` igual ao `dateModified` do `index.html`), a política (quando `CONFIG.POLITICA_URL` tem valor), as páginas próprias, o índice, as categorias e cada artigo (`lastmod` igual a `atualizado`);
+- `llms.txt`, com a parte escrita à mão de `_modelos/llms.txt` e uma linha por endereço do `sitemap.xml`: a `descricao` de cada página, a `resposta` de cada artigo e a primeira frase de cada categoria.
 
-O gerador é dono de `blog/` e do `sitemap.xml`, e das pastas das páginas só enquanto o arquivo delas existe em `_paginas/`. Ele recusa o `index.html` sem o `dateModified` no bloco de dados estruturados. A página inicial tem o item "Blog" no menu (o sétimo) e no rodapé, e o blog usa o menu dela. Nunca escreve o `index.html`, o `robots.txt`, o `404.html`, `css/`, `img/`, `_artigos/` nem `_paginas/`. Com zero artigos não há `blog/`.
+O gerador é dono de `blog/`, do `sitemap.xml` e do `llms.txt`, e das pastas das páginas só enquanto o arquivo delas existe em `_paginas/`. Ele recusa o `index.html` sem o `dateModified` no bloco de dados estruturados. A página inicial tem o item "Blog" no menu (o sétimo) e no rodapé, e o blog usa o menu dela. Nunca escreve o `index.html`, o `robots.txt`, o `404.html`, `css/`, `img/`, `_artigos/` nem `_paginas/`. Com zero artigos não há `blog/`.
 
 `css/site.css` é o estilo comum, extraído do `<style>` do `index.html` em 29/11/2026. `css/blog.css` tem só o que o blog tem de novo, com os dois tokens novos (`--t-h1` e `--t-h2`). O teste `test_15_1_03` compara os tokens do `:root` (e o de `@media (min-width:760px)`) do `index.html` com os do `css/site.css` e diz qual mudou e de que lado.
 

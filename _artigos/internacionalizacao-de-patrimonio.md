@@ -76,7 +76,7 @@ fonte: Lei 14.754, de 12 de dezembro de 2023, arts. 2º e 3º, e Perguntas e Res
 fonte_url: https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14754.htm
 ```
 
-Um dos caminhos para a parte em dólar é o dólar digital, um ativo digital que acompanha o valor do dólar, guardado numa conta. A Rivool, plataforma de dólar e ativos digitais, oferece uma conta assim. Segundo a própria Rivool, nela o patrimônio fica em autocustódia, isto é, é do cliente, e nada sai da conta sem a autorização dele. Ela diz que não é a custodiante e que só fornece a infraestrutura. A conta não é um depósito bancário e não tem a proteção do FGC. Mais em [o que é autocustódia](/blog/o-que-e-autocustodia/).
+Um dos caminhos para a parte em dólar é o dólar digital, um ativo digital que acompanha o valor do dólar, guardado numa conta. A Rivool, plataforma de dólar e ativos digitais, oferece uma conta assim. Segundo a própria Rivool, nela o patrimônio fica em autocustódia, isto é, é do cliente, e só ele assina cada transação. Ela diz que não é a custodiante e que só fornece a infraestrutura. A conta não é um depósito bancário e não tem a proteção do FGC. Mais em [o que é autocustódia](/blog/o-que-e-autocustodia/).
 
 ```rivool
 texto: Na Rivool, o Pix vira dólar digital numa conta no nome do cliente. É um caminho entre outros, e não o único.
@@ -117,7 +117,7 @@ fonte_url: https://www.projeto2050.com/#simulador
 
 Os níveis de preços são de 2024, do Banco Mundial, com base no Programa de Comparação Internacional de 2021, na série aberta do [Our World in Data](https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us). O câmbio de referência do simulador, R$ 5,40, a retirada de 0,4% ao mês e os 4% ao ano acima da inflação são hipóteses do simulador, escolhidas para a conta. Nenhuma é promessa de retorno, e o texto não diz que algum ativo renda os 4%.
 
-Para formar esse patrimônio partindo do zero, com 24 anos pela frente, de 2026 a 2050, a conta do simulador dá cerca de US$ 2.729 por mês, ou R$ 14.740 no câmbio de referência, na hipótese de 4% ao ano acima da inflação, em dólar.
+Para formar esse patrimônio partindo do zero, num prazo de 24 anos, de 2026 a 2050, a conta do simulador dá cerca de US$ 2.729 por mês, ou R$ 14.740 no câmbio de referência, na hipótese de 4% ao ano acima da inflação, em dólar.
 
 ```tabela
 legenda: Quanto guardar por mês para chegar a US$ 1.303.213, partindo do zero

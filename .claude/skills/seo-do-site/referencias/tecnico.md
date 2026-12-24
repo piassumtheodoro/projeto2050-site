@@ -38,6 +38,22 @@ o `robots.txt`, o `sitemap.xml` e a `404.html`.
 ## 3. robots.txt
 
 ```
+User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Applebot
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /receptor/
+
 User-agent: *
 Allow: /
 Disallow: /receptor/
@@ -45,10 +61,12 @@ Disallow: /receptor/
 Sitemap: https://www.projeto2050.com/sitemap.xml
 ```
 
+- **Robô com grupo próprio ignora o `*`**, então toda proibição vai nos dois grupos. Nome de robô novo se confere na documentação da empresa antes de entrar.
 - **Nunca `Disallow: /`** e nunca bloqueio por agente sem decisão de quem manda no site. Os robôs de busca e de resposta das IAs (o de busca do
   ChatGPT, o do Claude, o do Perplexity, o do Google e o do Bing) precisam ler a página para citar, e os de treino também estão liberados de propósito.
 - `Disallow: /receptor/` só tira do rastreio a pasta do código do Apps Script; não a esconde (o repositório é público).
-- **`llms.txt` fica fora** de propósito: nenhuma evidência de que os grandes buscadores o leiam. Não gaste tempo com ele.
+- **`llms.txt` existe**, na raiz, gerado pelo `gerar_blog.py` (nunca edite à mão). A parte escrita à mão mora em `_modelos/llms.txt`, e as listas saem do cabeçalho
+  de cada página e artigo, com os mesmos endereços do `sitemap.xml`. Não se espera ganho medido dele.
 - Mudar o `robots.txt` é rara e mexe em tudo: rode `testa-base-seo.js` e confira o arquivo no ar.
 
 ## 4. sitemap.xml

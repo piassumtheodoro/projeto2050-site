@@ -55,7 +55,7 @@ Os motivos de cada código e os testes estão em `_ferramentas/LEIA-ME-blog.md`.
 
 - **A Rivool é uma plataforma de dólar e ativos digitais.** Numa conta só, no nome do cliente: conta em dólar digital que recebe por Pix, renda em dólar com rendimento variável,
   mais de 400 ações e ETFs americanos tokenizados (ativos digitais que acompanham o preço de cada ação ou ETF) e, em breve, cartão internacional. O patrimônio fica em
-  autocustódia: é do cliente, e nada sai da conta sem a autorização dele.
+  autocustódia: é do cliente, e só ele assina cada transação.
 - **Nunca**: "empresa de tecnologia que oferece conta em dólar" (reduz a Rivool a uma conta), banco, gestora, "instituição financeira", custodiante, "regulada pela CVM",
   "mais de 440" ou "439" no lugar de "mais de 400", cartão com data, taxa ou nível de bandeira, "você compra a ação", "acionista", "1:1", "24/7", "em segundos",
   parceiro ou protocolo nomeado sem confirmação escrita de quem manda.
@@ -65,7 +65,7 @@ Os motivos de cada código e os testes estão em `_ferramentas/LEIA-ME-blog.md`.
 - **Fato de produto da Rivool só o que já está no site** (o bloco do autor que o gerador monta, os artigos publicados). Fato novo se pergunta a quem aprova: nunca
   de memória, nem de página de concorrente.
 - **Quem assina**: "Tiago Piassum" (o nome completo, Tiago Piassum Theodoro, só nos dados estruturados), economista pela FURG, CEO da Rivool, fundou a Marco
-  Investimentos, coautor do livro "Declare Independência" (coautoria dita como é). Não cite CNPJ nem empresa do Projeto 2050.
+  Investimentos, autor do livro "Declare Independência". Não cite CNPJ nem empresa do Projeto 2050.
 - **O simulador é gratuito e não exige conta na Rivool.** Diga assim, e nunca como condição.
 
 ## 6. Custo, IOF e dólar digital
@@ -96,7 +96,7 @@ Os motivos de cada código e os testes estão em `_ferramentas/LEIA-ME-blog.md`.
 
 - **Número só do simulador, da fonte oficial aberta no dia ou da página, com a data.** Número de blog de quem vende produto, faixa de concorrente ("o mercado fala em 15% a 30%")
   e estudo que ninguém abriu não entram. Estudo de terceiro só com link para o estudo, nunca para página de cadastro.
-- **Número que envelhece leva o ano e a premissa**: "do zero, em 24 anos, de 2026 a 2050, com câmbio de referência de R$ 5,40". Prazo com os anos, nunca "até 2050" solto. O câmbio é
+- **Número que envelhece leva o ano e a premissa**: "do zero, em 24 anos, de 2026 a 2050, com câmbio de referência de R$ 5,40". Prazo com os anos, nunca "até 2050" solto. Prazo de exemplo se escreve "num prazo de 24 anos, de 2026 a 2050", nunca "24 anos pela frente", que envelhece em janeiro. O câmbio é
   "o câmbio de referência do simulador, premissa fixa dele", sem data de leitura. Hoje R$ 5,40; a fonte é `CONFIG.CAMBIO` do `index.html`.
 - **Fórmula escrita fecha em "cerca de"** (a conta usa o custo sem arredondar): "cerca de US$ 1,12 milhão". O valor exato fica no resultado e na tabela.
 - **O custo do simulador é o do padrão de vida no Brasil levado ao destino.** Nunca "uma vida de R$ 20.000 por mês no Paraguai", "o mesmo gasto" nem "a mesma renda": quem gasta
@@ -128,5 +128,5 @@ Os motivos de cada código e os testes estão em `_ferramentas/LEIA-ME-blog.md`.
 
 Promessa, garantia, rendimento com número, liquidez imediata, "como renda fixa". Percentual de custo da Rivool, comparação de custo com concorrente pelo nome, frase de IOF sem mês e ano.
 Ordem ao leitor, previsão de câmbio, cotação do dia. Termo técnico sem definição. "Cripto" como rótulo. A Rivool como banco, gestora ou custodiante. Ranking de conta, "melhor conta global",
-comparação de marcas. Holding, herança, offshore (são do advogado e do contador). Eleição, lado político, crítica a governo. Número sem fonte, fonte sem link, data que não é real.
+comparação de marcas. Offshore (é do advogado e do contador). Holding, herança e sucessão, que só a `/consultoria-global/` trata, com a validação do advogado e do contador, e nenhum artigo (a frase que convida para a Consultoria pode citar os temas, sem explicar). Eleição, lado político, crítica a governo. Número sem fonte, fonte sem link, data que não é real.
 Travessão. Dois-pontos. Dado pessoal, e-mail, credencial, valor interno e dúvida jurídica ou de produto (o repositório é público).

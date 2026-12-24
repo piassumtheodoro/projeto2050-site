@@ -3,11 +3,12 @@ titulo: Custo de vida no Paraguai e o patrimônio que ele exige
 slug: quanto-custa-viver-no-paraguai
 categoria: viver-fora-e-custo-de-vida
 tipo: guia
-resumo: Na conta do simulador, a vida que custa R$ 20 mil no Brasil custa US$ 2.782 por mês no Paraguai, pela média nacional, e pede US$ 695.582 de patrimônio.
-resposta: A vida que custa R$ 20.000 por mês no Brasil, levada ao Paraguai, custa cerca de US$ 2.782 por mês na conta do simulador, pela média de preços do país. É cerca de 25% menos que os US$ 3.704 desses R$ 20.000 no câmbio de referência, R$ 5,40. O patrimônio que a paga, retirando 0,4% ao mês, é US$ 695.582.
+resumo: Custo de vida no Paraguai em relação ao Brasil. A vida de R$ 20 mil no Brasil custa US$ 2.782 por mês lá e pede US$ 695.582, na conta do simulador.
+resposta: A vida que custa R$ 20.000 por mês no Brasil custa no Paraguai cerca de US$ 2.782 (R$ 15.020) por mês, na conta do simulador, pela média do país. É cerca de 25% menos que os US$ 3.704 desses R$ 20.000 no câmbio de referência, R$ 5,40. O patrimônio que a paga, retirando 0,4% ao mês, é US$ 695.582.
 numero: US$ 2.782 por mês
 publicado: 2026-11-30
-atualizado: 2026-11-30
+atualizado: 2026-12-24
+mudanca: A resposta curta passa a trazer o custo por mês também em reais, no câmbio de referência.
 revisao: trimestral
 capa_alt: Mochila com avião de papel e mapa enrolado, em preto e branco sobre papel pardo, com a palavra Vida, ilustrando morar fora
 perguntas:
@@ -16,7 +17,7 @@ perguntas:
   - pergunta: O custo de vida no Paraguai é menor do que no Brasil?
     resposta: Em média, sim. O nível de preços de 2024 do Banco Mundial, na série aberta do Our World in Data, mede quanto custam em dólares os mesmos bens e serviços da economia inteira, o PIB, com os Estados Unidos valendo 1. Ele é 0,3464 no Paraguai e 0,4616 no Brasil, cerca de 25% a menos, e a vida de cada pessoa pode custar mais ou menos que a média.
   - pergunta: Quanto guardar por mês para pagar no Paraguai a vida que custa R$ 20 mil no Brasil?
-    resposta: Na conta do simulador, para pagar no Paraguai a vida que custa R$ 20.000 por mês no Brasil, partindo do zero e com 24 anos pela frente, de 2026 a 2050, são cerca de US$ 1.457 por mês a guardar, ou R$ 7.870 no câmbio de referência do simulador, R$ 5,40. A hipótese é de 4% ao ano acima da inflação, em dólar, e não promete rendimento.
+    resposta: Na conta do simulador, para pagar no Paraguai a vida que custa R$ 20.000 por mês no Brasil, partindo do zero, num prazo de 24 anos, de 2026 a 2050, são cerca de US$ 1.457 por mês a guardar, ou R$ 7.870 no câmbio de referência do simulador, R$ 5,40. A hipótese é de 4% ao ano acima da inflação, em dólar, e não promete rendimento.
   - pergunta: A conta do simulador vale para quem quer viver na capital do Paraguai?
     resposta: Só como ponto de partida. A conta usa a média nacional do Paraguai, e a página do simulador avisa que as capitais costumam custar mais do que ela. O simulador não separa a capital do interior.
   - pergunta: A conta do simulador sai em guaranis?
@@ -114,7 +115,7 @@ fonte: Simulador do Projeto 2050, com 4% ao ano acima da inflação, em dólar, 
 fonte_url: https://www.projeto2050.com/#simulador
 ```
 
-Um prazo menor pede mais por mês, e a tabela de 10, 15 e 20 anos, com as contas do Brasil e de Portugal, está no artigo sobre [quanto comprar de dólar por mês](/blog/quanto-comprar-de-dolar-por-mes/). E o artigo sobre o [custo de vida em Portugal](/blog/quanto-custa-viver-em-portugal/) mostra o caminho inverso, um destino que custa mais dólares do que o câmbio indica.
+Um prazo menor pede mais por mês, e a tabela de 10, 15 e 20 anos, com as contas do Brasil e de Portugal, está no artigo sobre [quanto comprar de dólar por mês](/blog/quanto-comprar-de-dolar-por-mes/). E o artigo sobre o [custo de vida em Portugal](/blog/quanto-custa-viver-em-portugal/) mostra o caminho inverso, um destino que custa mais dólares do que o câmbio indica. O [custo de vida no Uruguai](/blog/quanto-custa-viver-no-uruguai/) é outro caso assim.
 
 ## O que esse número não mostra?
 
@@ -126,4 +127,4 @@ A conta está em dólar e em reais. O simulador não converte para guarani, a mo
 
 ## Como fazer a conta da sua vida?
 
-O seu número depende sobretudo de três valores, o custo mensal da vida que você leva hoje, o destino e o prazo. Com eles no simulador, o resultado é o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese está em [como a conta é feita](/#conta), e as dúvidas mais comuns estão nas perguntas da página inicial.
+O seu número depende sobretudo de três valores, o custo mensal da vida que você leva hoje, o destino e o prazo. Com eles no simulador, o resultado é o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese e as dúvidas mais comuns estão na página inicial.
