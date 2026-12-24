@@ -32,6 +32,6 @@ try{
     }catch(e){}
   };
   const baixar = () => { const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID; document.head.appendChild(s); };
-  window.addEventListener("load", () => { if (window.requestIdleCallback) requestIdleCallback(baixar); else setTimeout(baixar, 1); });
+  window.addEventListener("load", () => { if (window.requestIdleCallback) requestIdleCallback(baixar, { timeout: 2000 }); else setTimeout(baixar, 1); });
 }catch(e){}
 })();
