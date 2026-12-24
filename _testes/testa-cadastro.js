@@ -1,5 +1,5 @@
 // O formulário de cadastro, em arquivo comum (PRD 10, seção 8). Uso: node _testes/testa-cadastro.js
-// Carrega js/config.js e js/cadastro.js num contexto vm, com navegador falso (nada sai para a rede) e prova o contrato do envio:
+// Carrega js/config.js, js/cadastro.js e js/medicao.js num contexto vm, com navegador falso (nada sai para a rede) e prova o contrato do envio:
 // o que a lista, a consultoria e o Jovem 2050 mandam numa página sem simulador, o que muda para quem já deixou contato ou já simulou,
 // a fila de reenvio e a identidade (id e chave) guardada no navegador.
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -30,7 +30,7 @@ function elemento(id) {
   };
   return el;
 }
-function navegador({ local, sessao, url = 'https://www.projeto2050.com/assinatura/', fetch, ganchos, config = {}, mov = false, semDlg = false, script = 'ok', relogio = false }) {
+function navegador({ local, sessao, url = 'https://www.projeto2050.com/assinatura/', fetch, ganchos, config = {}, mov = false, semDlg = false, script = 'ok', relogio = false, busca = '?utm_source=teste', hash = '#x', semHistory = false }) {
   const els = new Map(), forms = new Map(), chamadas = [], abertos = [];
   // o Turnstile falso: o script do Cloudflare nunca é carregado de verdade. script: 'ok' (carrega), 'falha' (bloqueado) ou 'nunca' (não responde). relogio: os timers só disparam quando o teste manda.
   const scripts = [], renders = [], removidos = [], timers = [];
@@ -53,13 +53,15 @@ function navegador({ local, sessao, url = 'https://www.projeto2050.com/assinatur
     createElement: () => ({}), getElementsByTagName: () => [{ parentNode: { insertBefore() {} } }]   // o que o carregador do pixel usa
   };
   const sandbox = {
-    document: doc, location: { href: url + '?utm_source=teste#x', search: '?utm_source=teste' }, navigator: { userAgent: 'Mozilla/5.0 (X11; Linux) teste' },
+    document: doc, location: { href: url + busca + hash, search: busca }, URL, navigator: { userAgent: 'Mozilla/5.0 (X11; Linux) teste' },
     localStorage: armazem(local), sessionStorage: armazem(sessao), URLSearchParams, console: { warn() {}, log() {}, error() {} },
     setTimeout: (f, ms) => { if (relogio) { timers.push({ f, ms, vivo: true }); return timers.length - 1; } const h = setTimeout(f, ms); if (h.unref) h.unref(); return h; },
     clearTimeout: h => { if (relogio) { if (timers[h]) timers[h].vivo = false; } else clearTimeout(h); },
     fetch: (u, o) => { chamadas.push({ u, o, corpo: JSON.parse(o.body) }); return fetch ? fetch(u, o) : Promise.resolve({}); },
     open: (...a) => abertos.push(a)
   };
+  const trocas = [];   // o que o código escreveu na barra de endereço
+  if (!semHistory) sandbox.history = { state: null, replaceState: (s, titulo, u) => { trocas.push(String(u)); sandbox.location.href = String(u); } };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(fonte('js/config.js'), sandbox, { filename: 'js/config.js' });
@@ -67,7 +69,7 @@ function navegador({ local, sessao, url = 'https://www.projeto2050.com/assinatur
   if (config.CONSULTORIA_URL !== undefined) vm.runInContext('CONFIG.CONSULTORIA_URL = ' + JSON.stringify(config.CONSULTORIA_URL), sandbox);
   vm.runInContext(fonte('js/cadastro.js'), sandbox, { filename: 'js/cadastro.js' });
   if (ganchos) Object.assign(sandbox.Cadastro.ganchos, ganchos);   // a home põe os ganchos depois do arquivo comum, pelo objeto exposto
-  return { cfg: () => vm.runInContext('CONFIG', sandbox), w: sandbox, C: sandbox.Cadastro, els, pegar, forms, chamadas, abertos, scripts, renders, removidos, lojaLocal: sandbox.localStorage, lojaSessao: sandbox.sessionStorage,
+  return { cfg: () => vm.runInContext('CONFIG', sandbox), w: sandbox, C: sandbox.Cadastro, trocas, els, pegar, forms, chamadas, abertos, scripts, renders, removidos, lojaLocal: sandbox.localStorage, lojaSessao: sandbox.sessionStorage,
     dispara: ms => timers.filter(x => x.vivo && x.ms === ms).forEach(x => { x.vivo = false; x.f(); }) };
 }
 const lerLoja = (loja, k) => JSON.parse(loja.getItem(k) || 'null');
@@ -157,6 +159,114 @@ t('(c) na home, quem decide se já simulou é o gancho dadosDaSimulacao, e o que
   const { C } = navegador({ ganchos: { dadosDaSimulacao: () => dados } });
   const p = C.montarLista(false);
   return C.jaSimulou() === true && p.modo === 'lista + simulador' && p.estado_brasil === 'São Paulo' && p.relatorio.numero === 1;
+});
+
+console.log('\n=== o ref_lead sai do endereço depois de lido ===');
+const COM_REF = { busca: '?utm_source=indicacao&ref_lead=ABC12345&q=1', hash: '#sim' };
+t('lida a origem, só o ref_lead sai do endereço (o resto da query e o hash ficam), e indicado_por segue no envio e no armazenamento', () => {
+  const n = navegador(COM_REF);
+  return JSON.stringify(n.trocas) === JSON.stringify(['https://www.projeto2050.com/assinatura/?utm_source=indicacao&q=1#sim']) &&
+    n.C.payload('lista de espera').indicado_por === 'ABC12345' && lerLoja(n.lojaLocal, 'p2050_origem').indicado_por === 'ABC12345';
+});
+t('sem ref_lead o endereço não é reescrito', () => navegador({}).trocas.length === 0);
+t('sem history no navegador a página carrega e indicado_por segue no envio', () => navegador({ ...COM_REF, semHistory: true }).C.payload('lista de espera').indicado_por === 'ABC12345');
+
+console.log('\n=== a medição do GA4 (js/medicao.js) ===');
+const SUJO = 'https://www.projeto2050.com/?utm_source=x&ref_lead=ABC12345&nome=Fulano#sim';
+function medicao({ url = SUJO, referrer = 'https://www.projeto2050.com/?ref_lead=ABC12345', semOcioso = false } = {}) {
+  const scripts = [], ouvintes = {}, ociosos = [], timers = [];
+  const sandbox = { URL, URLSearchParams, location: { href: url, hostname: new URL(url).hostname }, document: { referrer, createElement: () => ({}), head: { appendChild: s => scripts.push(s) } },
+    addEventListener: (tipo, f) => { ouvintes[tipo] = f; }, setTimeout: f => timers.push(f) };
+  if (!semOcioso) sandbox.requestIdleCallback = f => ociosos.push(f);
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(fonte('js/medicao.js'), sandbox, { filename: 'js/medicao.js' });
+  const fila = () => (sandbox.dataLayer || []).map(a => [...a]);
+  return { w: sandbox, scripts, ouvintes, ociosos, timers, fila, eventos: () => fila().filter(a => a[0] === 'event').map(a => a.slice(1)) };
+}
+const ajustes = m => (m.fila().find(a => a[0] === 'set') || [])[1] || {};
+
+t('o endereço e a página anterior limpos entram por "set", antes de tudo (o gtag.js real ignora o que vai no config): ref_lead e nome não vão, utm_source fica', () => {
+  const m = medicao(), [set, js, config] = m.fila(), tudo = JSON.stringify(m.fila());
+  return set[0] === 'set' && js[0] === 'js' && config[0] === 'config' && config[1] === 'G-FRLXTSDM2T' &&
+    set[1].page_location === 'https://www.projeto2050.com/?utm_source=x' && set[1].page_referrer === 'https://www.projeto2050.com/' &&
+    !tudo.includes('ABC12345') && !tudo.includes('Fulano') && !tudo.includes('#sim');
+});
+t('sem sinais do Google nem de personalização de anúncios', () => {
+  const o = ajustes(medicao());
+  return o.allow_google_signals === false && o.allow_ad_personalization_signals === false;
+});
+t('do endereço ficam os utm_*, gclid, gbraid e wbraid, e só eles', () => {
+  const o = ajustes(medicao({ url: 'https://projeto2050.com/blog/x/?utm_medium=b&q=Fulano&utm_campaign=c&gclid=g1&gbraid=g2&wbraid=g3&ref=amigo&email=a%40b.com#x' }));
+  return o.page_location === 'https://projeto2050.com/blog/x/?utm_medium=b&utm_campaign=c&gclid=g1&gbraid=g2&wbraid=g3';
+});
+t('utm_source "blog" ou "site" é link de dentro do site: nenhum utm_* vai ao GA4, nem do endereço nem da página anterior; o gclid fica', () =>
+  ['blog', 'site'].every(origem => {
+    const u = 'https://www.projeto2050.com/?utm_source=' + origem + '&utm_medium=artigo&utm_campaign=c&gclid=g1#sim';
+    const o = ajustes(medicao({ url: u, referrer: u }));
+    return o.page_location === 'https://www.projeto2050.com/?gclid=g1' && o.page_referrer === 'https://www.projeto2050.com/?gclid=g1';
+  }) && ajustes(medicao({ url: 'https://www.projeto2050.com/?utm_source=blogueiro&utm_medium=b' })).page_location === 'https://www.projeto2050.com/?utm_source=blogueiro&utm_medium=b');
+t('a página anterior de fora vai só com origem e caminho; a do próprio site mantém os utm; sem página anterior, vazio; a que não é endereço não quebra', () => {
+  const de = referrer => ajustes(medicao({ referrer })).page_referrer;
+  return de('https://exemplo.com/a/b?utm_source=z&q=Fulano#x') === 'https://exemplo.com/a/b' && de('android-app://com.google.android.gm/') === 'android-app://com.google.android.gm/' &&
+    de('https://projeto2050.com/dados/?utm_source=y&ref_lead=ABC12345') === 'https://projeto2050.com/dados/?utm_source=y' && de('') === '' && de('não é endereço') === '';
+});
+t('fora de projeto2050.com (local, prévia) nada vai para a fila e nenhum script é pedido', () =>
+  ['http://localhost:8000/', 'http://127.0.0.1:5500/index.html', 'https://piassumtheodoro.github.io/projeto2050/'].every(url => {
+    const m = medicao({ url });
+    return m.w.dataLayer === undefined && m.w.gtag === undefined && m.w.medir === undefined && !m.ouvintes.load && m.scripts.length === 0;
+  }));
+t('o gtag.js só é pedido depois do load, num momento ocioso', () => {
+  const m = medicao(), antes = m.scripts.length;
+  m.ouvintes.load();
+  const noLoad = m.scripts.length;
+  m.ociosos.forEach(f => f());
+  return antes === 0 && noLoad === 0 && m.scripts.length === 1 && m.scripts[0].src === 'https://www.googletagmanager.com/gtag/js?id=G-FRLXTSDM2T' && m.scripts[0].async === true;
+});
+t('sem requestIdleCallback, o setTimeout pede o gtag.js depois do load', () => {
+  const m = medicao({ semOcioso: true }), antes = m.timers.length + m.scripts.length;
+  m.ouvintes.load(); m.timers.forEach(f => f());
+  return antes === 0 && m.scripts.length === 1;
+});
+t('cada formulário sai como generate_lead com o seu valor fixo; content_name desconhecido sai sem o parâmetro', () => {
+  const m = medicao();
+  ['Simulador vida global', 'Lista de espera', 'Lista Jovem 2050', 'Consultoria Global', 'fulano@exemplo.com'].forEach(n => m.w.medir('Lead', { content_name: n, email: 'a@b.com' }));
+  return JSON.stringify(m.eventos()) === JSON.stringify([...['simulador', 'lista_espera', 'jovem_2050', 'consultoria_global'].map(f => ['generate_lead', { formulario: f }]), ['generate_lead', {}]]);
+});
+t('os outros eventos saem com o nome do GA4 e sem parâmetro nenhum; SubmitApplication e nome fora do mapa não saem', () => {
+  const m = medicao();
+  ['InitiateCheckout', 'SimuladorInicio', 'Chute', 'BaixarPDF', 'Compartilhar', 'SubmitApplication', 'PageView', 'Outro', 'toString'].forEach(n => m.w.medir(n, { content_name: 'Consultoria Global', value: 1 }));
+  return JSON.stringify(m.eventos()) === JSON.stringify(['consultoria_abrir', 'simulador_inicio', 'simulador_chute', 'baixar_pdf', 'share'].map(n => [n, {}]));
+});
+t('um erro na medição não sai dela: dataLayer estragada e evento sem dados não quebram a página', () => {
+  const m = medicao();
+  m.w.medir('Lead');
+  m.w.dataLayer = null;
+  m.w.medir('Chute');
+  return true;
+});
+
+const marcaTres = n => { n.C.evento('Lead', { content_name: 'Lista de espera' }); n.C.evento('Chute', {}, true); n.C.evento('InitiateCheckout', { content_name: 'Consultoria Global' }); };
+const doPixel = n => JSON.stringify(n.w.fbq.queue.map(a => [...a]));
+const PIXEL = () => JSON.stringify([['init', navegador({}).cfg().META_PIXEL_ID], ['track', 'PageView'], ['track', 'Lead', { content_name: 'Lista de espera' }], ['trackCustom', 'Chute', {}], ['track', 'InitiateCheckout', { content_name: 'Consultoria Global' }]]);
+t('evento() de js/cadastro.js: sem o medicao.js o pixel recebe o de sempre e nada quebra', () => {
+  const n = navegador({});
+  marcaTres(n);
+  return doPixel(n) === PIXEL();
+});
+t('evento() passa o mesmo nome e os mesmos dados à medição, sem mudar o que o pixel recebe, mesmo se a medição falhar', () => {
+  const n = navegador({}), falha = navegador({}), vistos = [];
+  n.w.medir = (nome, dados) => vistos.push([nome, dados]);
+  falha.w.medir = () => { throw new Error('x'); };
+  marcaTres(n); marcaTres(falha);
+  return doPixel(n) === PIXEL() && doPixel(falha) === PIXEL() && vistos.map(v => v[0]).join() === 'Lead,Chute,InitiateCheckout' && vistos[0][1].content_name === 'Lista de espera';
+});
+t('um pixel que falha não tira o evento da medição', () => {
+  const n = navegador({}), vistos = [];
+  n.w.fbq = () => { throw new Error('x'); };
+  n.w.medir = nome => vistos.push(nome);
+  n.C.evento('Chute', {}, true);
+  return vistos.join() === 'Chute';
 });
 
 console.log('\n=== o envio, a fila e a identidade ===');

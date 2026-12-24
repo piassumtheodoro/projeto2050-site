@@ -84,5 +84,15 @@ varre('blog');
 const semAlternativo = geradas.filter(f => /"@id": "https:\/\/www\.projeto2050\.com\/#projeto2050",\s*"name": "Projeto 2050",(?!\s*"alternateName": "2050 Wealth")/.test(ler(f)));
 ok(semAlternativo.length === 0, 'todo Organization do projeto nas páginas do blog leva alternateName "2050 Wealth" (sem: ' + JSON.stringify(semAlternativo) + ')');
 
+secao('medição de visitas em toda página publicada, menos na política (que não leva script)');
+const medicaoJs = ler('js/medicao.js');
+const vMedicao = require('crypto').createHash('sha256').update((medicaoJs || '').replace(/\r\n/g, '\n')).digest('hex').slice(0, 8);
+const TAG = '<script src="/js/medicao.js?v=' + vMedicao + '" defer></script>';
+const publicadas = [...(sitemap || '').matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1].slice(SITE.length) + 'index.html').concat('404.html').filter(f => f !== 'privacidade/index.html');
+const semTag = publicadas.filter(f => { const h = ler(f) || ''; return h.split(TAG).length !== 2 || h.split('medicao.js').length !== 2; });
+ok(!priv.includes('<script'), 'a política de privacidade não carrega script nenhum');
+ok(medicaoJs !== null && publicadas.length > 1 && semTag.length === 0, 'as ' + publicadas.length + ' páginas (o mapa sem a política, e a 404) carregam medicao.js uma vez, com defer e ?v=' + vMedicao + ' (sem: ' + JSON.stringify(semTag) + ')');
+ok(medicaoJs !== null && Buffer.byteLength(medicaoJs.replace(/\r\n/g, '\n')) < 3072, 'js/medicao.js tem menos de 3 KB');
+
 console.log('\n' + (feitos - falhas) + ' de ' + feitos + ' passaram.');
 process.exit(falhas ? 1 : 0);

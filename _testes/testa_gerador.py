@@ -623,7 +623,7 @@ class Quinze(Base):
         self.assertEqual(d[SITE + '/blog/artigo-numero-01/'], '2026-11-02')
         self.assertEqual(d[SITE + '/blog/'], '2026-11-29', 'o atualizado mais recente')
         self.assertFalse([l for l in d if '/pagina/' in l or '/categoria/' in l], 'sem paginação, sem categoria com menos de nove')
-        self.assertEqual(d[SITE + '/privacidade/'], '2026-12-04', 'a política, que a página inicial já tem')
+        self.assertEqual(d[SITE + '/privacidade/'], '2026-12-24', 'a política, que a página inicial já tem')
         self.assertEqual(len(d), 6)
         self.assertEqual(sm.count('<lastmod>'), 6)
         self.assertTrue(sm.startswith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'))
@@ -1648,7 +1648,7 @@ E_REGRA_P = 'o bloco %s está fora da regra da seção 10 do PRD 10.'
 
 
 def scripts_de(h):
-    return re.findall(r'<script src="(/js/[a-z]+\.js)\?v=([0-9a-f]{8})"></script>', h)
+    return re.findall(r'<script src="(/js/[a-z]+\.js)\?v=([0-9a-f]{8})"(?: defer)?></script>', h)
 
 
 def css_de(h):
@@ -1691,7 +1691,7 @@ class Produtos(Base):
                   '<footer class="rodape"', '<dialog class="dlg" id="dlg"', '<div class="toast" id="toast"', '<script src="/js/config.js?v=', '<script src="/js/cadastro.js?v=']
         pos = [h.index(m) for m in marcas]
         self.assertEqual(pos, sorted(pos), list(zip(marcas, pos)))
-        self.assertEqual([s for s, _ in scripts_de(h)], ['/js/movimento.js', '/js/config.js', '/js/cadastro.js'])
+        self.assertEqual([s for s, _ in scripts_de(h)], ['/js/medicao.js', '/js/movimento.js', '/js/config.js', '/js/cadastro.js'])
         for caminho, v in scripts_de(h):
             self.assertEqual(v, versao(r.raiz, caminho.split('/')[-1]), caminho)
         self.assertIn('<dialog class="dlg" id="dlg" aria-labelledby="dlg-t" data-fundo="papel"><div class="dlg-c" id="dlg-c"></div></dialog>', h)
@@ -1847,7 +1847,7 @@ class Produtos(Base):
                 self.assertTrue(any('só aceita { } no fim' in m for m in self.recusado(estraga(PRODUTO, '## Como | funciona {papel}', novo))), novo)
 
     def test_arquivo_que_falta_vira_recusa_e_nao_traceback(self):
-        for rel in ('js/cadastro.js', 'js/movimento.js', 'js/config.js', '_modelos/produto.html', '_modelos/rodape.html'):
+        for rel in ('js/cadastro.js', 'js/medicao.js', 'js/movimento.js', 'js/config.js', '_modelos/produto.html', '_modelos/rodape.html'):
             with self.subTest(rel):
                 r = self.repo(artigos=False)
                 r.pagina(PRSLUG, PRODUTO)
@@ -1975,7 +1975,22 @@ class ScriptsComuns(Base):
                                  '%s: a versão de %s não bate com o hash do arquivo (mudou o js/? atualize o ?v=)' % (p, caminho))
         self.assertGreaterEqual(achadas, 6)
         idx = (RAIZ / 'index.html').read_text(encoding='utf-8')
-        self.assertEqual([s for s, _ in scripts_de(idx)], ['/js/movimento.js', '/js/config.js', '/js/cadastro.js'], 'o index.html carrega os três, com / na frente e ?v=')
+        self.assertEqual([s for s, _ in scripts_de(idx)], ['/js/medicao.js', '/js/movimento.js', '/js/config.js', '/js/cadastro.js'], 'o index.html carrega os quatro, com / na frente e ?v=')
+
+    def test_toda_pagina_gerada_carrega_a_medicao_uma_vez(self):
+        """Os cinco modelos (artigo, categoria, índice, página e produto) levam o medicao.js com defer e o ?v= do arquivo."""
+        r = self.repo(artigos=False)
+        for n in range(9):
+            r.artigo(*fake(n))
+        r.pagina(PSLUG, PAGINA)
+        r.pagina(PRSLUG, PRODUTO)
+        self.assertEqual(r.gerar().recusas, [])
+        tag = '<script src="/js/medicao.js?v=%s" defer></script>' % versao(RAIZ, 'medicao.js')
+        geradas = sorted((r.raiz / 'blog').rglob('index.html')) + [r.raiz / PSLUG / 'index.html', r.raiz / PRSLUG / 'index.html']
+        self.assertGreaterEqual(len(geradas), 9 + 1 + 5 + 2)
+        for p in geradas:
+            h = p.read_text(encoding='utf-8')
+            self.assertEqual((h.count(tag), h.count('medicao.js')), (1, 1), p.as_posix())
 
     def test_a_versao_dos_css_bate_com_o_hash_do_arquivo(self):
         """Sem ?v= o GitHub Pages serve o css velho por 600 s, e a janela de cadastro aparece sem estilo (com o campo-isca à mostra)."""

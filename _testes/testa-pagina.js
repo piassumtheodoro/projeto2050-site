@@ -338,6 +338,11 @@ t('A3', '15. a política só diz "não usa ferramenta de medição" se a página
   return !!privacidade && /não usa ferramenta de medição/.test(texto(privacidade)) === !carrega;
 });
 
+t('A3', '15. a política cita o Google Analytics se, e só se, o site o carrega', () => {
+  const carrega = /googletagmanager\.com\/gtag/.test(ler('js/medicao.js') || '') && /<script src="\/js\/medicao\.js\?v=/.test(index);
+  return !!privacidade && /Google Analytics/.test(texto(privacidade)) === carrega;
+});
+
 // ========== o que as seções 3.3 a 3.13 mandam e o §10 não numera ==========
 titulo('Textos das seções 3.3 a 3.13');
 const txtDe = (html, re) => (elementos(html, 'p', re)[0] || {}).txt;
@@ -468,7 +473,7 @@ t('A1', '3.12 o link da política está no HTML do rodapé, com o endereço de /
 titulo('A3. Política, aceites, texto de dados e PDF');
 const POLITICA = [   // o texto inteiro da seção 5, na ordem: h1, h2 e p
   ['h1', 'Política de privacidade'],
-  ['p', 'Esta página explica o que o site projeto2050.com faz com os seus dados. Quem responde por eles é Tiago Piassum, pessoa física. O Projeto 2050 é um projeto dele, sem empresa própria. Atualizada em 4 de dezembro de 2026.'],
+  ['p', 'Esta página explica o que o site projeto2050.com faz com os seus dados. Quem responde por eles é Tiago Piassum, pessoa física. O Projeto 2050 é um projeto dele, sem empresa própria. Atualizada em 24 de dezembro de 2026.'],
   ['h2', 'O que guardamos'],
   ['p', 'Quando você preenche um formulário do site (o simulador, a lista de espera, o Jovem 2050 ou a aplicação à Consultoria Global), guardamos o seu nome, o seu e-mail e o seu WhatsApp, que é opcional no simulador e nas listas e pedido na aplicação à Consultoria Global, junto com o texto do aceite que você marcou e as datas.'],
   ['p', 'Do simulador, guardamos as respostas e o resultado da conta, como onde você mora, quanto custa a sua vida, para onde quer ir, a sua idade, quanto já investiu, quanto guarda por mês e se baixou o relatório em PDF. Na aplicação à Consultoria Global, guardamos também a faixa de patrimônio e a mensagem que você escreve.'],
@@ -481,13 +486,14 @@ const POLITICA = [   // o texto inteiro da seção 5, na ordem: h1, h2 e p
   ['p', 'O seu navegador guarda o seu contato e de onde você chegou ao site até você apagar os dados do site, e as respostas da simulação até você fechar a aba. Se um envio falhar, ele guarda uma cópia desse envio para tentar de novo na sua próxima visita. É para você não precisar digitar de novo, e isso fica só no seu aparelho.'],
   ['h2', 'Quem vê'],
   ['p', 'O Tiago e a equipe dele, pela planilha e pelo aviso por e-mail que chega a cada contato novo. Quem tem acesso à área de vendas do sistema da Rivool, que vê a lista de quem se registrou, com as respostas da simulação, e fala com quem aplica à Consultoria Global.'],
-  ['p', 'Não vendemos os seus dados. Alguns serviços passam por eles para o site funcionar. O Google guarda a planilha e envia os e-mails. O GitHub hospeda o site e registra o endereço IP de quem visita, por segurança. O cdnjs, da Cloudflare, entrega duas bibliotecas de código que a página usa, a da animação das bandeiras, quando a página abre, e a que monta o relatório em PDF, quando você pede o PDF.'],
+  ['p', 'Não vendemos os seus dados. Alguns serviços passam por eles para o site funcionar. O Google guarda a planilha e envia os e-mails. O GitHub hospeda o site e registra o endereço IP de quem visita, por segurança. O cdnjs, da Cloudflare, entrega duas bibliotecas de código que a página usa, a da animação das bandeiras, quando a página abre, e a que monta o relatório em PDF, quando você pede o PDF. A Cloudflare também confere, no formulário de quem ainda não deixou contato neste navegador, se quem preenche é uma pessoa e não um robô, e para isso recebe o seu endereço IP e dados do navegador.'],
   ['h2', 'Por quanto tempo'],
   ['p', 'Enquanto você estiver na lista, ou até pedir para sair.'],
   ['h2', 'Como ver, corrigir ou apagar os seus dados'],
   ['p', 'Responda qualquer e-mail do Projeto 2050. Pelo mesmo caminho você pede para parar de receber mensagens. Quando você pede para apagar, os dados que vieram do site saem da planilha e do sistema da Rivool.'],
   ['h2', 'Medição e cookies'],
   ['p', 'O site usa o pixel da Meta, a empresa do Facebook e do Instagram, para medir as visitas e o resultado dos anúncios do Projeto 2050. Ele carrega na página inicial e nas páginas da Assinatura, da Consultoria Global e do Jovem 2050, e avisa a Meta quando você abre uma dessas páginas, clica em um botão, usa o simulador ou envia um formulário. Para isso a Meta grava cookies no seu navegador e recebe o endereço da página e o seu endereço IP. Quando você envia um formulário, o pixel pode mandar à Meta dados de contato que você digitou, como nome, e-mail e telefone, transformados em código, para ela reconhecer a sua conta.'],
+  ['p', 'O site também usa o Google Analytics, do Google, para contar as visitas e saber quais páginas são lidas e quais formulários são enviados. Ele carrega em todas as páginas, menos nesta, grava cookies no seu navegador e recebe o endereço da página, o tipo de aparelho, a região aproximada e o que você faz na página, como abrir o simulador ou enviar um formulário. O Google Analytics não recebe o seu nome, o seu e-mail, o seu telefone nem os valores que você digita.'],
   ['p', 'Com essa medição, o Projeto 2050 pode mostrar anúncios no Facebook e no Instagram a quem visitou o site. Você escolhe os anúncios que vê nas preferências de anúncios da sua conta da Meta, e pode bloquear os cookies no seu navegador.']
 ];
 const privMain = privacidade ? (privacidade.match(/<main>[\s\S]*<\/main>/) || [''])[0] : '';
