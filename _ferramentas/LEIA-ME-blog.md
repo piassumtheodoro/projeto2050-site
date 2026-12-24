@@ -1,6 +1,6 @@
 # O gerador do blog do Projeto 2050
 
-Transforma cada artigo em Markdown (`_artigos/<slug>.md`) numa página pronta em `blog/`, cada página própria ou de produto (`_paginas/<slug>.md`) numa página em `/<slug>/`, e escreve o `sitemap.xml`. Este arquivo registra o contrato do gerador: o formato do artigo e da página, o que ele recusa e o que ele escreve.
+Transforma cada artigo em Markdown (`_artigos/<slug>.md`) numa página pronta em `blog/`, cada página própria ou de produto (`_paginas/<slug>.md`) numa página em `/<slug>/`, e escreve o `sitemap.xml` e o `llms.txt`. Este arquivo registra o contrato do gerador: o formato do artigo e da página, o que ele recusa e o que ele escreve.
 
 ## Como rodar
 
@@ -22,7 +22,7 @@ As bibliotecas são Markdown, PyYAML e Pillow, nas versões de `requisitos.txt`.
 1. Escrever `_artigos/<slug>.md` (cabeçalho YAML entre duas linhas `---`, corpo em Markdown, blocos `conta`, `acao`, `tabela` e `rivool`). O arquivo `_artigos/quanto-comprar-de-dolar-por-mes.md` é o modelo.
 2. Pôr a capa em `img/blog/<slug>.jpg` (1.200 por 675) e `img/blog/<slug>-640.jpg`, que chegam prontas. Imagens do corpo vão em `img/blog/<slug>/<nome>.jpg`.
 3. Rodar o gerador e os testes. Se houver recusa, ela diz o arquivo e o motivo, e quem escreveu corrige.
-4. Commitar o artigo, as capas e o gerado (`blog/` e `sitemap.xml`) juntos.
+4. Commitar o artigo, as capas e o gerado (`blog/`, `sitemap.xml` e `llms.txt`) juntos.
 
 ## Como entra uma página própria
 
@@ -152,9 +152,10 @@ Os avisos não barram e saem no fim da geração, para artigos e páginas: **rev
 - `blog/index.html`, `blog/<slug>/index.html`, e, quando há mais de nove artigos, `blog/pagina/<n>/index.html`;
 - `blog/categoria/<slug>/index.html`, a partir do nono artigo (os filtros do índice nascem junto);
 - `<slug>/index.html` de cada arquivo de `_paginas/` (o gerador escreve e atualiza; não apaga);
-- `sitemap.xml`, com a página inicial (`lastmod` igual ao `dateModified` do `index.html`), a política (quando `CONFIG.POLITICA_URL` tem valor), as páginas próprias, o índice, as categorias e cada artigo (`lastmod` igual a `atualizado`).
+- `sitemap.xml`, com a página inicial (`lastmod` igual ao `dateModified` do `index.html`), a política (quando `CONFIG.POLITICA_URL` tem valor), as páginas próprias, o índice, as categorias e cada artigo (`lastmod` igual a `atualizado`);
+- `llms.txt`, com a parte escrita à mão de `_modelos/llms.txt` e uma linha por endereço do `sitemap.xml`: a `descricao` de cada página, a `resposta` de cada artigo e a primeira frase de cada categoria.
 
-O gerador é dono de `blog/` e do `sitemap.xml`, e das pastas das páginas só enquanto o arquivo delas existe em `_paginas/`. Ele recusa o `index.html` sem o `dateModified` no bloco de dados estruturados. A página inicial tem o item "Blog" no menu (o sétimo) e no rodapé, e o blog usa o menu dela. Nunca escreve o `index.html`, o `robots.txt`, o `404.html`, `css/`, `img/`, `_artigos/` nem `_paginas/`. Com zero artigos não há `blog/`.
+O gerador é dono de `blog/`, do `sitemap.xml` e do `llms.txt`, e das pastas das páginas só enquanto o arquivo delas existe em `_paginas/`. Ele recusa o `index.html` sem o `dateModified` no bloco de dados estruturados. A página inicial tem o item "Blog" no menu (o sétimo) e no rodapé, e o blog usa o menu dela. Nunca escreve o `index.html`, o `robots.txt`, o `404.html`, `css/`, `img/`, `_artigos/` nem `_paginas/`. Com zero artigos não há `blog/`.
 
 `css/site.css` é o estilo comum, extraído do `<style>` do `index.html` em 29/11/2026. `css/blog.css` tem só o que o blog tem de novo, com os dois tokens novos (`--t-h1` e `--t-h2`). O teste `test_15_1_03` compara os tokens do `:root` (e o de `@media (min-width:760px)`) do `index.html` com os do `css/site.css` e diz qual mudou e de que lado.
 

@@ -1,0 +1,16 @@
+# Projeto 2050
+
+> Simulador gratuito de planejamento patrimonial em dólar e blog de Tiago Piassum.
+
+Os textos são de Tiago Piassum, economista. A Consultoria Global, feita pela 2050 Wealth, é para patrimônio a partir de R$$ 1 milhão e junta moeda, país, estrutura e sucessão num plano só, até 2050. A Rivool é uma plataforma de dólar e ativos digitais, da qual Tiago Piassum é CEO.
+
+## Páginas
+
+- [Início e simulador](https://www.projeto2050.com/): Simulador gratuito que mostra quanto custa a sua vida em dólar pelo poder de compra, o patrimônio que paga essa vida e quanto guardar por mês.
+$paginas
+
+$artigos## Observações
+
+- Idioma: português do Brasil.
+- Conteúdo educativo. Não é recomendação de investimento.
+- Mapa do site: https://www.projeto2050.com/sitemap.xml

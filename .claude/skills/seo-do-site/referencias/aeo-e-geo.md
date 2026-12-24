@@ -125,7 +125,7 @@ os dados estruturados. Número divergente entre duas páginas faz a IA citar uma
 ## 11. O que não fazer
 
 - Repetir a palavra de busca para "otimizar". Piora.
-- Criar `llms.txt`, página de "perguntas para a IA" ou texto escondido para robô.
+- Criar página de "perguntas para a IA" ou texto escondido para robô.
 - Prometer posição, destaque, "ser a primeira resposta da IA", ou número de ganho de tráfego.
 - Texto genérico de IA em escala. Cada página tem dado e texto próprios; 60 versões da mesma frase com o nome do país trocado são conteúdo duplicado.
 - Criar página só para pegar uma busca que o site não consegue responder bem (ranking de conta, notícia de câmbio, assunto de advogado).

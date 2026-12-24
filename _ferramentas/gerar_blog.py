@@ -3,8 +3,8 @@
 
 Lê _artigos/*.md, _paginas/*.md (as páginas próprias do PRD 9 e as de produto do PRD 10, que podem não existir), os modelos de
 _modelos/ e, do index.html, o menu, o rodapé, o PAISES, as colagens dos cartões e o dateModified e, de js/config.js, o CONFIG.
-Escreve a pasta blog/ (dona dela: apaga e escreve de novo), /<slug>/index.html de cada página (só escreve, nunca apaga) e o
-sitemap.xml. Nunca escreve no index.html, robots.txt, 404.html, css/, img/, _artigos/ nem _paginas/.
+Escreve a pasta blog/ (dona dela: apaga e escreve de novo), /<slug>/index.html de cada página (só escreve, nunca apaga), o
+sitemap.xml e o llms.txt. Nunca escreve no index.html, robots.txt, 404.html, css/, img/, _artigos/ nem _paginas/.
 
 Uso: python -X utf8 _ferramentas/gerar_blog.py          (de qualquer pasta; a raiz é a do repositório)
 Sai com código 1 e escreve nada quando há recusa (PRD 8, seção 8.4).
@@ -68,6 +68,7 @@ INDICE_APOIO = ('Quanto ter em dólar, quanto guardar por mês e como planejar o
                 'Textos de Tiago Piassum com a conta do simulador do Projeto 2050 e as fontes à vista.')
 INDICE_DESCRICAO = ('Artigos de Tiago Piassum sobre quanto ter em dólar, quanto guardar por mês e planejamento patrimonial '
                     'em mais de uma moeda, com a conta do simulador.')
+POLITICA_DESCRICAO = 'Como o site do Projeto 2050 guarda e usa os dados de quem preenche o simulador e os formulários, e como pedir para ver, corrigir ou apagar.'
 AUTOR_1 = ('Tiago Piassum é economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais. Numa conta só, no nome do cliente, '
            'ela reúne conta em dólar digital que recebe por Pix, renda em dólar com rendimento variável, mais de 400 ações e ETFs '
            'americanos tokenizados (ativos digitais que acompanham o preço de cada ação ou ETF) e, em breve, cartão internacional. '
@@ -93,7 +94,7 @@ SLUG_PAGINA = r'[a-z0-9]+(-[a-z0-9]+)*'   # sem "--": o slug vai dentro de um co
 # a marca que o modelo pagina.html deixa na página; é ela que diz que a pasta é do gerador (PRD 9, 8.3)
 MARCA = re.compile(r'﻿?<!doctype html>\r?\n<!-- gerado-por: _ferramentas/gerar_blog\.py, pagina: (%s)\.' % SLUG_PAGINA)   # só vale na linha logo depois do doctype
 # o que o gerador escreve na raiz ou o site tem lá por contrato: nenhuma página leva esses nomes, existam ou não na pasta de agora
-SLUGS_RESERVADOS = frozenset(('blog', 'sitemap', 'img', 'css', 'fontes', 'privacidade', 'receptor', '404', 'index', 'robots', 'cname'))
+SLUGS_RESERVADOS = frozenset(('blog', 'sitemap', 'img', 'css', 'fontes', 'privacidade', 'receptor', '404', 'index', 'robots', 'llms', 'cname'))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1200,10 +1201,11 @@ def confere_links(a, mapa):
 
 class Modelos:
     def __init__(self, raiz):
-        for n in ('artigo', 'pagina', 'produto', 'indice', 'categoria', 'cabecalho', 'rodape'):
-            if not (raiz / '_modelos' / (n + '.html')).is_file():
-                raise ErroSite('_modelos/%s.html: o arquivo não existe.' % n)
-        self.d = {n: Template((raiz / '_modelos' / (n + '.html')).read_text(encoding='utf-8')) for n in ('artigo', 'pagina', 'produto', 'indice', 'categoria', 'cabecalho', 'rodape')}
+        arquivos = [n + '.html' for n in ('artigo', 'pagina', 'produto', 'indice', 'categoria', 'cabecalho', 'rodape')] + ['llms.txt']
+        for f in arquivos:
+            if not (raiz / '_modelos' / f).is_file():
+                raise ErroSite('_modelos/%s: o arquivo não existe.' % f)
+        self.d = {f.split('.')[0]: Template((raiz / '_modelos' / f).read_text(encoding='utf-8')) for f in arquivos}
         self.css = {'v_' + n: versao_arq(raiz, 'css/%s.css' % n) for n in ('site', 'blog', 'produto')}   # o ?v= dos <link> dos modelos
         self.css['v_medicao'] = versao_arq(raiz, 'js/medicao.js')   # e o do script de medição, que vai em todos eles
 
@@ -1573,6 +1575,27 @@ def montar_sitemap(raiz, site, artigos, tem_cat_lista, paginas=()):
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % corpo
 
 
+def montar_llms(m, site, artigos, paginas):
+    """O llms.txt: a parte escrita à mão vem de _modelos/llms.txt, e as listas, do que o gerador leu. Os endereços são os do mapa do site."""
+    def linha(titulo, caminho, frase):
+        return '- [%s](%s%s): %s' % (titulo, SITE, caminho, tira_markdown(frase))
+
+    linhas = [linha(p.titulo, '/%s/' % p.slug, p.descricao) for p in sorted(paginas, key=lambda p: (p.slug != 'consultoria-global', p.slug))]
+    if artigos:
+        linhas.append(linha('Blog', '/blog/', INDICE_DESCRICAO))
+    pol = site.config.get('POLITICA_URL')
+    if pol and pol.startswith('/'):
+        linhas.append(linha('Política de privacidade', pol, POLITICA_DESCRICAO))
+    cats, blocos = categorias_com_pagina(artigos), []
+    for slug, nome, frase, _ in CATEGORIAS:
+        itens = [linha(a.titulo, '/blog/%s/' % a.slug, a.resposta) for a in sorted(artigos, key=chave_ordem) if a.categoria == slug]
+        if slug in cats:
+            itens.insert(0, linha(nome, '/blog/categoria/%s/' % slug, frase))
+        if itens:
+            blocos.append('## %s\n\n%s\n\n' % (nome, '\n'.join(itens)))
+    return m('llms', paginas='\n'.join(linhas), artigos=''.join(blocos))
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # a geração
 # ---------------------------------------------------------------------------------------------------------------
@@ -1606,6 +1629,7 @@ def gerar(raiz, hoje=None):
             return res
 
         saida = {**montar_blog(raiz, site, modelos, artigos), **montar_paginas(raiz, site, modelos, paginas, artigos)}
+        saida['llms.txt'] = montar_llms(modelos, site, artigos, paginas)
         res.avisos += avisos_de(raiz, site, artigos + paginas, hoje)
         escrever(raiz, saida, montar_sitemap(raiz, site, artigos, categorias_com_pagina(artigos), paginas), sitemap_arq)
         res.escrito = True

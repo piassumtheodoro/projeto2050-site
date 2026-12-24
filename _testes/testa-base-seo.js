@@ -24,6 +24,20 @@ ok(robots !== null, 'robots.txt existe');
 const linhas = (robots || '').split(/\r?\n/).map(l => l.trim());
 ok(linhas.includes('Sitemap: ' + SITE + 'sitemap.xml'), 'aponta para ' + SITE + 'sitemap.xml');
 ok(!linhas.includes('Disallow: /'), 'nenhum "Disallow: /" sozinho barrando o site inteiro');
+// os robôs de busca, de resposta e de treino chamados pelo nome. Quem tem grupo próprio ignora o "*", então a proibição vai em todo grupo
+const ROBOS = ['Googlebot', 'Google-Extended', 'Bingbot', 'OAI-SearchBot', 'ChatGPT-User', 'GPTBot', 'Claude-SearchBot', 'Claude-User', 'ClaudeBot',
+  'PerplexityBot', 'Perplexity-User', 'Applebot', 'Applebot-Extended'];
+const grupos = [];
+let emRegra = true;
+for (const l of linhas) {
+  const agente = l.match(/^User-agent:\s*(\S+)$/i);
+  if (agente) { if (emRegra) grupos.push({ agentes: [], regras: [] }); grupos[grupos.length - 1].agentes.push(agente[1]); emRegra = false; }
+  else if (/^(Allow|Disallow):/i.test(l) && grupos.length) { grupos[grupos.length - 1].regras.push(l); emRegra = true; }
+}
+const semNome = ROBOS.filter(r => !grupos.some(g => g.agentes.includes(r)));
+ok(semNome.length === 0, 'os ' + ROBOS.length + ' robôs aparecem pelo nome numa linha User-agent (faltam ' + JSON.stringify(semNome) + ')');
+ok(grupos.some(g => g.agentes.includes('*')) && grupos.every(g => g.regras.includes('Allow: /') && g.regras.includes('Disallow: /receptor/')),
+  'há o grupo "*" e todo grupo tem "Allow: /" e "Disallow: /receptor/" (grupos: ' + JSON.stringify(grupos) + ')');
 
 secao('sitemap.xml');
 const sitemap = ler('sitemap.xml');

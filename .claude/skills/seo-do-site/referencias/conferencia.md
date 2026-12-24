@@ -21,7 +21,7 @@ git diff --stat      # tem de sair vazio: a segunda rodada não mudou nenhum byt
 - O `git add -A` só prepara o commit; leia `git diff --cached --stat` e `git status` antes de seguir (seção 1.6).
 - Os **avisos** não barram, mas se leem: "revisão vencida" (atualize o texto conferido, `atualizado` e `mudanca`) e "a conta mudou com as premissas do simulador" (revise os números
   escritos à mão).
-- O que mudou tem de ser só o que você esperava: o `.md` da fonte, o HTML dele, as páginas que o citam (índice, categoria, "Continue lendo") e o `sitemap.xml`. Se mudou HTML de
+- O que mudou tem de ser só o que você esperava: o `.md` da fonte, o HTML dele, as páginas que o citam (índice, categoria, "Continue lendo"), o `sitemap.xml` e o `llms.txt`. Se mudou HTML de
   artigo que você não tocou, descubra por quê (muitas vezes uma mudança de `index.html` no menu ou no rodapé, que é intencional).
 
 ### 1.2 Os testes
@@ -80,7 +80,7 @@ python -X utf8 .claude/skills/seo-do-site/scripts/roteiro_navegador.py --saida <
 
 ### 1.6 O que entra no commit
 
-`git status` deve mostrar só: a fonte (`_artigos/`, `_paginas/`, `index.html`, imagens), o gerado (`blog/`, pastas das páginas, `sitemap.xml`) e arquivos de código ou teste se a tarefa os pedia.
+`git status` deve mostrar só: a fonte (`_artigos/`, `_paginas/`, `index.html`, imagens), o gerado (`blog/`, pastas das páginas, `sitemap.xml`, `llms.txt`) e arquivos de código ou teste se a tarefa os pedia.
 Nada de `__pycache__`, ficha de fatos, revisão, print, `.env`, e-mail ou dado pessoal. `git diff --cached` lido de ponta a ponta antes do commit.
 
 ## 2. No ar, depois do merge
