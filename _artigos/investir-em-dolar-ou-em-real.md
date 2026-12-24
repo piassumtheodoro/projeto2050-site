@@ -100,4 +100,4 @@ Não. Os 4% ao ano acima da inflação são uma hipótese do simulador, em dóla
 
 Ter o patrimônio na mesma moeda do gasto tira apenas o efeito direto do câmbio sobre a meta. O investimento em si ainda pode cair ou render menos, e a inflação da moeda do gasto continua valendo. Por isso a conta serve para comparar cenários, não como previsão.
 
-Refazer a conta com os seus números começa por ver em que moeda cada um sai. O método está nas [perguntas da página inicial](/#faq).
+Refazer a conta com os seus números começa por ver em que moeda cada um sai. Moeda, país e sucessão se decidem juntos na [Consultoria Global](/consultoria-global/), para patrimônio a partir de R$ 1 milhão.

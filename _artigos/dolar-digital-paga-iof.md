@@ -64,7 +64,7 @@ Desde 2 de fevereiro de 2026, a [Resolução BCB 521](https://www.bcb.gov.br/est
 
 ## Quanto é o IOF pelo caminho de sempre?
 
-Pelo caminho de sempre, a compra de dólar por operação de câmbio, o custo tem duas partes, o imposto e a diferença de preço, como mostra o [artigo sobre quanto comprar de dólar por mês](/blog/quanto-comprar-de-dolar-por-mes/). A tabela traz só o imposto. Em novembro de 2026, segundo o [texto compilado do Decreto 6.306](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306compilado.htm), art. 15-B, a remessa para investimento, o envio de reais ao exterior para investir, paga 1,10%, e o dólar em espécie paga 3,5%.
+Pelo caminho de sempre, a compra de dólar por operação de câmbio, o custo tem duas partes, o imposto e a diferença de preço, como mostra o [artigo sobre quanto comprar de dólar por mês](/blog/quanto-comprar-de-dolar-por-mes/). A tabela traz só o imposto. Veja também [conta em dólar, conta global e dólar digital](/blog/conta-em-dolar-conta-global-e-dolar-digital/). Em novembro de 2026, segundo o [texto compilado do Decreto 6.306](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306compilado.htm), art. 15-B, a remessa para investimento, o envio de reais ao exterior para investir, paga 1,10%, e o dólar em espécie paga 3,5%.
 
 ```tabela
 legenda: IOF pelo caminho de sempre, em novembro de 2026, sobre R$ 10 mil

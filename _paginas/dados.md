@@ -32,6 +32,8 @@ continue:
 ```destinos-frases
 ```
 
+A conta de um país, passo a passo, está nos artigos sobre o [custo de vida em Portugal](/blog/quanto-custa-viver-em-portugal/), o [custo de vida na Espanha](/blog/quanto-custa-viver-na-espanha/), o [custo de vida na Irlanda](/blog/quanto-custa-viver-na-irlanda/), o [custo de vida no Canadá](/blog/quanto-custa-viver-no-canada/), o [custo de vida no Paraguai](/blog/quanto-custa-viver-no-paraguai/) e o [custo de vida no Uruguai](/blog/quanto-custa-viver-no-uruguai/).
+
 ## Como a conta é feita?
 
 O câmbio converte reais em dólares pela cotação. A tabela usa outra régua, o nível de preços, que mede quanto custam os mesmos bens e serviços em cada país, com os Estados Unidos valendo 1. O mesmo carrinho de supermercado custa menos dólares num país de preços baixos e mais num de preços altos.

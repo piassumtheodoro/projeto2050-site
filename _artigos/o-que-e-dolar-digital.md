@@ -93,7 +93,7 @@ Tiago Piassum, CEO da Rivool, plataforma de dólar e ativos digitais, assina est
 texto: Na Rivool, o Pix vira dólar digital numa conta no nome do cliente. Em novembro de 2026, segundo a Rivool, essa compra não tem IOF, e todo custo aparece na tela antes de você confirmar.
 ```
 
-Diante de qualquer oferta, as perguntas são quem emite, quem guarda a reserva e quem a confere. O [simulador do Projeto 2050](/#sim), o site do Tiago, calcula quanto patrimônio em dólar a vida de cada um exige, e [Como a conta é feita](/#conta) mostra o método. A conta passo a passo está no [artigo sobre viver de renda](/blog/quanto-preciso-para-viver-de-renda/).
+Diante de qualquer oferta, as perguntas são quem emite, quem guarda a reserva e quem a confere. O [simulador do Projeto 2050](/#sim), o site do Tiago, calcula quanto patrimônio em dólar a vida de cada um exige, e [Como a conta é feita](/#conta) mostra o método. A conta passo a passo está no [artigo sobre viver de renda](/blog/quanto-preciso-para-viver-de-renda/), e os caminhos de uma renda em dólar, no guia [como ter renda em dólar](/blog/como-ter-renda-em-dolar/).
 
 ```acao
 frase: No simulador, você põe o custo mensal da sua vida no Brasil e vê o patrimônio em dólar.

@@ -46,6 +46,8 @@ A moeda em que você vai gastar decide a moeda da meta, e a conta não diz qual 
 
 Para o Tiago, o método é comprar dólar aos poucos, todo mês. Essa é uma posição dele, de caráter geral, e o simulador calcula quanto guardar por mês até a meta. Ninguém sabe de antemão o mês mais barato, e a conta não tenta prever o câmbio. O texto sobre [quanto comprar de dólar por mês](/blog/quanto-comprar-de-dolar-por-mes/) traz o valor mensal para cada prazo.
 
+Comprar aos poucos resolve o ritmo e deixa em aberto o país, a estrutura e a sucessão. Decididas uma de cada vez, essas escolhas podem puxar para lados diferentes. Para tratar todas juntas, com o Tiago, há a [consultoria de planejamento patrimonial para quem tem a partir de R$ 1 milhão](/consultoria-global/).
+
 ## Por onde o dinheiro vai?
 
 O nome "conta em dólar" junta três estruturas.

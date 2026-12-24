@@ -85,7 +85,7 @@ Na média, sim, pelo nível de preços. Uma cesta de bens e serviços que custa 
 
 O Brasil aparece com dois números, 2,49 e 0,4616, porque são medidas ligadas. O 2,49, dividido pelo câmbio de referência de R$ 5,40, dá 0,4611, quase os 0,4616, e por isso as duas contas fecham nos mesmos 74%.
 
-Levada a [Portugal](/blog/quanto-custa-viver-em-portugal/), a mesma vida custa US$ 4.486 por mês, e a Irlanda fica US$ 1.955 acima, cerca de 44% a mais.
+Levada a [Portugal](/blog/quanto-custa-viver-em-portugal/), a mesma vida custa US$ 4.486 por mês, e a Irlanda fica US$ 1.955 acima, cerca de 44% a mais. O artigo sobre o [custo de vida no Canadá](/blog/quanto-custa-viver-no-canada/) faz a conta de outro destino de custo alto.
 
 ## E se o seu gasto for o de uma família, e não o do PIB?
 
@@ -149,4 +149,4 @@ O número é uma média nacional, e a vida de cada pessoa raramente é a média.
 
 O patrimônio é o de quem pagaria essa vida sem salário, porque o simulador mede custo, não renda. O visto (inclusive o de estudante), a residência e os impostos de cada país ficam fora do número, e são assunto de advogado e de contador. Este texto mede custo de vida e patrimônio, e não diz se vale a pena morar na Irlanda. Se o câmbio, o retorno ou o ritmo de retirada forem outros, o número muda, e por isso o simulador serve para comparar cenários, não para prever.
 
-O seu número depende de três valores, o custo mensal da vida que você leva hoje, o destino e o prazo. Com eles, o simulador mostra o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese está em [como a conta é feita](/#conta).
+O seu número depende de três valores, o custo mensal da vida que você leva hoje, o destino e o prazo. Com eles, o simulador mostra o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese está em como a conta é feita.

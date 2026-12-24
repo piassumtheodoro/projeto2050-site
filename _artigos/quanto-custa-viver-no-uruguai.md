@@ -51,7 +51,7 @@ Pense numa corrida de táxi de mesma distância. O dólar vale o mesmo em todo l
 
 Pelo [Our World in Data](https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us), o nível de preços de 2024 é 0,6565 no Uruguai e 0,4616 no Brasil. A divisão de 0,6565 por 0,4616 dá 1,4222, ou seja, 42% a mais. Esses 42% medem a economia inteira, o PIB, que reúne tudo o que o país produz, e não a cesta de uma pessoa. Eles não dizem que o supermercado custa 42% mais, nem o aluguel.
 
-Em reais, no câmbio de referência, a vida que custa R$ 20.000 por mês no Brasil, levada ao Uruguai, custa cerca de R$ 28.470 por mês. Esse valor está em reais só para ficar ao lado dos R$ 20.000 do Brasil. O artigo sobre o [custo de vida em Portugal](/blog/quanto-custa-viver-em-portugal/) mostra outro destino em que a vida levada do Brasil também custa mais dólares do que o câmbio indica.
+Em reais, no câmbio de referência, a vida que custa R$ 20.000 por mês no Brasil, levada ao Uruguai, custa cerca de R$ 28.470 por mês. Esse valor está em reais só para ficar ao lado dos R$ 20.000 do Brasil. O artigo sobre o [custo de vida em Portugal](/blog/quanto-custa-viver-em-portugal/) mostra outro destino em que a vida levada do Brasil também custa mais dólares do que o câmbio indica. O [custo de vida no Paraguai](/blog/quanto-custa-viver-no-paraguai/) é o caso contrário.
 
 ## Como o simulador chega a esse número, e por que a conta é em dólar?
 
@@ -128,4 +128,4 @@ Visto, residência e imposto ficam fora desse número, e são assunto de advogad
 
 ## Como fazer a conta da sua vida?
 
-O seu número depende sobretudo do custo mensal da vida que você leva hoje, do destino, do prazo e do que você já tem guardado, que o simulador projeta junto com o que você guarda por mês. Com esses valores, o resultado é o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese está em como a conta é feita, e as dúvidas mais comuns estão nas [perguntas da página inicial](/#faq).
+O seu número depende sobretudo do custo mensal da vida que você leva hoje, do destino, do prazo e do que você já tem guardado, que o simulador projeta junto com o que você guarda por mês. Com esses valores, o resultado é o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese está em como a conta é feita, e as dúvidas mais comuns estão nas perguntas da página inicial.

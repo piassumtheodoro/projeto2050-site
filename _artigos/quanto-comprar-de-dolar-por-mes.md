@@ -126,6 +126,8 @@ fonte: Simulador do Projeto 2050, com 4% ao ano acima da inflação, em dólar, 
 fonte_url: https://www.projeto2050.com/#simulador
 ```
 
+A moeda e o país do que já existe são assunto da [consultoria de planejamento patrimonial](/consultoria-global/) do Tiago.
+
 ## Em que casos essa conta deixa de valer?
 
-Ela deixa de valer quando o seu custo de vida foge da média de preços do país, porque o simulador usa a média de preços do país. Os 24 anos, de 2026 a 2050, encurtam a cada janeiro, e o valor do mês sobe. O método está nas [perguntas da página inicial](/#faq).
+Ela deixa de valer quando o seu custo de vida foge da média de preços do país, porque o simulador usa a média de preços do país. Os 24 anos, de 2026 a 2050, encurtam a cada janeiro, e o valor do mês sobe.

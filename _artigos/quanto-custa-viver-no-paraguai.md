@@ -115,7 +115,7 @@ fonte: Simulador do Projeto 2050, com 4% ao ano acima da inflação, em dólar, 
 fonte_url: https://www.projeto2050.com/#simulador
 ```
 
-Um prazo menor pede mais por mês, e a tabela de 10, 15 e 20 anos, com as contas do Brasil e de Portugal, está no artigo sobre [quanto comprar de dólar por mês](/blog/quanto-comprar-de-dolar-por-mes/). E o artigo sobre o [custo de vida em Portugal](/blog/quanto-custa-viver-em-portugal/) mostra o caminho inverso, um destino que custa mais dólares do que o câmbio indica.
+Um prazo menor pede mais por mês, e a tabela de 10, 15 e 20 anos, com as contas do Brasil e de Portugal, está no artigo sobre [quanto comprar de dólar por mês](/blog/quanto-comprar-de-dolar-por-mes/). E o artigo sobre o [custo de vida em Portugal](/blog/quanto-custa-viver-em-portugal/) mostra o caminho inverso, um destino que custa mais dólares do que o câmbio indica. O [custo de vida no Uruguai](/blog/quanto-custa-viver-no-uruguai/) é outro caso assim.
 
 ## O que esse número não mostra?
 
@@ -127,4 +127,4 @@ A conta está em dólar e em reais. O simulador não converte para guarani, a mo
 
 ## Como fazer a conta da sua vida?
 
-O seu número depende sobretudo de três valores, o custo mensal da vida que você leva hoje, o destino e o prazo. Com eles no simulador, o resultado é o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese está em [como a conta é feita](/#conta), e as dúvidas mais comuns estão nas perguntas da página inicial.
+O seu número depende sobretudo de três valores, o custo mensal da vida que você leva hoje, o destino e o prazo. Com eles no simulador, o resultado é o custo dessa vida no destino, o patrimônio que a paga e quanto guardar por mês até lá. A explicação de cada hipótese está em como a conta é feita, e as dúvidas mais comuns estão nas perguntas da página inicial.

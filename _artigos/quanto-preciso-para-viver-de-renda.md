@@ -39,11 +39,11 @@ Quanto patrimônio preciso para viver de renda depende de dois números, o que a
 
 No [simulador do Projeto 2050](/#sim), o valor que paga uma vida é o que cobre o custo mensal tirando 0,4% dele por mês. Quem gasta R$ 20.000 por mês morando no Brasil tem um custo de US$ 3.704 no câmbio de referência do simulador, R$ 5,40, porque R$ 20.000 divididos por 5,40 dão esse valor. Dividido por 0,4%, o custo vira cerca de US$ 926 mil, e a conta sem arredondar dá US$ 925.926.
 
-Em reais, são R$ 5 milhões. O simulador faz a conta em dólar, a mesma moeda para os 65 destinos, e quem fica no Brasil recebe o resultado de volta em reais. Para quem vive no Brasil e gasta em reais, o câmbio não muda esse resultado, porque entra na ida para o dólar e sai na volta para o real, e os dois se cancelam. Por isso, na conta do simulador, o patrimônio em reais é 250 vezes o gasto mensal.
+Em reais, são R$ 5 milhões. O simulador faz a conta em dólar, a mesma moeda para os 65 destinos, e quem fica no Brasil recebe o resultado de volta em reais. Para quem vive no Brasil e gasta em reais, o câmbio não muda esse resultado, porque entra na ida para o dólar e sai na volta para o real, e os dois se cancelam. O texto sobre [investir em dólar ou em real](/blog/investir-em-dolar-ou-em-real/) mostra quando a moeda do gasto muda a conta. Por isso, na conta do simulador, o patrimônio em reais é 250 vezes o gasto mensal.
 
 ## De onde vem essa conta?
 
-De três hipóteses do simulador, todas à vista na [explicação da conta](/#conta). A primeira é o câmbio de referência de R$ 5,40, um valor fixo e não a cotação do dia. A segunda é a retirada de 0,4% ao mês, o ritmo em que o patrimônio paga o custo mensal. A terceira é a hipótese de 4% ao ano acima da inflação, em dólar, que só entra no cálculo de quanto guardar por mês.
+De três hipóteses do simulador, todas à vista na explicação da conta. A primeira é o câmbio de referência de R$ 5,40, um valor fixo e não a cotação do dia. A segunda é a retirada de 0,4% ao mês, o ritmo em que o patrimônio paga o custo mensal. A terceira é a hipótese de 4% ao ano acima da inflação, em dólar, que só entra no cálculo de quanto guardar por mês.
 
 As três são hipóteses do simulador, escolhidas para a conta, e não dados de mercado. Nenhuma delas é promessa de retorno. O rendimento de verdade varia de ano para ano, e o simulador mostra o que sai se a hipótese se confirmar, não o que vai acontecer. Quem quiser testar outro cenário muda o gasto, o destino ou o prazo e vê o número mudar.
 
@@ -71,7 +71,7 @@ fonte: Simulador do Projeto 2050, com retirada de 0,4% ao mês e câmbio de refe
 fonte_url: https://www.projeto2050.com/#simulador
 ```
 
-Em reais, são cerca de R$ 3,76 milhões no Paraguai, R$ 6,06 milhões em Portugal e R$ 10,84 milhões nos Estados Unidos. O Brasil é o ponto de partida da conta, e os [65 destinos](/dados/) do simulador são os países para onde essa vida pode ser levada.
+Em reais, são cerca de R$ 3,76 milhões no Paraguai, R$ 6,06 milhões em Portugal e R$ 10,84 milhões nos Estados Unidos. A conta de dois deles, passo a passo, está nos artigos sobre o [custo de vida no Paraguai](/blog/quanto-custa-viver-no-paraguai/) e o [custo de vida em Portugal](/blog/quanto-custa-viver-em-portugal/). O Brasil é o ponto de partida da conta, e os [65 destinos](/dados/) do simulador são os países para onde essa vida pode ser levada.
 
 Os níveis de preços são de 2024 e vêm do Banco Mundial. Ele usa como base o [Programa de Comparação Internacional de 2021](https://www.cepal.org/sites/default/files/2026-07/dia-1-11.20_icp-2024-cycle-global-overview_2026-06-23.pdf), e a série aberta está no [Our World in Data](https://ourworldindata.org/grapher/gdp-price-levels-relative-to-the-us).
 
@@ -128,4 +128,6 @@ O simulador não trata de tributos, previdência nem herança, e este texto tamb
 
 ## Como usar essa conta no seu caso?
 
-Para fazer a sua, troque os números do exemplo pelos seus, o custo mensal da vida que você quer, o país e o prazo. O simulador devolve o patrimônio que paga esse custo e quanto guardar por mês até lá. As dúvidas mais comuns sobre o método estão nas [perguntas da página inicial](/#faq).
+Para fazer a sua, troque os números do exemplo pelos seus, o custo mensal da vida que você quer, o país e o prazo. O simulador devolve o patrimônio que paga esse custo e quanto guardar por mês até lá. As dúvidas mais comuns sobre o método estão nas perguntas da página inicial.
+
+O número é o começo. Falta decidir em que moeda, em que país e em que estrutura o patrimônio vai estar até lá, e uma escolha feita sozinha pode atrapalhar a outra. A [consultoria de planejamento patrimonial](/consultoria-global/) do Tiago trata essas decisões juntas, para quem tem a partir de R$ 1 milhão.

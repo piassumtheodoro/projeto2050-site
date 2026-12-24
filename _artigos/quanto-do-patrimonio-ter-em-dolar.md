@@ -128,4 +128,6 @@ O percentual também muda conforme o que se conta como patrimônio, e por isso v
 
 Para fazer a sua, troque os números do exemplo pelos seus. São três, o custo mensal da vida que você quer, o país e o patrimônio que você tem. O [simulador](/#sim) devolve o patrimônio que paga esse custo, e a divisão pelo patrimônio que você tem dá o percentual.
 
-O simulador também calcula quanto guardar por mês para chegar a esse patrimônio. A [explicação da conta](/#conta) e as [perguntas da página inicial](/#faq) trazem o método e as dúvidas mais comuns.
+O simulador também calcula quanto guardar por mês para chegar a esse patrimônio. A [explicação da conta](/#conta) traz o método.
+
+O país, a estrutura e a sucessão se decidem juntos na [Consultoria Global, para patrimônio a partir de R$ 1 milhão](/consultoria-global/).
