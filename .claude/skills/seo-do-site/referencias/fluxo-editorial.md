@@ -42,8 +42,9 @@ sobre o trecho mudado.
 ### 1. Pauteiro (Sonnet)
 Escolhe a pauta e a deixa pronta para o pesquisador. **Decide**: a busca como o leitor a digita (sem ano e sem marca), a intenção, `categoria`, `tipo`, `slug`, `revisao`, o diferencial e se a pauta cabe.
 - **Antes**: `grep -h "^titulo:" _artigos/*.md _paginas/*.md` (uma busca, uma página), a lista de artigos e as buscas que o Search Console mostrou.
-- **Cabe no recorte?** Tem busca atendida por outra página? Cai em ranking de conta, holding, herança, notícia de câmbio, cotação? Depende de número de custo da Rivool, de fato de produto que o site não traz, ou de norma sem fonte oficial?
+- **Cabe no recorte?** Tem busca atendida por outra página? Cai em ranking de conta, holding, herança, sucessão (só a `/consultoria-global/` os trata), notícia de câmbio, cotação? Depende de número de custo da Rivool, de fato de produto que o site não traz, ou de norma sem fonte oficial?
   Então a pauta **espera** decisão ou fonte, e diz qual.
+- **Antes de escrever, olhe a primeira página do Google** para a busca. Só banco, governo e portal no topo quer dizer não esperar visita desse artigo: site novo não passa na frente deles.
 - **Tipo do artigo**: de "quanto" (o título pede um número, **tem a conta do simulador dentro**) ou de produto e de conceito (a conta é opcional; o que o segura é a definição em uma frase, a fonte oficial com link e o autor).
 - **Entrega** (uma página): pauta, busca, intenção, categoria, tipo, slug, revisão, resposta em uma frase, o concorrente a superar (endereço, data, o que falta), o diferencial, o que depende de decisão, o que já está publicado, o que fica de fora.
 - **Não faz**: pesquisar a fundo, escrever, escolher título final.
@@ -99,7 +100,7 @@ Lê o artigo como um revisor cético: o que um leitor, um advogado ou uma IA pod
 1. número sem fonte, ou de blog de quem vende; 2. alíquota sem o link do decreto; 3. frase do dólar digital sem IOF sem mês e ano; 4. percentual de custo da Rivool, ou custo comparado com concorrente pelo nome; 5. termo técnico sem definição na primeira vez;
 6. promessa, garantia, rendimento com número, liquidez imediata; 7. ordem ao leitor; 8. posição do Tiago fora da forma (terceira pessoa, geral, ao lado da conta); 9. fato de produto da Rivool que o site não traz, ou descrição errada;
 10. a Rivool citada sem o bloco `rivool`, ou o bloco com custo; 11. conta que não fecha; 12. a regra de retirada fora da forma da página; 13. número que envelhece sem ano e premissa, ou "66 países"; 14. fonte que não diz o que o texto diz ("poderá" virando "é");
-15. fora do recorte (ranking, holding, herança, notícia de câmbio, política).
+15. fora do recorte (ranking, holding, herança ou sucessão em artigo, notícia de câmbio, política).
 **AJUSTE** é o que melhora sem barrar. Entrega `5-revisao-de-fato.md`: veredito na primeira linha, GRAVE (trecho literal do artigo, o que viu, o que fazer), AJUSTE, o que conferiu na fonte (com endereço e data), o que só conferiu na ficha, o que não conseguiu conferir
 e o que precisa de decisão de quem manda no site. **Específico**: "item 3, parágrafo 3 da seção 'Como comprar', sem o mês e o ano", e não "tem problema com IOF". **No máximo duas voltas**: na terceira, o artigo vai a quem manda com o impasse dito. Quando aprova com ajustes, o redator os aplica
 antes do conferente. **Não barra por gosto**: estilo é do revisor de escrita.

@@ -16,6 +16,8 @@ acesso às contas. **O agente não cria conta, não verifica propriedade e não 
    (`?utm_source=<rede>&utm_medium=bio`). Se o endereço de uma página mudou, atualize-os.
 5. **Prévia de compartilhamento**: se a imagem de prévia mudou, peça a nova leitura no depurador de compartilhamento do Facebook e no inspetor de post do LinkedIn; o WhatsApp e o Instagram guardam a antiga por dias.
 6. **Anote** (fora do repositório) a data, o que foi publicado e a data de olhar o Search Console de novo: de **2 a 4 semanas** depois. Antes disso o Google nem terminou de rastrear.
+7. **Um mês depois de publicar**, confira no Search Console se o título e o resumo respondem à busca que chegou à página, e ajuste os dois se ela for outra (só se o texto
+   continua verdadeiro): o clique depende da busca que de fato chega, não da que se imaginou.
 
 ## 2. Leitura mensal do Search Console (e do Bing)
 
@@ -119,6 +121,7 @@ Depois de corrigir: **peça a indexação** na Inspeção de URL, reenvie o site
 |---|---|
 | Depois de cada merge de conteúdo | `conferencia.md` seção 2; sitemap; pedir indexação; prévia de compartilhamento |
 | 2 a 4 semanas depois | Ler no Search Console o efeito da mudança |
+| Um mês depois de publicar | Título e resumo respondem à busca que chegou? (seção 1) |
 | Todo mês | Leitura do Search Console e do Bing (seção 2) |
 | Todo trimestre | Revisão dos `revisao: trimestral`; as 12 perguntas nas IAs; ler as frases com mês e ano |
 | Todo ano | Revisão dos `revisao: anual` e da `/dados/`; virada de ano nos prazos; rever o `robots.txt` e o `CNAME` por precaução |

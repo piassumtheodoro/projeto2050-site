@@ -96,7 +96,7 @@ Os motivos de cada código e os testes estão em `_ferramentas/LEIA-ME-blog.md`.
 
 - **Número só do simulador, da fonte oficial aberta no dia ou da página, com a data.** Número de blog de quem vende produto, faixa de concorrente ("o mercado fala em 15% a 30%")
   e estudo que ninguém abriu não entram. Estudo de terceiro só com link para o estudo, nunca para página de cadastro.
-- **Número que envelhece leva o ano e a premissa**: "do zero, em 24 anos, de 2026 a 2050, com câmbio de referência de R$ 5,40". Prazo com os anos, nunca "até 2050" solto. O câmbio é
+- **Número que envelhece leva o ano e a premissa**: "do zero, em 24 anos, de 2026 a 2050, com câmbio de referência de R$ 5,40". Prazo com os anos, nunca "até 2050" solto. Prazo de exemplo se escreve "num prazo de 24 anos, de 2026 a 2050", nunca "24 anos pela frente", que envelhece em janeiro. O câmbio é
   "o câmbio de referência do simulador, premissa fixa dele", sem data de leitura. Hoje R$ 5,40; a fonte é `CONFIG.CAMBIO` do `index.html`.
 - **Fórmula escrita fecha em "cerca de"** (a conta usa o custo sem arredondar): "cerca de US$ 1,12 milhão". O valor exato fica no resultado e na tabela.
 - **O custo do simulador é o do padrão de vida no Brasil levado ao destino.** Nunca "uma vida de R$ 20.000 por mês no Paraguai", "o mesmo gasto" nem "a mesma renda": quem gasta
@@ -128,5 +128,5 @@ Os motivos de cada código e os testes estão em `_ferramentas/LEIA-ME-blog.md`.
 
 Promessa, garantia, rendimento com número, liquidez imediata, "como renda fixa". Percentual de custo da Rivool, comparação de custo com concorrente pelo nome, frase de IOF sem mês e ano.
 Ordem ao leitor, previsão de câmbio, cotação do dia. Termo técnico sem definição. "Cripto" como rótulo. A Rivool como banco, gestora ou custodiante. Ranking de conta, "melhor conta global",
-comparação de marcas. Holding, herança, offshore (são do advogado e do contador). Eleição, lado político, crítica a governo. Número sem fonte, fonte sem link, data que não é real.
+comparação de marcas. Offshore (é do advogado e do contador). Holding, herança e sucessão, que só a `/consultoria-global/` trata, com a validação do advogado e do contador, e nenhum artigo. Eleição, lado político, crítica a governo. Número sem fonte, fonte sem link, data que não é real.
 Travessão. Dois-pontos. Dado pessoal, e-mail, credencial, valor interno e dúvida jurídica ou de produto (o repositório é público).
