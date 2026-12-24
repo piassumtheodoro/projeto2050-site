@@ -3514,7 +3514,10 @@ document.addEventListener("click", e => {
     });
     elTempo.style.transform = "scaleX(" + (preso || reduz ? 1 : Math.min(1, (agora - tFoco) / FICA)).toFixed(3) + ")";
   }
+  // no celular o globo que ninguém está movendo se redesenha a 30 quadros por segundo; o dt abaixo conta o tempo pulado, então o giro não fica mais lento
+  const estreita = window.matchMedia("(max-width:759px)");
   function quadro(agora){
+    if (estreita.matches && !arrasto && !giro && !reduz && agora - agoraDesenho < 32){ raf = requestAnimationFrame(quadro); return; }
     raf = 0;
     const dt = Math.min(64, agora - (antes || agora)); antes = agora;
     if (preso && soltaEm && agora > soltaEm){ preso = false; tFoco = agora; }
