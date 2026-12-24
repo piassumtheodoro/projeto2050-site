@@ -1009,6 +1009,8 @@ section{position:relative}
 .mov .hero .olho{animation:linha-entra var(--d-entrada) var(--sai-suave) .1s backwards}
 .mov .hero-t .l:first-of-type{animation:linha-entra var(--d-entrada) var(--sai-suave) .22s backwards}
 .mov .hero-t .l.virada{transform-origin:0 60%;animation:vira var(--d-virada) var(--virada) .4s backwards}
+/* no celular o título nasce visível: é o maior elemento da abertura, e a entrada dele atrasava a primeira leitura */
+@media (max-width:759px){ .mov .hero .olho,.mov .hero-t .l:first-of-type,.mov .hero-t .l.virada{animation:none} }
 /* herói, depois da entrada: a foto afunda de leve (28px) enquanto o topo sai da tela, como os papéis das colagens.
    Onde o CSS tem linha do tempo de rolagem ele faz isso sozinho; nos outros navegadores o JS passa o avanço em --hp (0 a 1). */
 @keyframes foto-afunda{from{translate:0 0}to{translate:0 28px}}
