@@ -374,6 +374,15 @@ class Quinze(Base):
         self.assertEqual(h.count('<h1'), 1)
         self.assertNotIn('class="rel"', h, 'um só artigo não tem "Continue lendo"')
 
+    def test_15_1_01b_capa_de_640_no_celular_sem_prioridade(self):
+        _, h = self.gerado()
+        capa = re.search(r'<figure class="capa">.*?</figure>', h).group(0)
+        self.assertIn('<picture><source media="(max-width:640px)" srcset="/img/blog/%s-640.jpg"><img src="/img/blog/%s.jpg"' % (SLUG, SLUG), capa)
+        self.assertIn('decoding="async"', capa)
+        self.assertNotIn('fetchpriority', capa)
+        self.assertIn('<meta property="og:image" content="https://www.projeto2050.com/img/blog/%s.jpg">' % SLUG, h)
+        self.assertIn('"url":"https://www.projeto2050.com/img/blog/%s.jpg"' % SLUG, h.replace('": ', '":'))
+
     def test_15_1_02_bloco_de_conta_do_exemplo(self):
         """Os esperados são constantes, iguais às do conta_simulador.py (PRT, R$ 20.000, 24 anos); arredondamento meio para cima."""
         _, h = self.gerado()

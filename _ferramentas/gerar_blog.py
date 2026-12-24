@@ -1386,8 +1386,10 @@ def titulo_da_pagina(titulo):
 def pagina_artigo(m, site, a, artigos, tem_cat, colagem):
     utm = a.utm
     rotulo_cat = '<a href="/blog/categoria/%s/">%s</a>' % (a.categoria, CAT_NOME[a.categoria]) if tem_cat else CAT_NOME[a.categoria]
-    capa = ('<figure class="capa"><img src="/img/blog/%s.jpg" srcset="/img/blog/%s-640.jpg 640w, /img/blog/%s.jpg 1200w" sizes="(min-width:920px) 880px, 100vw" '
-            'alt="%s" width="%d" height="%d" fetchpriority="high"></figure>' % (a.slug, a.slug, a.slug, attr(a.capa_alt), a.capa[0], a.capa[1]))
+    # no celular a capa de 640 px basta, e sem prioridade: o maior elemento da abertura é o texto da resposta
+    capa = ('<figure class="capa"><picture><source media="(max-width:640px)" srcset="/img/blog/%s-640.jpg">'
+            '<img src="/img/blog/%s.jpg" srcset="/img/blog/%s-640.jpg 640w, /img/blog/%s.jpg 1200w" sizes="(min-width:920px) 880px, 100vw" '
+            'alt="%s" width="%d" height="%d" decoding="async"></picture></figure>' % (a.slug, a.slug, a.slug, a.slug, attr(a.capa_alt), a.capa[0], a.capa[1]))
     topo = '\n'.join([
         '<a class="trilha" href="/blog/">Blog</a>',
         '<p class="rotulo"><span>%s</span><span>%d min de leitura</span></p>' % (rotulo_cat, a.minutos),
