@@ -308,7 +308,7 @@ t('A1', '16. #conta e #faq têm data-menu; #dolarizar e a introdução não têm
 titulo('17. Os aceites');
 t('A3', '17. TEXTO_ACEITE e TEXTO_ACEITE_CONS são os da seção 3.15', () =>
   TEXTO_ACEITE === 'Aceito receber meu plano e conteúdos do Projeto 2050 por e-mail e WhatsApp, e que meus dados fiquem também no sistema da Rivool, como explica a política de privacidade. Posso sair quando quiser.' &&
-  TEXTO_ACEITE_CONS === 'Aceito ser contatado pela equipe do Tiago Piassum e pelo time da Rivool por e-mail e WhatsApp sobre a Consultoria Global. Posso sair quando quiser.');
+  TEXTO_ACEITE_CONS === 'Aceito ser contatado pela equipe do Tiago Piassum por e-mail e WhatsApp sobre a Consultoria Global, e que meus dados fiquem também no sistema da Rivool, como explica a política de privacidade. Posso sair quando quiser.');
 
 // ========== 12 a 15: dados estruturados, perguntas, privacidade e medição ==========
 titulo('12 a 15. Dados estruturados, perguntas, privacidade e medição');
@@ -485,7 +485,7 @@ const POLITICA = [   // o texto inteiro da seção 5, na ordem: h1, h2 e p
   ['p', 'Numa planilha do Google, na conta do Tiago Piassum. Uma cópia vai para o sistema interno da Rivool, plataforma de dólar e ativos digitais de que o Tiago é CEO. Quem aplica à Consultoria Global vira também um contato no sistema comercial da Rivool.'],
   ['p', 'O seu navegador guarda o seu contato e de onde você chegou ao site até você apagar os dados do site, e as respostas da simulação até você fechar a aba. Se um envio falhar, ele guarda uma cópia desse envio para tentar de novo na sua próxima visita. É para você não precisar digitar de novo, e isso fica só no seu aparelho.'],
   ['h2', 'Quem vê'],
-  ['p', 'O Tiago e a equipe dele, pela planilha e pelo aviso por e-mail que chega a cada contato novo. Quem tem acesso à área de vendas do sistema da Rivool, que vê a lista de quem se registrou, com as respostas da simulação, e fala com quem aplica à Consultoria Global.'],
+  ['p', 'O Tiago e a equipe dele, pela planilha e pelo aviso por e-mail que chega a cada contato novo. É a equipe dele que fala com quem aplica à Consultoria Global. Quem tem acesso à área de vendas do sistema da Rivool também vê a lista de quem se registrou, com as respostas da simulação.'],
   ['p', 'Não vendemos os seus dados. Alguns serviços passam por eles para o site funcionar. O Google guarda a planilha e envia os e-mails. O GitHub hospeda o site e registra o endereço IP de quem visita, por segurança. O cdnjs, da Cloudflare, entrega duas bibliotecas de código que a página usa, a da animação das bandeiras, quando a página abre, e a que monta o relatório em PDF, quando você pede o PDF. A Cloudflare também confere, no formulário de quem ainda não deixou contato neste navegador, se quem preenche é uma pessoa e não um robô, e para isso recebe o seu endereço IP e dados do navegador.'],
   ['h2', 'Por quanto tempo'],
   ['p', 'Enquanto você estiver na lista, ou até pedir para sair.'],
@@ -559,6 +559,12 @@ t('A3', '3.15 Consultoria sozinha não libera o plano; o mesmo texto marcado de 
 t('A3', '3.15 o receptor corta consentimento_texto em 500 caracteres: os textos de aceite e os separadores juntos cabem', () => {
   const todos = [...cadastro.matchAll(/const (TEXTO_ACEITE\w*) = "([^"]*)";/g)].map(m => m[2]);
   return todos.length >= 2 && todos.join(' | ').length <= 500;
+});
+t('A3', '3.15 quem já tinha aceitado versões antigas: o texto novo toma o lugar do antigo do mesmo formulário, e o registro cabe nos 500', () => {
+  const planoVelho = 'Aceito receber meu plano e conteúdos do Projeto 2050 por e-mail e WhatsApp. Posso sair quando quiser.';
+  const consVelho = 'Aceito ser contatado pela equipe do Tiago Piassum e pelo time da Rivool por e-mail e WhatsApp sobre a Consultoria Global. Posso sair quando quiser.';
+  const r = comAceite([planoVelho, TEXTO_ACEITE, consVelho], TEXTO_ACEITE_CONS), so = comAceite([planoVelho], TEXTO_ACEITE_CONS);
+  return JSON.stringify(r) === JSON.stringify([TEXTO_ACEITE, TEXTO_ACEITE_CONS]) && r.join(' | ').length <= 500 && JSON.stringify(so) === JSON.stringify([planoVelho, TEXTO_ACEITE_CONS]);
 });
 t('A3', '3.15 o aceite guardado: lista sem repetição, gravada por formulário; contato do formato anterior migra; aceite: true sem texto não vale', () => {
   const ligar = [...codigoDoFormulario.matchAll(/ligarForm\("([clk])-", \{([^}]*?)(?:, extra:[^}]*)?\}, async/g)];
