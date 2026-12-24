@@ -17,7 +17,7 @@ perguntas:
   - pergunta: O custo de vida no Paraguai é menor do que no Brasil?
     resposta: Em média, sim. O nível de preços de 2024 do Banco Mundial, na série aberta do Our World in Data, mede quanto custam em dólares os mesmos bens e serviços da economia inteira, o PIB, com os Estados Unidos valendo 1. Ele é 0,3464 no Paraguai e 0,4616 no Brasil, cerca de 25% a menos, e a vida de cada pessoa pode custar mais ou menos que a média.
   - pergunta: Quanto guardar por mês para pagar no Paraguai a vida que custa R$ 20 mil no Brasil?
-    resposta: Na conta do simulador, para pagar no Paraguai a vida que custa R$ 20.000 por mês no Brasil, partindo do zero e com 24 anos pela frente, de 2026 a 2050, são cerca de US$ 1.457 por mês a guardar, ou R$ 7.870 no câmbio de referência do simulador, R$ 5,40. A hipótese é de 4% ao ano acima da inflação, em dólar, e não promete rendimento.
+    resposta: Na conta do simulador, para pagar no Paraguai a vida que custa R$ 20.000 por mês no Brasil, partindo do zero, num prazo de 24 anos, de 2026 a 2050, são cerca de US$ 1.457 por mês a guardar, ou R$ 7.870 no câmbio de referência do simulador, R$ 5,40. A hipótese é de 4% ao ano acima da inflação, em dólar, e não promete rendimento.
   - pergunta: A conta do simulador vale para quem quer viver na capital do Paraguai?
     resposta: Só como ponto de partida. A conta usa a média nacional do Paraguai, e a página do simulador avisa que as capitais costumam custar mais do que ela. O simulador não separa a capital do interior.
   - pergunta: A conta do simulador sai em guaranis?
