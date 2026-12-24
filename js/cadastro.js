@@ -19,7 +19,7 @@ const reduz = !document.documentElement.classList.contains("mov");   // decidido
 /* ---------- textos ---------- */
 const FAIXAS_PATRIMONIO = ["Até R$ 300 mil","De R$ 300 mil a R$ 1 milhão","De R$ 1 a 5 milhões","De R$ 5 a 20 milhões","Acima de R$ 20 milhões"];
 const TEXTO_ACEITE = "Aceito receber meu plano e conteúdos do Projeto 2050 por e-mail e WhatsApp, e que meus dados fiquem também no sistema da Rivool, como explica a política de privacidade. Posso sair quando quiser.";
-const TEXTO_ACEITE_CONS = "Aceito ser contatado pela equipe do Tiago Piassum e pelo time da Rivool por e-mail e WhatsApp sobre a Consultoria Global. Posso sair quando quiser.";
+const TEXTO_ACEITE_CONS = "Aceito ser contatado pela equipe do Tiago Piassum por e-mail e WhatsApp sobre a Consultoria Global, e que meus dados fiquem também no sistema da Rivool, como explica a política de privacidade. Posso sair quando quiser.";
 
 /* ---------- ganchos: só a home os preenche, porque só ela tem simulador ----------
    dadosDaSimulacao()   devolve os campos da simulação (e o relatório) para o envio, ou nada se a simulação não está completa
@@ -289,7 +289,7 @@ function abrirConsultoria(){
   abrirDlg(`
     ${dlgTopo("Consultoria Global")}
     <h3 id="dlg-t">Pedido de conversa com Tiago Piassum</h3>
-    <p>Etapa 1 de 2. Depois do pedido, quem tem o perfil é chamado para uma conversa individual com Tiago Piassum sobre o seu perfil e os seus desafios, para os dois verem se a Consultoria Global faz sentido para você. A conversa dura 40 minutos, sem custo e sem compromisso. O contato vem pelo WhatsApp ou pelo <span class="nq">e-mail</span> que você informar aqui.</p>
+    <p>Etapa 1 de 2. Depois do pedido, quem tem o perfil é chamado para uma conversa individual com Tiago Piassum sobre o seu perfil e os seus desafios, para os dois verem se a Consultoria Global faz sentido para você. A conversa dura 30 minutos, sem custo e sem compromisso. O contato vem da equipe do Tiago, pelo WhatsApp ou pelo <span class="nq">e-mail</span> que você informar aqui.</p>
     <form id="f-cons" novalidate>
       ${camposContato("k-", { whatsOpcional:false })}
       <div class="campo"><label for="k-faixa">Quanto você tem investido hoje</label><select id="k-faixa" aria-describedby="k-faixa-erro"><option value="">Escolha uma faixa</option>${FAIXAS_PATRIMONIO.map(f => `<option${f === sugerida ? " selected" : ""}>${f}</option>`).join("")}</select><span class="erro" id="k-faixa-erro" role="alert"></span></div>
@@ -309,7 +309,7 @@ function abrirConsultoria(){
       ${dlgTopo("Consultoria Global")}
       <h3 id="dlg-t">Pedido recebido, ${esc(contato.nome.split(" ")[0])}.</h3>
       <div class="fio vis" data-fio="fim" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path pathLength="1" d="M0,20 C333,4 667,36 1000,20"/></svg></div>
-      <p>Quem tem o perfil é chamado para a conversa individual com Tiago Piassum. O contato vem pelo WhatsApp ou pelo <span class="nq">e-mail</span> que você informou.</p>
+      <p>Quem tem o perfil é chamado para a conversa individual com Tiago Piassum. O contato vem da equipe do Tiago, pelo WhatsApp ou pelo <span class="nq">e-mail</span> que você informou.</p>
       ${avisoEnvio(r)}
       <button type="button" class="sim-btn" data-fechar>Fechar</button>`);
   });

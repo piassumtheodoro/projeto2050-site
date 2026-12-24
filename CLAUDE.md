@@ -6,7 +6,7 @@ Site do simulador "Sua vida global" e do blog do Tiago Piassum, em https://www.p
 - `index.html`: a página inicial e o simulador. **Não é gerado**; edita-se à mão.
 - `_artigos/*.md` e `_paginas/*.md`: o texto do blog e das páginas próprias (`/dados/`, `/dolarizar-patrimonio/`) e das páginas de produto
   (`modelo: produto`: `/assinatura/`, `/consultoria-global/`, `/jovem-2050/`). Fonte.
-- `blog/`, `/dados/`, `/dolarizar-patrimonio/`, `/assinatura/`, `/consultoria-global/`, `/jovem-2050/` e `sitemap.xml`: **gerados** por
+- `blog/`, `/dados/`, `/dolarizar-patrimonio/`, `/assinatura/`, `/consultoria-global/`, `/jovem-2050/`, `sitemap.xml` e `llms.txt`: **gerados** por
   `_ferramentas/gerar_blog.py`. Nunca edite à mão.
 - `js/` (`config.js`, `cadastro.js`, `movimento.js`, `medicao.js`) e `css/`: **não são gerados**; edita-se à mão. A home e as páginas de produto carregam os
   três primeiros. O `medicao.js` (Google Analytics 4, sem dado pessoal) vai, com `defer`, nos cinco modelos, no `index.html` e na `404.html`; a política
