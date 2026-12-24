@@ -14,7 +14,7 @@ perguntas:
   - pergunta: O que o nome conta em dólar inclui?
     resposta: O nome junta três estruturas, a conta em moeda estrangeira no País, a conta no exterior, chamada de conta global, e o dólar digital, um ativo digital que acompanha o valor do dólar. Pelas definições do blog do Projeto 2050, que não são de lei, elas se separam por onde o dinheiro fica, quem o guarda e o que se declara.
   - pergunta: Como dolarizar o dinheiro que está em reais?
-    resposta: O caminho passa pela conta no exterior, chamada de conta global, mantida no nome do cliente numa instituição de fora do Brasil, ou pelo dólar digital, um ativo digital que acompanha o valor do dólar. Para o Tiago, o método é comprar aos poucos, todo mês, uma posição dele de caráter geral.
+    resposta: Um caminho é a conta no exterior, chamada de conta global, mantida no nome do cliente numa instituição de fora do Brasil. Outro é o dólar digital, um ativo digital que acompanha o valor do dólar. O método do Tiago é comprar dólar aos poucos, todo mês, uma posição de caráter geral.
   - pergunta: A dolarização do patrimônio depende de prever o câmbio?
     resposta: Não. A conta não tenta prever o câmbio, e ninguém sabe de antemão o mês mais barato. Para o Tiago, o método é comprar dólar aos poucos, todo mês, uma posição dele de caráter geral, e o simulador calcula quanto guardar por mês até a meta.
 fontes: []

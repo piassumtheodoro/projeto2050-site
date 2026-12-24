@@ -3,11 +3,11 @@ titulo: IOF na compra de dólar e no dólar digital
 slug: dolar-digital-paga-iof
 categoria: comprar-dolar-para-investir
 tipo: pergunta
-resumo: Em novembro de 2026, o IOF na compra de dólar é de 1,1% na remessa para investir e de 3,5% em espécie. E o que a Receita disse do dólar digital.
-resposta: Em novembro de 2026, o IOF, imposto sobre câmbio e outras operações, é de 1,1% na remessa para investir e de 3,5% no dólar em espécie, pelo Decreto 6.306. No dólar digital, que acompanha o valor do dólar, a Receita respondeu a um banco, na Cosit 218, que comprar no exterior não gera, por si só, esse imposto.
+resumo: Em dezembro de 2026, o IOF na compra de dólar é de 1,1% na remessa para investir e de 3,5% em espécie e no cartão. E o dólar digital, segundo a Receita.
+resposta: Em dezembro de 2026, o IOF, imposto sobre câmbio e outras operações, é de 1,1% na remessa para investir e de 3,5% em espécie e no cartão, pelo Decreto 6.306. No dólar digital, que acompanha o valor do dólar, a Receita respondeu a um banco, na Cosit 218, que comprar no exterior não gera, por si só, esse imposto.
 publicado: 2026-11-30
 atualizado: 2026-12-24
-mudanca: O título e a resposta curta passam a abrir pela alíquota do IOF na compra de dólar.
+mudanca: O título e a resposta curta abrem pela alíquota do IOF, reconferida em dezembro, e a tabela passa a trazer o cartão.
 revisao: trimestral
 capa_alt: Carimbo com cabo de madeira sobre papel pardo, em preto e branco, com a palavra IOF, ilustrando o imposto sobre câmbio
 perguntas:
@@ -20,16 +20,16 @@ perguntas:
 fontes:
   - nome: Receita Federal, Solução de Consulta Cosit nº 218, de 05/11/2026 (IOF, stablecoins e contas em reais de não residentes)
     url: https://normasinternet2.receita.fazenda.gov.br/api/consulta-externa/ato/154424/anexo/87166
-    lido_em: 2026-11-30
+    lido_em: 2026-12-24
   - nome: Presidência da República, Decreto 6.306, de 2007 (IOF), art. 15-B, texto compilado
     url: https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306compilado.htm
-    lido_em: 2026-11-30
+    lido_em: 2026-12-24
   - nome: Presidência da República, Decreto 6.306, de 2007 (IOF), com as redações e as anotações de sustação
     url: https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm
-    lido_em: 2026-11-30
+    lido_em: 2026-12-24
   - nome: Supremo Tribunal Federal, decisão liminar sobre o decreto do IOF (ADC 96), 16/07/2025
     url: https://noticias.stf.jus.br/postsnoticias/stf-restabelece-parcialmente-decreto-que-eleva-aliquotas-do-iof/
-    lido_em: 2026-11-30
+    lido_em: 2026-12-24
   - nome: Banco Central do Brasil, Resolução BCB 521, de 10/11/2025 (inclui o art. 76-A na Resolução BCB 277)
     url: https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20BCB&numero=521
     lido_em: 2026-11-30
@@ -64,15 +64,16 @@ Desde 2 de fevereiro de 2026, a [Resolução BCB 521](https://www.bcb.gov.br/est
 
 ## Quanto é o IOF pelo caminho de sempre?
 
-Pelo caminho de sempre, a compra de dólar por operação de câmbio, o custo tem duas partes, o imposto e a diferença de preço, como mostra o [artigo sobre quanto comprar de dólar por mês](/blog/quanto-comprar-de-dolar-por-mes/). A tabela traz só o imposto. Veja também [conta em dólar, conta global e dólar digital](/blog/conta-em-dolar-conta-global-e-dolar-digital/). Em novembro de 2026, segundo o [texto compilado do Decreto 6.306](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306compilado.htm), art. 15-B, a remessa para investimento, o envio de reais ao exterior para investir, paga 1,10%, e o dólar em espécie paga 3,5%.
+Pelo caminho de sempre, a compra de dólar por operação de câmbio, o custo tem duas partes, o imposto e a diferença de preço, como mostra o [artigo sobre quanto comprar de dólar por mês](/blog/quanto-comprar-de-dolar-por-mes/). A tabela traz só o imposto. Veja também [conta em dólar, conta global e dólar digital](/blog/conta-em-dolar-conta-global-e-dolar-digital/). Em dezembro de 2026, segundo o [texto compilado do Decreto 6.306](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306compilado.htm), art. 15-B, a remessa para investimento, o envio de reais ao exterior para investir, paga 1,10%, e o dólar em espécie e o cartão pagam 3,5%.
 
 ```tabela
-legenda: IOF pelo caminho de sempre, em novembro de 2026, sobre R$ 10 mil
+legenda: IOF pelo caminho de sempre, em dezembro de 2026, sobre R$ 10 mil
 colunas: [Operação, Imposto em R$ 10 mil]
 linhas:
   - [Remessa para investimento, R$ 110]
   - [Dólar em espécie, R$ 350]
-fonte: Decreto 6.306, art. 15-B, incisos XXI-A e XX, texto compilado lido em 30/11/2026
+  - [Compra no cartão, R$ 350]
+fonte: Decreto 6.306, art. 15-B, incisos VII, X, XX e XXI-A, texto compilado lido em 24/12/2026
 fonte_url: https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306compilado.htm
 ```
 

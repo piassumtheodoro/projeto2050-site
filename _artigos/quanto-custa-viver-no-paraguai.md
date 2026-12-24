@@ -3,7 +3,7 @@ titulo: Custo de vida no Paraguai e o patrimônio que ele exige
 slug: quanto-custa-viver-no-paraguai
 categoria: viver-fora-e-custo-de-vida
 tipo: guia
-resumo: Custo de vida no Paraguai em relação ao Brasil. A vida de R$ 20 mil custa US$ 2.782 por mês lá, na conta do simulador, e pede US$ 695.582 de patrimônio.
+resumo: Custo de vida no Paraguai em relação ao Brasil. A vida de R$ 20 mil no Brasil custa US$ 2.782 por mês lá e pede US$ 695.582, na conta do simulador.
 resposta: A vida que custa R$ 20.000 por mês no Brasil custa no Paraguai cerca de US$ 2.782 (R$ 15.020) por mês, na conta do simulador, pela média do país. É cerca de 25% menos que os US$ 3.704 desses R$ 20.000 no câmbio de referência, R$ 5,40. O patrimônio que a paga, retirando 0,4% ao mês, é US$ 695.582.
 numero: US$ 2.782 por mês
 publicado: 2026-11-30

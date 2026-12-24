@@ -12,7 +12,7 @@ revisao: trimestral
 capa_alt: Casa de madeira em miniatura com etiqueta, em preto e branco sobre papel pardo, com a palavra Token, ilustrando a tokenização
 perguntas:
   - pergunta: O que são ativos tokenizados?
-    resposta: São ativos que já existem, como um imóvel, registrados numa rede digital na forma de um token.
+    resposta: São tokens que representam, numa rede digital, o direito sobre um ativo que já existe, como um imóvel.
   - pergunta: O que acontece com o ativo original na tokenização?
     resposta: No modelo do BIS, o Banco de Compensações Internacionais, o ativo original fica travado no registro tradicional e sustenta os tokens. Não é regra para todo token.
   - pergunta: A CVM precisa aprovar a tokenização?
