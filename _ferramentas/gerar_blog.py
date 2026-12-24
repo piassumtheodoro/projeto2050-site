@@ -72,8 +72,8 @@ POLITICA_DESCRICAO = 'Como o site do Projeto 2050 guarda e usa os dados de quem 
 AUTOR_1 = ('Tiago Piassum é economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais. Numa conta só, no nome do cliente, '
            'ela reúne conta em dólar digital que recebe por Pix, renda em dólar com rendimento variável, mais de 400 ações e ETFs '
            'americanos tokenizados (ativos digitais que acompanham o preço de cada ação ou ETF) e, em breve, cartão internacional. '
-           'O patrimônio fica em autocustódia, isto é, é do cliente, e nada sai da conta sem a autorização dele.')
-AUTOR_2 = 'Fundou a Marco Investimentos, assessoria que saiu do zero ao bilhão de custódia em três anos, e é coautor do livro %s.'
+           'O patrimônio fica em autocustódia, isto é, é do cliente, e só ele assina cada transação.')
+AUTOR_2 = 'Fundou a Marco Investimentos, assessoria que saiu do zero ao bilhão de custódia em três anos, e é autor do livro %s.'
 LIVRO = 'Declare Independência'
 SETA = ('<svg class="seta" viewBox="0 0 24 24" width="%d" height="%d" fill="none" stroke="currentColor" stroke-width="2" '
         'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>')
@@ -1239,7 +1239,7 @@ def nos_do_site():
     pessoa = {
         '@type': 'Person', '@id': SITE + '/#tiago', 'name': 'Tiago Piassum Theodoro', 'alternateName': 'Tiago Piassum', 'url': SITE + '/#sobre',
         'jobTitle': 'CEO da Rivool',
-        'description': 'Economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais. Fundou a Marco Investimentos e é coautor do livro Declare Independência.',
+        'description': 'Economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais. Fundou a Marco Investimentos e é autor do livro Declare Independência.',
         'alumniOf': {'@type': 'CollegeOrUniversity', 'name': 'Universidade Federal do Rio Grande', 'alternateName': 'FURG'},
         'worksFor': {'@id': SITE + '/#rivool'},
         'knowsAbout': ['Dolarização de patrimônio', 'Investimentos globais', 'Ativos digitais', 'Tokenização', 'Autocustódia', 'Planejamento patrimonial'],

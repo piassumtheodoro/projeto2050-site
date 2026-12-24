@@ -55,7 +55,7 @@ Os motivos de cada código e os testes estão em `_ferramentas/LEIA-ME-blog.md`.
 
 - **A Rivool é uma plataforma de dólar e ativos digitais.** Numa conta só, no nome do cliente: conta em dólar digital que recebe por Pix, renda em dólar com rendimento variável,
   mais de 400 ações e ETFs americanos tokenizados (ativos digitais que acompanham o preço de cada ação ou ETF) e, em breve, cartão internacional. O patrimônio fica em
-  autocustódia: é do cliente, e nada sai da conta sem a autorização dele.
+  autocustódia: é do cliente, e só ele assina cada transação.
 - **Nunca**: "empresa de tecnologia que oferece conta em dólar" (reduz a Rivool a uma conta), banco, gestora, "instituição financeira", custodiante, "regulada pela CVM",
   "mais de 440" ou "439" no lugar de "mais de 400", cartão com data, taxa ou nível de bandeira, "você compra a ação", "acionista", "1:1", "24/7", "em segundos",
   parceiro ou protocolo nomeado sem confirmação escrita de quem manda.
@@ -65,7 +65,7 @@ Os motivos de cada código e os testes estão em `_ferramentas/LEIA-ME-blog.md`.
 - **Fato de produto da Rivool só o que já está no site** (o bloco do autor que o gerador monta, os artigos publicados). Fato novo se pergunta a quem aprova: nunca
   de memória, nem de página de concorrente.
 - **Quem assina**: "Tiago Piassum" (o nome completo, Tiago Piassum Theodoro, só nos dados estruturados), economista pela FURG, CEO da Rivool, fundou a Marco
-  Investimentos, coautor do livro "Declare Independência" (coautoria dita como é). Não cite CNPJ nem empresa do Projeto 2050.
+  Investimentos, autor do livro "Declare Independência". Não cite CNPJ nem empresa do Projeto 2050.
 - **O simulador é gratuito e não exige conta na Rivool.** Diga assim, e nunca como condição.
 
 ## 6. Custo, IOF e dólar digital

@@ -76,7 +76,7 @@ fonte: Lei 14.754, de 12 de dezembro de 2023, arts. 2º e 3º, e Perguntas e Res
 fonte_url: https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14754.htm
 ```
 
-Um dos caminhos para a parte em dólar é o dólar digital, um ativo digital que acompanha o valor do dólar, guardado numa conta. A Rivool, plataforma de dólar e ativos digitais, oferece uma conta assim. Segundo a própria Rivool, nela o patrimônio fica em autocustódia, isto é, é do cliente, e nada sai da conta sem a autorização dele. Ela diz que não é a custodiante e que só fornece a infraestrutura. A conta não é um depósito bancário e não tem a proteção do FGC. Mais em [o que é autocustódia](/blog/o-que-e-autocustodia/).
+Um dos caminhos para a parte em dólar é o dólar digital, um ativo digital que acompanha o valor do dólar, guardado numa conta. A Rivool, plataforma de dólar e ativos digitais, oferece uma conta assim. Segundo a própria Rivool, nela o patrimônio fica em autocustódia, isto é, é do cliente, e só ele assina cada transação. Ela diz que não é a custodiante e que só fornece a infraestrutura. A conta não é um depósito bancário e não tem a proteção do FGC. Mais em [o que é autocustódia](/blog/o-que-e-autocustodia/).
 
 ```rivool
 texto: Na Rivool, o Pix vira dólar digital numa conta no nome do cliente. É um caminho entre outros, e não o único.

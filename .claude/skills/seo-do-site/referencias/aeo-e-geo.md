@@ -93,7 +93,7 @@ Uma IA só recomenda o que reconhece. O site deve dizer **o mesmo** em todo luga
 - **Um cargo só**: CEO da Rivool, descrita como `texto.md` manda, e a mesma frase sobre ela em toda parte. O vínculo com a Rivool é dito, com a frase de
   transparência, antes do link de indicação.
 - **A posição do Tiago é dele**, em terceira pessoa, e aparece como tal ao lado da conta. Isso também protege: o número é de uma pessoa, não da empresa.
-- **Nunca invente credencial, prêmio, cobertura de imprensa nem avaliação**, e nenhum `AggregateRating` ou `Review`. O livro tem coautores, e se escreve assim.
+- **Nunca invente credencial, prêmio, cobertura de imprensa nem avaliação**, e nenhum `AggregateRating` ou `Review`.
 - **Entidade fora do site é trabalho do dono**: bios das redes com o mesmo nome, cargo e link para o site, vídeos com título no formato da busca e o simulador
   na descrição (o YouTube e o Instagram estão entre as fontes que o resumo de IA do Google mais cita), uma página sobre o fundador no site da Rivool linkando para
   este site. Wikipédia e Wikidata só quando houver cobertura independente sobre ele. Não compre link, não troque link em rede, não publique texto de IA em escala.

@@ -564,7 +564,7 @@ class Quinze(Base):
         self.assertNotIn('empresa de tecnologia que oferece conta em dólar', h)
         self.assertEqual(h.count(TRANSPARENCIA), 1, 'com o bloco rivool a frase não se repete no bloco do autor')
         self.assertIn('Tiago Piassum é economista pela FURG e CEO da Rivool, plataforma de dólar e ativos digitais.', h)
-        self.assertIn('Fundou a Marco Investimentos, assessoria que saiu do zero ao bilhão de custódia em três anos, e é coautor do livro', h)
+        self.assertIn('Fundou a Marco Investimentos, assessoria que saiu do zero ao bilhão de custódia em três anos, e é autor do livro', h)
 
     def test_15_1_07b_conta_global_vazia(self):
         r = self.repo(index=lambda t: re.sub(r'CONTA_GLOBAL_URL: "[^"]*"', 'CONTA_GLOBAL_URL: ""', t))
@@ -766,7 +766,7 @@ class Quinze(Base):
         self.assertEqual(r.gerar().recusas, [])
         h0 = r.le('blog/%s/index.html' % SLUG)
         self.assertNotIn('livro.exemplo', h0)
-        self.assertIn('coautor do livro Declare Independência.', h0)
+        self.assertIn('autor do livro Declare Independência.', h0)
         self.assertNotIn('Política de privacidade', h0)
 
     def test_15_1_12_zero_artigos_nao_ha_blog(self):
