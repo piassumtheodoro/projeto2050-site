@@ -118,13 +118,16 @@ Se a mudança faz qualquer item abaixo, pare.
 
 - O celular é o que importa (o tráfego vem do Instagram). A página inicial fica perto do limite do LCP no celular; nada de peso novo nela.
 - Imagem nova: `webp` ou `jpg` otimizado, com `width` e `height`, `loading="lazy"` (menos a primeira da tela), e `srcset` quando há versão pequena.
-- Script de medição de visitas, se vier: menos de 5 KB e com `defer`.
+- Medição de visitas: `js/medicao.js` (Google Analytics 4), em todas as páginas menos a política de privacidade, com `defer` e menos de 3 KB; o `gtag.js` do Google só é baixado depois do
+  `load`, e só em projeto2050.com. Do endereço vão ao Google apenas os parâmetros de campanha (`utm_*`, `gclid`, `gbraid`, `wbraid`), nunca o `ref_lead`; com `utm_source` `blog` ou `site` (link
+  interno), nenhum `utm_*` vai. Endereço e página anterior entram por `gtag("set", ...)`, o primeiro item da fila: no `config` a tag do Google ignora.
+  Evento novo entra pela função `evento()` de `js/cadastro.js` e pelo mapa do `medicao.js`; a política de privacidade acompanha o que o site carrega.
 - O CSS da inicial está dentro do `index.html`. O estilo comum das outras páginas está em `css/site.css` (extraído do `<style>` da inicial,
   com teste que compara os tokens), `css/blog.css` e `css/produto.css`. Mudou o estilo da inicial: a extração acompanha, e o teste `test_15_1_03` diz de que lado mudou.
 - **Os scripts da inicial e das páginas de produto estão em `js/`** (`config.js` com o `CONFIG`, `cadastro.js` com o formulário, `movimento.js` com a animação),
   fora do `index.html`. Texto que deve ser citado continua no HTML: o script só abre a janela e anima.
 - **Cache e `?v=`.** O Pages guarda arquivo por 10 minutos, então todo `<script src>` e todo `<link>` de CSS levam `?v=` com os 8 primeiros caracteres do sha256 do
-  arquivo (fim de linha LF). O gerador carimba as páginas que escreve; **no `index.html` o `?v=` dos três scripts é à mão**, e o teste falha enquanto não bate com o
+  arquivo (fim de linha LF). O gerador carimba as páginas que escreve; **no `index.html` o `?v=` dos scripts é à mão** (o do `medicao.js`, também na `404.html`), e o teste falha enquanto não bate com o
   arquivo. Mexeu em `js/` ou `css/`: atualize o `?v=` no `index.html` e rode o gerador de novo (o comando para ver o valor está no LEIA-ME do gerador, seção "Os scripts comuns e a versão deles").
 
 ## 10. O que muda quando se mexe no `index.html`
